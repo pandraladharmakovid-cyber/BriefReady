@@ -1,6 +1,6 @@
 /**
  * Tier S Power Suite UI (`#pane-power`) + Shared Read-Only Brief Banner:
- *   Tab 1 (`proof`) — Live Citation Substring Verifier + 25-Check In-Browser Benchmark Suite
+ *   Tab 1 (`proof`) — Live Citation Substring Verifier + 26-Check In-Browser Benchmark Suite
  *   Tab 2 (`scope`) — Scope-Creep & Follow-Up Delta Detector + Polite Scope-Check Reply Copy
  *   Tab 3 (`reply`) — Client Reply Integrator & Multi-Message Thread Tracker
  *   Tab 4 (`share`) — Zero-Server Shareable Brief Link (`#brief=...` URL fragment)
@@ -133,7 +133,7 @@ function renderProofTab(host, state) {
   const actionRow = h('div', 'copy-row');
   actionRow.style.marginTop = '0.4rem';
   actionRow.style.marginBottom = '0.75rem';
-  actionRow.appendChild(btn('▶ Run Full 25-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
+  actionRow.appendChild(btn('▶ Run Full 26-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
     latestSelfTestReport = runLiveSelfTestSuite();
     renderPowerSuite(getState());
     showToast(`✓ ${latestSelfTestReport.passed}/${latestSelfTestReport.total} engine & guardrail checks passed (${latestSelfTestReport.durationMs}ms)`);

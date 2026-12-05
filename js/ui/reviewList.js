@@ -1,11 +1,12 @@
 /**
  * F12 three-status labelling with cited phrases · F14 clickable citations ·
- * F19 clarity score display (formula shown) · F20 filter by status ·
+ * F19 clarity score display (delegated to clarityScore.js) · F20 filter by status ·
  * F26 reclassification ("Confirmed by user", visibly distinct).
  */
 import { el, clear, h, span, statusBadge, btn } from '../utils/dom.js';
 import { set, getState, reclassifyPoint, revertPoint } from '../state.js';
 import { locateInOriginal } from './originalView.js';
+import { renderClarityScore } from './clarityScore.js';
 import { showToast } from './toast.js';
 
 const CAT_LABEL = {
@@ -21,13 +22,13 @@ const PRIO_LABEL = { confirmed: 'Confirmed', unclear: 'Unclear', missing: 'Missi
 export function renderReview(state) {
   const host = el('review-list');
   const summary = el('review-summary');
-  const clarityBox = el('clarity-box');
   const filterBar = el('filter-bar');
   clear(host);
   clear(summary);
 
+  renderClarityScore(state);
+
   if (!state.analysis) {
-    clarityBox.hidden = true;
     filterBar.hidden = true;
     host.appendChild(h('p', 'pane-hint', 'Paste a request on the left and press “Analyse request”. Your original wording stays visible beside the review.'));
     syncFilterButtons(state.filter);
@@ -37,18 +38,7 @@ export function renderReview(state) {
   filterBar.hidden = false;
   syncFilterButtons(state.filter);
 
-  const { points, vagueFlags, decisions, clarity, contradictions = [] } = state.analysis;
-
-  // F19 — clarity score with visible formula
-  clarityBox.hidden = false;
-  el('clarity-value').textContent = `${clarity}%`;
-  el('clarity-fill').style.width = `${clarity}%`;
-  el('clarity-fill').setAttribute('data-level', clarity >= 70 ? 'good' : clarity >= 40 ? 'mid' : 'low');
-  const formulaEl = el('clarity-formula');
-  if (formulaEl) {
-    const confirmedDecs = decisions.filter((d) => d.status === 'confirmed').length;
-    formulaEl.textContent = `Heuristic formula: ${confirmedDecs} confirmed ÷ ${decisions.length} rubric decisions checked.`;
-  }
+  const { points, vagueFlags, decisions, contradictions = [] } = state.analysis;
 
   const counts = { confirmed: 0, unclear: 0, missing: 0 };
   points.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });

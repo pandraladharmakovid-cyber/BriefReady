@@ -3,9 +3,9 @@
 - **Project Title:** BriefReady — Project Brief Review
 - **Team Name:** Solo Sprint (Team Size: 1)
 - **Team Leader & Sole Builder:** Pandrala Dharma Kovidh
-- **Live Deployed Application:** https://pandraladharmakovid-cyber.github.io/BriefReady/
+- **Live Deployed Application:** https://briefready-kappa.vercel.app/
 - **Public Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Automated Verification:** **100 / 100 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI) + **25 / 25 live in-browser proof checks**
+- **Automated Verification:** **104 / 104 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI) + **26 / 26 live in-browser proof checks**
 
 ---
 
@@ -96,4 +96,4 @@ That message omits page count, functional requirements, content ownership, budge
 3. **Click `✓ Confirm by you` on any unclear item, then click `↩ Undo`** → Show human provenance badges (`✎ Confirmed by you`) kept separate from client words (**Named Improvement C**).
 4. **In Step 4, click `💬 Client Reply Integrator` → `Load & apply sample client reply`** → Watch open questions turn **`✓ Answered`** with cited reply quotes and Brief Clarity jump from low to high!
 5. **Click `🛡️ Scope-Creep Detector` → `Load sample follow-up`** → Watch BriefReady catch unagreed follow-up asks (`online store`, `blog`, `booking system`) with verified quotes and generate a polite scope-check reply.
-6. **Click `🔬 Live Proof & Tests` in the header** → Watch all **25/25 engine & tamper-proof checks** pass live on screen in milliseconds, then click **`🔗 Share link`** to preview the zero-server `#brief=z1...` read-only client view!
+6. **Click `🔬 Live Proof & Tests` in the header** → Watch all **26/26 engine & tamper-proof checks** pass live on screen in milliseconds, then click **`🔗 Share link`** to preview the zero-server `#brief=z1...` read-only client view!

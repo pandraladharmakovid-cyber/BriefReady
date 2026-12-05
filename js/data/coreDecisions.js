@@ -36,16 +36,18 @@ export const CORE_DECISIONS = [
     label: 'Deadline',
     question: 'By exactly which date must the project be delivered?',
     priority: 'high',
-    detect: /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b(?:by|before|until)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)/i,
-    ambiguous: /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|next\s+week|this\s+week|next\s+month|deadline)\b/i,
+    useDateResults: true, // synced with verified explicit vs relative/weekday/urgency date points
+    detect: /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b)/i,
+    ambiguous: /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|next\s+week|this\s+week|next\s+month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|deadline)\b/i,
   },
   {
     id: 'budget',
     label: 'Budget',
-    question: 'What is the budget range for this project?',
+    question: 'What is the exact budget or maximum cap for this project?',
     priority: 'high',
-    detect: /\$\s?\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|around|about|under|within)?\s*\$?\s*\d|\b(?:under|within|below)\s+\$?\s*\d[\d,]*/i,
-    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost)\b/i,
+    useBudgetResults: true, // synced with verified fixed/cap vs hedged/range money points
+    detect: /[$₹€£]\s?\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
+    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote)\b/i,
   },
   {
     id: 'done',

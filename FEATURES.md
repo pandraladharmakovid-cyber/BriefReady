@@ -62,7 +62,7 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | 16 | Why-it-matters explanations | 1 | `js/data/vagueTerms.js`, `js/ui/vagueTerms.js` |
 | 17 | Missing-decision checklist | 1 | `js/data/coreDecisions.js`, `js/ui/missingChecklist.js` |
 | 18 | No-assumption guardrail | 1 | `js/engine/guardrail.js` |
-| 19 | Brief clarity score (heuristic formula shown) | 2 | `js/engine/pipeline.js`, `js/ui/reviewList.js` |
+| 19 | Brief clarity score (heuristic formula shown) | 2 | `js/engine/pipeline.js`, `js/ui/clarityScore.js` |
 | 20 | Filter by status | 2 | `js/ui/reviewList.js` |
 | 21 | Auto-generated draft brief | 1 | `js/engine/brief.js`, `js/ui/briefEditor.js` |
 | 22 | To-be-confirmed placeholders | 1 | `js/engine/guardrail.js`, `js/ui/briefEditor.js` |

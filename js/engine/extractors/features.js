@@ -1,8 +1,9 @@
 /**
  * F8 — Feature & functionality parser.
  * Finds STATED functional requirements only ("must include a contact form",
- * "with a shopping cart"). Favouring Unclear over Confirmed happens in
- * classify.js when vague wording sits inside the span.
+ * "with a shopping cart"). Marks generic verb-only clause fallbacks with
+ * `isClauseFallback: true` so classify.js never duplicates a platform/date/budget
+ * constraint ("Must work on mobile") as a second point.
  */
 import { FEATURE_VERBS, DELIVERABLE_NOUN_RE, longestPhraseMatch } from '../../data/lexicons.js';
 
@@ -17,6 +18,7 @@ export function extractFeatures({ clauses }) {
     let label = null;
     let qStart = cl.start;
     let qEnd = cl.end;
+    let isClauseFallback = false;
 
     const withM = t.match(/\bwith\s+(?:a|an|the)\s+[^,.;!?]{2,60}/i);
     if (withM) {
@@ -34,12 +36,13 @@ export function extractFeatures({ clauses }) {
         qEnd = cl.start + noun.index + noun.match.length;
       } else {
         label = t.trim().replace(/\s+/g, ' ');
+        isClauseFallback = true;
       }
     }
 
     if (!label) continue;
     if (label.length > 90) label = label.slice(0, 89).trimEnd() + '…';
-    out.push({ category: 'feature', label, start: qStart, end: qEnd });
+    out.push({ category: 'feature', label, start: qStart, end: qEnd, isClauseFallback });
   }
   return out;
 }
