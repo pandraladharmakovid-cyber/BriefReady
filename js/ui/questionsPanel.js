@@ -1,6 +1,7 @@
 /**
  * F29 prioritised questions · F30 edit / reorder / delete ·
- * F33 tone selector (applies to copy & download).
+ * F33 tone selector (applies to copy & download) ·
+ * Tier S #3 — tracks Open vs Answered questions with cited client answers.
  */
 import { el, clear, h, span, btn } from '../utils/dom.js';
 import {
@@ -20,13 +21,22 @@ export function renderQuestions(state) {
   }
 
   const questions = state.analysis.questions;
-  host.appendChild(h('p', 'list-lead', `${questions.length} question${questions.length === 1 ? '' : 's'} · highest value first`));
+  const openCount = questions.filter((q) => !q.answered).length;
+  const answeredCount = questions.length - openCount;
+  const leadText = answeredCount > 0
+    ? `${openCount} open · ${answeredCount} answered by client · highest value first`
+    : `${questions.length} question${questions.length === 1 ? '' : 's'} · highest value first`;
+  host.appendChild(h('p', 'list-lead', leadText));
 
   const list = h('ol', 'questions');
   for (const q of questions) {
-    const li = h('li', 'question-item');
+    const li = h('li', q.answered ? 'question-item question-item--answered' : 'question-item');
 
-    li.appendChild(span(`badge badge--prio-${q.priority}`, PRIO_LABEL[q.priority] || q.priority.toUpperCase()));
+    if (q.answered) {
+      li.appendChild(span('badge badge--confirmed', '✓ Answered'));
+    } else {
+      li.appendChild(span(`badge badge--prio-${q.priority}`, PRIO_LABEL[q.priority] || q.priority.toUpperCase()));
+    }
 
     // F30 — editable question text (one undo snapshot per focus session)
     const input = document.createElement('input');
@@ -53,13 +63,13 @@ export function renderQuestions(state) {
     const up = btn('↑', 'btn btn-small btn-icon', () => {
       moveQuestion(q.id, -1);
       renderQuestions(getState());
-      announceMove(q, 'up');
+      announceMove('up');
     });
     up.setAttribute('aria-label', `Move question up: ${q.text.slice(0, 40)}`);
     const down = btn('↓', 'btn btn-small btn-icon', () => {
       moveQuestion(q.id, 1);
       renderQuestions(getState());
-      announceMove(q, 'down');
+      announceMove('down');
     });
     down.setAttribute('aria-label', `Move question down: ${q.text.slice(0, 40)}`);
     const del = btn('✕', 'btn btn-small btn-icon', () => {
@@ -73,12 +83,18 @@ export function renderQuestions(state) {
     controls.appendChild(del);
     li.appendChild(controls);
 
+    if (q.answered && q.answerQuote) {
+      li.appendChild(
+        h('p', 'q-answer-note', `Settled (${q.replyLabel || 'Client reply'}): “${q.answerQuote}”`)
+      );
+    }
+
     list.appendChild(li);
   }
   host.appendChild(list);
 }
 
-function announceMove(q, dir) {
+function announceMove(dir) {
   showToast(`Question moved ${dir}.`);
 }
 

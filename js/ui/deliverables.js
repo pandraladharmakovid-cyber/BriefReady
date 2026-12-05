@@ -38,9 +38,10 @@ export function renderChecklist(state) {
     label.appendChild(box);
     label.appendChild(span('checklist-text', item.label));
     if (item.source === 'user') label.appendChild(span('badge badge--user', '✎ added by you'));
+    if (item.source === 'reply') label.appendChild(span('badge badge--reply', '💬 client reply'));
     li.appendChild(label);
 
-    li.appendChild(btn('Remove', 'btn btn--ghost btn--small', () => {
+    li.appendChild(btn('Remove', 'btn btn-ghost btn-small', () => {
       removeChecklistItem(item.id);
       renderChecklist(getState());
     }));

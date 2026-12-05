@@ -687,3 +687,228 @@ select:focus {
   line-height: 1.2;
   font-weight: 700;
 }
+
+/* ============================================================
+   ROUND 3 & S-TIER COMPONENTS
+   (Templates · Contradictions · Proof · Scope-Creep · Replies · Share)
+   ============================================================ */
+
+.template-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+  padding: 0.45rem 0.65rem;
+  background: #f6f8fd;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.template-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.template-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.conflicts-section {
+  margin-bottom: 0.9rem;
+}
+
+.conflicts-section h3 {
+  margin-top: 0.2rem;
+  color: var(--conflict-ink);
+}
+
+.card--conflict {
+  background: #fff8f8;
+  border-color: #f3c2c2;
+}
+
+.card--conflict-resolved {
+  opacity: 0.72;
+  background: #f8fafc;
+  border-color: var(--line);
+}
+
+.dual-quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 640px) {
+  .dual-quotes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cite--conflict {
+  border-left-color: var(--conflict-ink);
+  background: #fff1f1;
+}
+
+.chip-count--conflict {
+  background: var(--conflict-bg);
+  color: var(--conflict-ink);
+}
+
+/* Original thread message blocks */
+.thread-msg-head {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0.7rem 0 0.25rem;
+}
+
+.thread-msg-head:first-child {
+  margin-top: 0;
+}
+
+/* Answered questions */
+.question-item--answered {
+  background: #f4fbf8;
+  border-color: #b7e4c7;
+}
+
+.q-answer-note {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--confirmed-ink);
+  margin: 0.15rem 0 0 1.4rem;
+}
+
+/* S-Tier Power Tabs */
+.power-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0.9rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65rem;
+}
+
+.power-tab {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #f6f8fd;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.power-tab:hover {
+  background: #e9efff;
+  border-color: var(--accent);
+}
+
+.power-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.power-panel {
+  background: #fbfcff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.95rem 1rem;
+}
+
+.proof-grid,
+.delta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .proof-grid,
+  .delta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.proof-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+}
+
+.proof-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.proof-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  background: #f8fafd;
+  border: 1px solid var(--line);
+}
+
+.mono-tag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.share-url-box {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  margin: 0.5rem 0;
+}
+
+.shared-banner {
+  max-width: 1400px;
+  margin: 1rem auto 0;
+  padding: 1rem 1.25rem;
+  background: #eef4ff;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.shared-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .shared-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

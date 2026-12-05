@@ -23,16 +23,24 @@ export function renderBrief(state) {
     const head = h('div', 'brief-field-head');
     const label = document.createElement('label');
     label.className = 'brief-label';
+    const inputId = `brief-field-${f.id}`;
+    label.setAttribute('for', inputId);
     label.textContent = f.label;
     head.appendChild(label);
+
     const tags = h('span', 'brief-tags');
+    if (f.conflictIds && f.conflictIds.length) {
+      tags.appendChild(span('badge badge--conflict', '⚠ Contradiction — confirm first'));
+    }
     if (f.status === 'tbc') tags.appendChild(span('badge badge--tbc', 'To be confirmed'));
     if (f.edited) tags.appendChild(span('badge badge--user', '✎ Edited by you'));
     if (f.source === 'user' && !f.edited) tags.appendChild(span('badge badge--user', '✎ From your confirmation'));
+    if (f.source === 'reply' && !f.edited) tags.appendChild(span('badge badge--reply', '💬 Settled by client reply'));
     head.appendChild(tags);
     wrap.appendChild(head);
 
     const input = document.createElement('textarea');
+    input.id = inputId;
     input.className = 'brief-input';
     input.rows = f.id === 'deliverables' || f.id === 'features' ? 2 : 1;
     input.value = f.value || '';
@@ -65,6 +73,9 @@ export function renderBrief(state) {
       } else if (!input.value.trim() && userTag) {
         userTag.remove();
       }
+
+      const conflictTag = tagHost.querySelector('.badge--conflict');
+      if (!isEmpty && conflictTag) conflictTag.remove();
 
       const tbcTag = tagHost.querySelector('.badge--tbc');
       if (isEmpty && !tbcTag) tagHost.appendChild(span('badge badge--tbc', 'To be confirmed'));

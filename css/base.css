@@ -26,6 +26,11 @@
   --vague-mark: #ffd8a8;
   --tbc-bg: #eef0f6;
   --tbc-ink: #5c6478;
+  --reply-bg: #e3f5f2;
+  --reply-ink: #0b5d52;
+  --conflict-bg: #fff0f0;
+  --conflict-ink: #991b1b;
+  --conflict-mark: #fecaca;
 
   --radius: 10px;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.05);
@@ -106,6 +111,7 @@ mark {
 mark.mark--confirmed { background: var(--confirmed-mark); }
 mark.mark--unclear { background: var(--unclear-mark); }
 mark.mark--vague { background: var(--vague-mark); text-decoration: underline wavy var(--unclear-ink); }
+mark.mark--conflict { background: var(--conflict-mark); text-decoration: underline solid var(--conflict-ink); }
 
 .badge {
   display: inline-flex;
@@ -124,6 +130,8 @@ mark.mark--vague { background: var(--vague-mark); text-decoration: underline wav
 .badge--missing { background: var(--missing-bg); color: var(--missing-ink); }
 .badge--tbc { background: var(--tbc-bg); color: var(--tbc-ink); border: 1px dashed var(--muted); }
 .badge--user { background: #e7f0ff; color: #1d4ed8; }
+.badge--reply { background: var(--reply-bg); color: var(--reply-ink); }
+.badge--conflict { background: var(--conflict-bg); color: var(--conflict-ink); }
 .badge--prio-high { background: var(--missing-bg); color: var(--missing-ink); }
 .badge--prio-medium { background: var(--unclear-bg); color: var(--unclear-ink); }
 .badge--prio-low { background: var(--tbc-bg); color: var(--tbc-ink); }

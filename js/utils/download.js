@@ -35,8 +35,21 @@ export function buildBriefPlainText(a) {
     out.push('(none confirmed yet)');
   }
   out.push('');
-  out.push('QUESTIONS FOR THE CLIENT', '-'.repeat(24));
-  a.questions.forEach((q, i) => out.push(`${i + 1}. [${q.priority.toUpperCase()}] ${q.text}`));
+
+  const openQs = a.questions.filter((q) => !q.answered);
+  const answeredQs = a.questions.filter((q) => q.answered);
+
+  out.push('OPEN QUESTIONS FOR THE CLIENT', '-'.repeat(29));
+  if (openQs.length) {
+    openQs.forEach((q, i) => out.push(`${i + 1}. [${q.priority.toUpperCase()}] ${q.text}`));
+  } else {
+    out.push('(all questions answered)');
+  }
+  if (answeredQs.length) {
+    out.push('', 'ANSWERED QUESTIONS (CLIENT CITED)', '-'.repeat(33));
+    answeredQs.forEach((q, i) => out.push(`${i + 1}. [ANSWERED] ${q.text} -> "${q.answerQuote || 'Confirmed'}"`));
+  }
+
   out.push('');
   out.push(a.brief.disclaimer);
   return out.join('\n');

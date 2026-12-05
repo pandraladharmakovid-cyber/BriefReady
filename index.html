@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BriefReady — paste a vague client request and get an honest draft brief: confirmed requirements, unclear wording, missing decisions, a checklist and questions for the client. Runs entirely in your browser.">
+  <meta name="description" content="BriefReady — paste a vague client request and get an honest draft brief: confirmed requirements, unclear wording, missing decisions, contradiction radar, scope-creep detector, client reply integrator, and questions for the client. Runs entirely in your browser.">
   <title>BriefReady — Project Brief Review</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -19,22 +19,36 @@
         <h1 class="logo">Brief<span>Ready</span></h1>
         <p class="tagline">Know what the client actually said.</p>
       </div>
-      <p class="privacy-badge" title="Your text never leaves this device">
-        🔒 100% in-browser · no server · no AI · no account
-      </p>
+      <div class="header-actions">
+        <button id="btn-jump-proof" class="btn btn-small" type="button" title="Run live citation verification and self-test suite">
+          🔬 Live Proof &amp; Tests
+        </button>
+        <p class="privacy-badge" title="Your text never leaves this device">
+          🔒 100% in-browser · no server · no AI · no account
+        </p>
+      </div>
     </div>
   </header>
 
+  <!-- Read-only shared brief view when opened via #brief=... zero-server hash link -->
+  <section id="shared-brief-banner" class="shared-banner" aria-labelledby="h-shared-brief" hidden></section>
+
   <main class="layout">
-    <!-- 1 · INPUT + ORIGINAL (F1, F2, F3, F4, F5, F6, F37) -->
+    <!-- 1 · INPUT + ORIGINAL (F1, F2, F3, F4, F5, F6, F37 + Project-Type Templates) -->
     <section class="pane" id="pane-input" aria-labelledby="h-input">
       <h2 id="h-input"><span class="step">1</span> Paste the request</h2>
       <div id="sample-bar" class="sample-bar" role="group" aria-label="Sample requests"></div>
 
+      <div id="template-bar" class="template-bar">
+        <label class="template-label" for="template-select">Project lens:</label>
+        <select id="template-select" aria-label="Project type rubric lens"></select>
+        <span id="template-desc" class="template-desc"></span>
+      </div>
+
       <div id="input-editor">
         <label class="sr-only" for="request-input">Paste one client request</label>
         <textarea id="request-input" rows="12" spellcheck="true"
-          placeholder="Paste the client's message here — email, chat, whatever they sent.&#10;&#10;Example: “Hey, can you build a modern website for my business quickly? ASAP.”"></textarea>
+          placeholder="Paste the client's message here — email, chat, whatever they sent.&#10;&#10;Example: “Build a modern website quickly.”"></textarea>
         <div class="input-meta">
           <span id="word-count" class="word-count" aria-hidden="true">0 words · 0 characters</span>
         </div>
@@ -57,7 +71,7 @@
       <button id="btn-edit-original" class="btn btn-ghost btn-small" type="button" hidden>✎ Edit original text</button>
     </section>
 
-    <!-- 2 · REVIEW (F12, F14, F15–F17, F19, F20, F26) -->
+    <!-- 2 · REVIEW (F12, F14, F15–F17, F19, F20, F26 + Contradiction Radar) -->
     <section class="pane" id="pane-review" aria-labelledby="h-review">
       <h2 id="h-review" tabindex="-1"><span class="step">2</span> Review what was said</h2>
 
@@ -69,10 +83,15 @@
         <div class="clarity-track" role="img" aria-label="Brief clarity score">
           <div id="clarity-fill" class="clarity-fill"></div>
         </div>
-        <p class="clarity-formula">Heuristic formula: confirmed core decisions ÷ 8 core decisions checked.</p>
+        <p id="clarity-formula" class="clarity-formula">Heuristic formula: confirmed rubric decisions ÷ 8 core decisions checked.</p>
       </div>
 
       <div id="review-summary" class="summary-bar" aria-live="polite"></div>
+
+      <div id="conflicts-section" class="conflicts-section" hidden>
+        <h3>⚠ Contradictions &amp; conflicts detected</h3>
+        <div id="conflicts-list" class="card-list"></div>
+      </div>
 
       <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter review points by status" hidden>
         <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
@@ -99,6 +118,7 @@
       <div class="pane-title-row">
         <h2 id="h-output" tabindex="-1"><span class="step">3</span> Your draft brief</h2>
         <div class="pane-actions">
+          <button id="btn-share-quick" class="btn btn-small" type="button" title="Generate zero-server shareable URL">🔗 Share link</button>
           <button id="btn-undo" class="btn btn-small" type="button" disabled title="Undo the last change (up to 10)">↩ Undo</button>
           <span id="undo-count" class="kbd-hint"></span>
         </div>
@@ -141,10 +161,35 @@
         </div>
       </div>
     </section>
+
+    <!-- 4 · S-TIER WORKFLOW & LIVE PROOF SUITE -->
+    <section class="pane pane-wide" id="pane-power" aria-labelledby="h-power">
+      <div class="pane-title-row">
+        <h2 id="h-power" tabindex="-1"><span class="step">4</span> Follow-up protection &amp; live proof</h2>
+        <span class="kbd-hint">Zero server · verified substring citations</span>
+      </div>
+
+      <div id="power-tabs" class="power-tabs" role="tablist" aria-label="Advanced verification and client workflow tools">
+        <button class="power-tab is-active" type="button" role="tab" id="tab-btn-proof" aria-controls="power-panel" aria-selected="true" data-tab="proof">
+          🔬 Live Proof &amp; Self-Test
+        </button>
+        <button class="power-tab" type="button" role="tab" id="tab-btn-scope" aria-controls="power-panel" aria-selected="false" data-tab="scope">
+          🛡️ Scope-Creep Detector
+        </button>
+        <button class="power-tab" type="button" role="tab" id="tab-btn-reply" aria-controls="power-panel" aria-selected="false" data-tab="reply">
+          💬 Client Reply Integrator
+        </button>
+        <button class="power-tab" type="button" role="tab" id="tab-btn-share" aria-controls="power-panel" aria-selected="false" data-tab="share">
+          🔗 Zero-Server Share Link
+        </button>
+      </div>
+
+      <div id="power-panel" class="power-panel" role="tabpanel" aria-labelledby="tab-btn-proof"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>BriefReady · Team Solo Sprint — Pandrala Dharma Kovidh · Round 2: The Build</p>
+    <p>BriefReady · Team Solo Sprint — Pandrala Dharma Kovidh · Deterministic Browser-Only Engine</p>
     <p class="footer-note">Known limit: a rule-based parser handles English best and can miss unusual wording — always read the original beside the draft.</p>
   </footer>
 

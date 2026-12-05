@@ -12,8 +12,8 @@ export const CORE_DECISIONS = [
     label: 'Pages / scope',
     question: 'How many pages or screens are required, and what belongs on each?',
     priority: 'high',
-    detect: /\b\d+\s*(?:pages?|screens?|sections?|slides?)\b|\b(?:pages?|screens?|sections?)\s*(?:count|list|structure|plan)\b/i,
-    ambiguous: /\b(?:pages?|screens?|sections?)\b/i,
+    detect: /\b\d+[\s-]*(?:pages?|screens?|sections?|slides?|views?)\b|\b(?:single[\s-]?page|one[\s-]?page)\b|\b(?:pages?|screens?|sections?)\s*(?:count|list|structure|plan)\b/i,
+    ambiguous: /\b(?:multi[\s-]?page|pages?|screens?|sections?)\b/i,
   },
   {
     id: 'features',

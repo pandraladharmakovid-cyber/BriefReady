@@ -37,24 +37,34 @@ export function renderReview(state) {
   filterBar.hidden = false;
   syncFilterButtons(state.filter);
 
-  const { points, vagueFlags, decisions, clarity } = state.analysis;
+  const { points, vagueFlags, decisions, clarity, contradictions = [] } = state.analysis;
 
   // F19 — clarity score with visible formula
   clarityBox.hidden = false;
   el('clarity-value').textContent = `${clarity}%`;
   el('clarity-fill').style.width = `${clarity}%`;
   el('clarity-fill').setAttribute('data-level', clarity >= 70 ? 'good' : clarity >= 40 ? 'mid' : 'low');
+  const formulaEl = el('clarity-formula');
+  if (formulaEl) {
+    const confirmedDecs = decisions.filter((d) => d.status === 'confirmed').length;
+    formulaEl.textContent = `Heuristic formula: ${confirmedDecs} confirmed ÷ ${decisions.length} rubric decisions checked.`;
+  }
 
   const counts = { confirmed: 0, unclear: 0, missing: 0 };
   points.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });
   decisions.forEach((d) => { counts[d.status] = (counts[d.status] || 0) + 1; });
 
-  [
+  const openConflicts = contradictions.filter((c) => !c.resolved).length;
+  const chips = [
     { cls: 'chip-count chip-count--confirmed', text: `✓ ${counts.confirmed} Confirmed` },
     { cls: 'chip-count chip-count--unclear', text: `? ${counts.unclear} Unclear` },
     { cls: 'chip-count chip-count--missing', text: `✗ ${counts.missing} Missing` },
     { cls: 'chip-count', text: `◆ ${vagueFlags.length} vague terms` },
-  ].forEach((c) => summary.appendChild(span(c.cls, c.text)));
+  ];
+  if (openConflicts > 0) {
+    chips.push({ cls: 'chip-count chip-count--conflict', text: `⚠ ${openConflicts} conflict${openConflicts === 1 ? '' : 's'}` });
+  }
+  chips.forEach((c) => summary.appendChild(span(c.cls, c.text)));
 
   const visible = state.filter === 'all' ? points : points.filter((p) => p.status === state.filter);
 
@@ -73,6 +83,7 @@ export function renderReview(state) {
     head.appendChild(statusBadge(p.status));
     head.appendChild(span('cat-tag', CAT_LABEL[p.category] || p.category));
     if (p.source === 'user') head.appendChild(span('badge badge--user', '✎ Confirmed by you'));
+    if (p.source === 'reply') head.appendChild(span('badge badge--reply', `💬 ${p.replyLabel || 'Client reply'}`));
     card.appendChild(head);
     card.appendChild(h('p', 'card-title', p.label));
 
@@ -81,11 +92,11 @@ export function renderReview(state) {
       const cite = document.createElement('button');
       cite.type = 'button';
       cite.className = 'cite';
-      cite.title = 'Click to locate this phrase in the original request';
+      cite.title = 'Click to locate this phrase in the original message';
       cite.textContent = `“${p.quote.text.trim()}”`;
       cite.setAttribute('aria-label', `Locate in original: ${p.quote.text.trim()}`);
       cite.addEventListener('click', () => {
-        const ok = locateInOriginal(p.quote.start, p.quote.end);
+        const ok = locateInOriginal(p.quote.start, p.quote.end, p.replyIndex || 0);
         if (!ok) showToast('Could not locate the phrase — try re-analysing.');
       });
       card.appendChild(cite);
@@ -100,6 +111,7 @@ export function renderReview(state) {
       actions.appendChild(btn(`↩ Revert to ${PRIO_LABEL[p.origStatus]}`, 'btn btn-ghost btn-small', () => {
         revertPoint(p.id);
         renderReview(getState());
+        refreshAfterReclassify();
         showToast('Reverted to the client-status classification.');
       }));
     } else {
@@ -111,7 +123,7 @@ export function renderReview(state) {
           showToast('Marked “Confirmed by you” — kept distinct from client-confirmed.');
         }));
       }
-      if (p.status === 'confirmed' && p.source === 'client') {
+      if (p.status === 'confirmed' && p.source !== 'user') {
         actions.appendChild(btn('? Move to unclear', 'btn btn-ghost btn-small', () => {
           reclassifyPoint(p.id, 'unclear');
           renderReview(getState());
@@ -129,10 +141,11 @@ export function renderReview(state) {
 /** Re-render the sections that depend on statuses after a reclassification. */
 function refreshAfterReclassify() {
   const s = getState();
-  // Import lazily to avoid a circular import at module load
+  import('./originalView.js').then((m) => m.renderOriginal(s));
   import('./briefEditor.js').then((m) => m.renderBrief(s));
   import('./deliverables.js').then((m) => m.renderChecklist(s));
   import('./missingChecklist.js').then((m) => m.renderDecisions(s));
+  import('./powerSuite.js').then((m) => m.renderPowerSuite(s));
 }
 
 export function syncFilterButtons(active) {

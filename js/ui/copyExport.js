@@ -8,19 +8,19 @@ import { downloadFile, buildBriefPlainText } from '../utils/download.js';
 import { renderQuestionsText } from '../data/tones.js';
 import { showToast } from './toast.js';
 
-const PRIO_LABEL = { high: 'HIGH', medium: 'MEDIUM', low: 'LOW' };
-
 export function mountCopyButtons(getState) {
-  // F31 — copy questions in the selected tone (F33)
+  // F31 — copy open questions in the selected tone (F33)
   el('btn-copy-questions').addEventListener('click', async () => {
     const a = getState().analysis;
     if (!a || !a.questions.length) {
       showToast('Nothing to copy yet — analyse a request first.');
       return;
     }
-    const text = `Questions for the client:\n\n${renderQuestionsText(a.questions, getState().tone)}`;
+    const openQs = a.questions.filter((q) => !q.answered);
+    const listToSend = openQs.length ? openQs : a.questions;
+    const text = `Questions for the client:\n\n${renderQuestionsText(listToSend, getState().tone)}`;
     const ok = await copyText(text);
-    showToast(ok ? '✓ Questions copied!' : 'Copy failed — select and copy manually.');
+    showToast(ok ? `✓ ${listToSend.length} question${listToSend.length === 1 ? '' : 's'} copied!` : 'Copy failed — select and copy manually.');
   });
 
   // F32 — copy the full brief as Markdown
@@ -59,7 +59,7 @@ export function mountCopyButtons(getState) {
   });
 }
 
-/** F32 — the full brief as plain Markdown (questions in the chosen tone). */
+/** F32 — the full brief as plain Markdown (questions in the chosen tone + answered audit trail). */
 export function buildBriefMarkdown(a, tone = 'chat') {
   const out = ['# Draft brief (BriefReady)', ''];
   for (const f of a.brief.fields) {
@@ -74,10 +74,22 @@ export function buildBriefMarkdown(a, tone = 'chat') {
     out.push('- _none confirmed yet_');
   }
   out.push('');
-  out.push('## Questions for the client', '');
+
+  const openQs = a.questions.filter((q) => !q.answered);
+  const answeredQs = a.questions.filter((q) => q.answered);
+
+  out.push('## Open questions for the client', '');
   out.push('```text');
-  out.push(renderQuestionsText(a.questions, tone));
+  out.push(renderQuestionsText(openQs, tone));
   out.push('```');
+
+  if (answeredQs.length) {
+    out.push('', '## Answered questions (verified from client replies)', '');
+    answeredQs.forEach((q) => {
+      out.push(`- [x] **${q.text}** — _“${q.answerQuote || 'Confirmed'}”_`);
+    });
+  }
+
   out.push('', '> ' + a.brief.disclaimer, '');
   return out.join('\n');
 }

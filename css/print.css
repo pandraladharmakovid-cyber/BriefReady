@@ -46,6 +46,11 @@
   .add-form,
   #toast-host,
   #live-region,
+  #pane-power,
+  .template-bar,
+  #btn-jump-proof,
+  #btn-share-quick,
+  .checklist-item .btn-ghost,
   .checklist-item .btn--ghost,
   .site-footer .footer-note {
     display: none !important;

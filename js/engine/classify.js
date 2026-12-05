@@ -49,14 +49,15 @@ export function classifyCandidates(candidates, vagueFlags, text) {
 }
 
 /**
- * F17 — check the fixed rubric of core decisions.
+ * F17 — check the fixed rubric of core decisions (+ optional template checks).
  * confirmed = detected with a real quote · unclear = only fuzzy wording found ·
  * missing = not mentioned at all.
  */
-export function checkDecisions(text, points) {
+export function checkDecisions(text, points, extraDecisions = []) {
   const featurePoint = points.find((p) => p.category === 'feature' && p.status === 'confirmed');
+  const rubric = [...CORE_DECISIONS, ...extraDecisions];
 
-  return CORE_DECISIONS.map((d) => {
+  return rubric.map((d) => {
     let status = 'missing';
     let quote = null;
     let reason = 'Not mentioned in the request.';
@@ -88,6 +89,7 @@ export function checkDecisions(text, points) {
       reason,
       quote,
       source: 'client',
+      isTemplate: Boolean(d.id && d.id.startsWith('tpl-')),
     };
   });
 }

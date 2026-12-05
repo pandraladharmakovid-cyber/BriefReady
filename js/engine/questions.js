@@ -1,42 +1,107 @@
 /**
  * F29 — Prioritised client questions (High / Medium / Low).
- * Sources: missing/unclear core decisions, every flagged vague term
- * (with its clarifying question from the dictionary), and unclear points.
- * Deduplicated, sorted by priority, capped short — ready to copy (F31).
+ * Sources:
+ *   0. Contradiction resolution questions (highest urgency — conflicting inputs)
+ *   1. Missing / unclear core & template decisions
+ *   2. Flagged vague terms (each with its specific clarifying question — F16)
+ *   3. Unclear extracted points
+ *
+ * Includes semantic topic deduplication so the builder never copies two or
+ * three nearly-identical deadline, budget, or design-reference questions.
  */
 
 const RANK = { high: 0, medium: 1, low: 2 };
 
-export function generateQuestions({ vagueFlags, decisions, points }) {
-  const out = [];
-  const seen = new Set();
+const TIMING_VAGUE = new Set([
+  'asap', 'as soon as possible', 'quickly', 'soon', 'urgent', 'immediately',
+  'next week', 'this week', 'next month',
+]);
 
-  const add = (text, priority) => {
+const BUDGET_VAGUE = new Set(['affordable', 'cheap', 'budget-friendly']);
+
+const DESIGN_REF_VAGUE = new Set([
+  'modern', 'clean', 'fresh', 'sleek', 'beautiful', 'stunning', 'professional', 'intuitive',
+]);
+
+export function generateQuestions({ vagueFlags = [], decisions = [], points = [], contradictions = [] }) {
+  const out = [];
+  const seenText = new Set();
+  const coveredTopics = new Set();
+
+  const add = (text, priority, meta = {}) => {
     if (!text) return;
     const key = text.toLowerCase().trim();
-    if (seen.has(key)) return;
-    seen.add(key);
-    out.push({ id: `q${out.length + 1}`, text: text.trim(), priority, source: 'generated' });
+    if (seenText.has(key)) return;
+    if (meta.topic && coveredTopics.has(meta.topic)) return;
+    seenText.add(key);
+    if (meta.topic) coveredTopics.add(meta.topic);
+    out.push({
+      id: `q${out.length + 1}`,
+      text: text.trim(),
+      priority,
+      source: meta.source || 'generated',
+      topic: meta.topic || null,
+      decisionId: meta.decisionId || null,
+      answered: false,
+      answerQuote: null,
+    });
   };
+
+  // 0. Contradictions first — if two dates conflict, ask the conflict question instead of generic date question
+  for (const c of contradictions) {
+    const topic = c.section === 'timeline' ? 'deadline' : null;
+    add(c.question, 'high', { source: 'contradiction', topic });
+  }
+
+  // Check if vague terms provide sharper, word-specific questions for timing/budget/design
+  const specificTimingVague = vagueFlags.find((v) => TIMING_VAGUE.has(v.canonical));
+  const specificBudgetVague = vagueFlags.find((v) => BUDGET_VAGUE.has(v.canonical));
+  const specificDesignVague = vagueFlags.find((v) => DESIGN_REF_VAGUE.has(v.canonical));
 
   // 1. Decisions the request does not settle (highest value questions first)
   for (const d of decisions) {
-    if (d.status === 'missing' || d.status === 'unclear') add(d.question, d.priority);
+    if (d.status !== 'missing' && d.status !== 'unclear') continue;
+
+    if (d.id === 'deadline' && specificTimingVague && !coveredTopics.has('deadline')) {
+      add(specificTimingVague.question, 'high', { topic: 'deadline', decisionId: 'deadline' });
+      continue;
+    }
+    if (d.id === 'budget' && specificBudgetVague && !coveredTopics.has('budget')) {
+      add(specificBudgetVague.question, 'high', { topic: 'budget', decisionId: 'budget' });
+      continue;
+    }
+    if (d.id === 'design' && specificDesignVague && !coveredTopics.has('design-refs')) {
+      add(specificDesignVague.question, d.priority, { topic: 'design-refs', decisionId: 'design' });
+      continue;
+    }
+
+    const topicMap = { deadline: 'deadline', budget: 'budget', design: 'design-refs' };
+    add(d.question, d.priority, { topic: topicMap[d.id] || `decision:${d.id}`, decisionId: d.id });
   }
 
-  // 2. Every vague term → its clarifying question from the dictionary (F16)
-  for (const v of vagueFlags) add(v.question, v.priority);
+  // 2. Every remaining vague term → its clarifying question from the dictionary (F16)
+  for (const v of vagueFlags) {
+    if (TIMING_VAGUE.has(v.canonical)) {
+      add(v.question, v.priority, { topic: 'deadline', decisionId: 'deadline' });
+    } else if (BUDGET_VAGUE.has(v.canonical)) {
+      add(v.question, v.priority, { topic: 'budget', decisionId: 'budget' });
+    } else if (DESIGN_REF_VAGUE.has(v.canonical) && v === specificDesignVague) {
+      add(v.question, v.priority, { topic: 'design-refs', decisionId: 'design' });
+    } else {
+      add(v.question, v.priority);
+    }
+  }
 
-  // 3. Unclear points → a direct confirmation question
+  // 3. Unclear points → a direct confirmation question (skipping date if deadline already asked)
   for (const p of points) {
     if (p.status !== 'unclear') continue;
     if (p.category === 'date') {
-      add('By exactly which date do you need this delivered?', 'high');
+      add('By exactly which date do you need this delivered?', 'high', { topic: 'deadline', decisionId: 'deadline' });
     } else {
       add(`Can you confirm what you meant by: “${p.label}”?`, p.category === 'deliverable' ? 'high' : 'medium');
     }
   }
 
   out.sort((a, b) => RANK[a.priority] - RANK[b.priority]);
-  return out.slice(0, 15);
+  return out.slice(0, 15).map((q, idx) => ({ ...q, id: `q${idx + 1}` }));
 }

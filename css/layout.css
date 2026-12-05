@@ -35,6 +35,13 @@
   font-size: 0.9rem;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .privacy-badge {
   margin: 0;
   font-size: 0.8rem;
