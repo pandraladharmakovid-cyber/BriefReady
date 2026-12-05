@@ -118,3 +118,69 @@ test('project-type templates: never invent facts on vague input, confirm when st
     assert.ok(verifyQuote(d.quote, explicitBranding.text));
   }
 });
+
+test('hedged or undecided budgets ("around 500 or 1000", "$500 or $1000", "~$800") are always Unclear', () => {
+  for (const sample of [
+    'Budget around 500 or 1000',
+    'Budget around $500 or $1000',
+    'Budget ~$800',
+    'Price between $500 and $1000',
+  ]) {
+    const r = analyse(sample);
+    assert.ok(r.points.length >= 1, `extracted budget point for "${sample}"`);
+    for (const p of r.points) {
+      assert.equal(p.status, 'unclear', `"${p.label}" in "${sample}" must be Unclear, never Confirmed`);
+    }
+    const budgetDec = r.decisions.find((d) => d.id === 'budget');
+    assert.equal(budgetDec.status, 'unclear', `budget decision for "${sample}" must be Unclear`);
+    const constraintsField = r.brief.fields.find((f) => f.id === 'constraints');
+    assert.equal(constraintsField.status, 'tbc', 'hedged budget must not enter brief as Confirmed');
+  }
+});
+
+test('no duplicate points or false deliverables on "Need it live by 15 March" & "Must work on mobile"', () => {
+  const rDate = analyse('Need it live by 15 March');
+  assert.equal(rDate.points.length, 1, 'single date point only');
+  assert.equal(rDate.points[0].category, 'date');
+  assert.equal(rDate.points[0].status, 'confirmed');
+  assert.equal(rDate.contradictions.length, 0, 'no self-contradiction from overlapping date patterns');
+
+  const rMob = analyse('Must work on mobile');
+  assert.equal(rMob.points.length, 1, '"Must work on mobile" must not be listed twice');
+  assert.equal(rMob.points[0].category, 'constraint');
+});
+
+test('bare weekdays ("Deadline is Friday", "Deadline is Friday but could be next week") are detected as Unclear', () => {
+  const single = analyse('Deadline is Friday.');
+  const fri = single.points.find((p) => p.category === 'date' && /friday/i.test(p.label));
+  assert.ok(fri, 'bare "Friday" is detected');
+  assert.equal(fri.status, 'unclear', 'bare weekday without calendar date is Unclear');
+
+  const mixed = analyse('Deadline is Friday but could be next week');
+  const dates = mixed.points.filter((p) => p.category === 'date');
+  assert.ok(dates.some((p) => /friday/i.test(p.label)), 'Friday extracted');
+  assert.ok(dates.some((p) => /next week/i.test(p.label)), 'next week extracted');
+  for (const d of dates) assert.equal(d.status, 'unclear', 'neither unanchored timing is Confirmed');
+  assert.equal(mixed.decisions.find((x) => x.id === 'deadline').status, 'unclear');
+});
+
+test('mixed-language / Hinglish input never fabricates Confirmed claims', async () => {
+  const text = 'Bhai ek modern website chahiye jaldi, kal tak batao, budget around 500 or 1000.';
+  const r = analyse(text);
+  assert.equal(r.ok, true);
+  for (const p of r.points) {
+    assert.ok(verifyQuote(p.quote, text), 'every quote is an exact substring');
+  }
+  assert.ok(r.vagueFlags.some((v) => v.canonical === 'modern'), 'flags English vague term inside Hinglish');
+  const budgetDec = r.decisions.find((d) => d.id === 'budget');
+  assert.equal(budgetDec.status, 'unclear');
+  for (const id of ['features', 'timeline', 'constraints', 'responsibilities', 'dod']) {
+    const f = r.brief.fields.find((x) => x.id === id);
+    assert.equal(f.status, 'tbc', `${id} stays To be confirmed on mixed-language input`);
+  }
+
+  // Also verify js/ui/clarityScore.js exports a real implementation (zero stub files)
+  const mod = await import('../js/ui/clarityScore.js');
+  assert.equal(typeof mod.renderClarityScore, 'function');
+});
+

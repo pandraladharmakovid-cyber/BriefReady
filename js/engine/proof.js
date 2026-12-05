@@ -249,6 +249,27 @@ export function runLiveSelfTestSuite() {
     return 'Unverified claim immediately rejected by verifier';
   });
 
+  // 13. Hedged budget, bare weekday, dedup & mixed-language honesty check
+  record('Conservative Parser — hedged budgets, bare weekdays & Hinglish safety', () => {
+    const b = analyse('Budget around 500 or 1000');
+    if (b.points.some((p) => p.status === 'confirmed') || b.decisions.find((d) => d.id === 'budget').status !== 'unclear') {
+      throw new Error('Hedged budget was falsely confirmed');
+    }
+    const d = analyse('Need it live by 15 March');
+    if (d.points.length !== 1 || d.contradictions.length !== 0) {
+      throw new Error('Duplicate date or false deliverable on deadline clause');
+    }
+    const w = analyse('Deadline is Friday but could be next week');
+    if (w.points.some((p) => p.status === 'confirmed') || w.points.length < 2) {
+      throw new Error('Bare weekday was missed or falsely confirmed');
+    }
+    const h = analyse('Bhai ek modern website chahiye jaldi, kal tak batao, budget around 500 or 1000.');
+    if (!verifyAnalysisLive(h).ok) {
+      throw new Error('Mixed-language safety proof failed');
+    }
+    return 'Hedged budgets → Unclear · 0 duplicates · bare weekdays → Unclear · Hinglish safe';
+  });
+
   const durationMs = Math.max(1, Math.round(performance.now() - started));
   const passed = checks.filter((c) => c.ok).length;
   return {

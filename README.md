@@ -6,7 +6,7 @@
 
 - **Live Deployed App (Vercel):** https://briefready-kappa.vercel.app/
 - **Team:** Solo Sprint (Team Size: 1) — **Pandrala Dharma Kovidh** (Team Leader & Sole Builder)
-- **Automated Verification:** **100 / 100 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI + 25-check Live In-Browser Proof Runner)
+- **Automated Verification:** **104 / 104 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI + 26-check Live In-Browser Proof Runner)
 - **Master Judge Report:** [docs/SUBMISSION_REPORT.md](docs/SUBMISSION_REPORT.md)
 
 ---
@@ -14,7 +14,7 @@
 ## Quick Start (Zero Dependencies)
 
 ```bash
-npm test     # runs all 100 automated tests using Node's built-in node:test runner
+npm test     # runs all 104 automated tests using Node's built-in node:test runner
 npm start    # serves the static app locally at http://localhost:8080
 ```
 
