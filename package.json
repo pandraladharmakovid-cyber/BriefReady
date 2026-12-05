@@ -1,0 +1,12 @@
+{
+  "name": "briefready",
+  "version": "0.1.0",
+  "description": "BriefReady - paste a vague client request, get an honest draft brief. Never guesses: every confirmed claim is cited and verified.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "npx --yes http-server . -p 8080 -c-1"
+  },
+  "license": "MIT"
+}

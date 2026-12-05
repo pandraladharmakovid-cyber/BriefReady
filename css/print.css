@@ -1,0 +1,147 @@
+/* print.css — F36 Print-friendly view (save-as-PDF).
+   Loaded with media="print" so it only affects printing. */
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  /* Chrome that must survive a printout */
+  .site-header {
+    position: static;
+    border-bottom: 2px solid #000;
+    padding: 0 0 8pt;
+    margin-bottom: 10pt;
+  }
+
+  .privacy-badge {
+    border: 1px solid #444;
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Everything interactive / navigation-only disappears */
+  .skip-link,
+  .sample-bar,
+  .input-actions,
+  .input-meta,
+  .settings-row,
+  .settings-hint,
+  #input-editor,
+  #btn-edit-original,
+  .filter-bar,
+  .copy-row,
+  .export-row,
+  .pane-actions,
+  .point-actions,
+  .q-controls,
+  .add-form,
+  #toast-host,
+  #live-region,
+  .checklist-item .btn--ghost,
+  .site-footer .footer-note {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pane {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0 0 14pt;
+    page-break-inside: auto;
+  }
+
+  .pane::before {
+    content: attr(data-print-title);
+  }
+
+  h2, h3 {
+    page-break-after: avoid;
+    color: #000;
+  }
+
+  .step {
+    background: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Original request + review cards stay together when possible */
+  .orig-doc,
+  .card,
+  .decision-row,
+  .question-item,
+  .checklist-item,
+  .brief-field {
+    page-break-inside: avoid;
+    border-color: #999;
+  }
+
+  .orig-doc {
+    max-height: none;
+    overflow: visible;
+    border: 1px solid #999;
+    background: #fff;
+  }
+
+  .brief-input {
+    border: 1px solid #bbb;
+    background: #fff;
+    color: #000;
+    overflow: visible;
+    height: auto;
+    resize: none;
+  }
+
+  .brief-input--tbc {
+    background: #fff;
+    color: #444;
+    border-style: dashed;
+  }
+
+  .quote {
+    background: #f4f4f4;
+    border-left: 3px solid #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  mark {
+    background: #eee !important;
+    border: 1px solid #999;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .badge, .chip-count, .vague-term {
+    border: 1px solid #666;
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+
+  .disclaimer {
+    font-style: italic;
+    border-top: 1px solid #999;
+  }
+}

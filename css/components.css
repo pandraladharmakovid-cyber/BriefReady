@@ -1,0 +1,689 @@
+/* components.css — buttons, chips, cards, quotes, checklist, questions, toast */
+
+/* Buttons */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: #f0f3fa;
+  border-color: #c9d0e0;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #3450c4;
+  border-color: #3450c4;
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-small,
+.btn.btn-small {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+/* Sample chips (F3) */
+.sample-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f6f8fd;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: #e9efff;
+  border-color: var(--accent);
+}
+
+/* Textarea */
+textarea {
+  font: inherit;
+  width: 100%;
+  resize: vertical;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcff;
+  color: var(--ink);
+}
+
+textarea:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.kbd-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+/* Original view (F2 / F6) */
+.orig-doc {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fbfcff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.85rem;
+  max-height: 420px;
+  overflow-y: auto;
+  line-height: 1.7;
+}
+
+.pane-hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+  background: #f6f8fd;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.list-lead {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+/* Summary chips */
+.summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.chip-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: var(--tbc-bg);
+  color: var(--tbc-ink);
+}
+
+.chip-count--confirmed { background: var(--confirmed-bg); color: var(--confirmed-ink); }
+.chip-count--unclear { background: var(--unclear-bg); color: var(--unclear-ink); }
+.chip-count--missing { background: var(--missing-bg); color: var(--missing-ink); }
+
+/* Cards */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  background: #fdfdff;
+}
+
+.card--vague {
+  background: #fffaf2;
+  border-color: #f3e3c6;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.3rem;
+}
+
+.cat-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.card-title {
+  font-weight: 600;
+  margin: 0.15rem 0;
+}
+
+.quote {
+  margin: 0.35rem 0 0.15rem;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--accent);
+  background: #f4f7ff;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.86rem;
+  color: #333a4d;
+}
+
+.card-reason {
+  font-size: 0.84rem;
+  color: var(--unclear-ink);
+  margin: 0.3rem 0 0;
+}
+
+.card-question {
+  font-size: 0.86rem;
+  color: var(--ink);
+  margin: 0.3rem 0 0;
+  font-style: italic;
+}
+
+.vague-term {
+  font-weight: 700;
+  background: var(--vague-mark);
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+}
+
+/* Decisions */
+.decision-row {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  background: #fdfdff;
+}
+
+.decision-label {
+  font-weight: 700;
+}
+
+/* Brief editor (F21–F23) */
+.brief-field {
+  margin-bottom: 0.75rem;
+}
+
+.brief-field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.brief-label {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.brief-tags {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.brief-input {
+  width: 100%;
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcff;
+  resize: vertical;
+}
+
+.brief-input:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.brief-input--tbc {
+  border-style: dashed;
+  color: var(--tbc-ink);
+  background: var(--tbc-bg);
+}
+
+.disclaimer {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+  border-top: 1px dashed var(--line);
+  padding-top: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+/* Checklist (F24/F25) */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  background: #fdfdff;
+}
+
+.checklist-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.checklist-label input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.checklist-text {
+  overflow-wrap: anywhere;
+}
+
+.checklist-item--done .checklist-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.checklist-progress {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.add-form input {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.add-form input:focus {
+  border-color: var(--accent);
+}
+
+/* Questions (F29) */
+.questions {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: q;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.question-item {
+  counter-increment: q;
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  background: #fdfdff;
+}
+
+.question-item::before {
+  content: counter(q) ".";
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.question-text {
+  overflow-wrap: anywhere;
+}
+
+.copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+/* Toast (F34) */
+.toast {
+  background: #101828;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.35);
+  opacity: 1;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast--hide {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* ============================================================
+   PHASE 2 COMPONENTS (F4, F14, F19, F20, F26, F30, F33, F35–F38)
+   ============================================================ */
+
+/* F4 — word/character counter */
+.input-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.3rem;
+}
+
+.word-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* F19 — clarity score */
+.clarity {
+  background: #f6f8fd;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.7rem;
+}
+
+.clarity-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.clarity-head strong {
+  font-size: 1.3rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.clarity-track {
+  height: 8px;
+  background: #e6eaf4;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.35rem 0 0.3rem;
+}
+
+.clarity-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.clarity-fill[data-level='good'] { background: #1b9e5a; }
+.clarity-fill[data-level='mid'] { background: #d9a406; }
+.clarity-fill[data-level='low'] { background: #d64545; }
+
+.clarity-formula {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0;
+  font-family: var(--mono);
+}
+
+/* F20 — status filter */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.filter-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* F14 — clickable citations */
+.cite {
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0 0.15rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--accent);
+  background: #f4f7ff;
+  border-radius: 0 6px 6px 0;
+  color: #333a4d;
+  cursor: pointer;
+}
+
+.cite:hover {
+  background: #e9efff;
+  border-color: var(--line);
+  border-left-color: var(--accent);
+}
+
+mark.mark-flash {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  animation: mark-flash-anim 1.2s ease 2;
+}
+
+@keyframes mark-flash-anim {
+  0% { background: #9db8ff; }
+  100% { background: inherit; }
+}
+
+/* F26 — reclassification controls */
+.point-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+/* Pane title row with undo (F28) */
+.pane-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pane-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* F37 — auto-save settings */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+}
+
+.autosave-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.autosave-label input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+}
+
+.settings-hint {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin: 0.35rem 0 0;
+}
+
+/* F33 — tone selector + column heads */
+.col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.col-head h3 {
+  margin-top: 0;
+}
+
+.tone-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tone-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+select {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.32rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+select:focus {
+  border-color: var(--accent);
+}
+
+/* F35/F36 — export row */
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* F30 — question editing controls */
+.question-item {
+  flex-wrap: wrap;
+}
+
+.q-edit {
+  font: inherit;
+  flex: 1;
+  min-width: 140px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.q-edit:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.q-edit:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.q-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.btn-icon {
+  padding: 0.2rem 0.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+}

@@ -1,0 +1,74 @@
+/**
+ * F17 — Missing-decision checklist.
+ * A fixed rubric of decisions every brief must settle. Each decision carries
+ * a detection regex (confirmed when it matches with a real quote), an optional
+ * ambiguity regex (unclear when only fuzzy wording is present), the question
+ * that settles it, and its priority for the client question list (F29).
+ */
+
+export const CORE_DECISIONS = [
+  {
+    id: 'pages',
+    label: 'Pages / scope',
+    question: 'How many pages or screens are required, and what belongs on each?',
+    priority: 'high',
+    detect: /\b\d+\s*(?:pages?|screens?|sections?|slides?)\b|\b(?:pages?|screens?|sections?)\s*(?:count|list|structure|plan)\b/i,
+    ambiguous: /\b(?:pages?|screens?|sections?)\b/i,
+  },
+  {
+    id: 'features',
+    label: 'Features & functionality',
+    question: 'Which exact features must the first version include?',
+    priority: 'high',
+    useFeatureResults: true, // confirmed when a verified feature point exists
+    ambiguous: /\b(?:features?|functionality|must|should|include|support)\b/i,
+  },
+  {
+    id: 'content',
+    label: 'Content owner',
+    question: 'Who provides the text, images and logo — you, me, or someone else?',
+    priority: 'high',
+    detect: /\b(?:content|images|photos|picture|copy|text|logo)s?\s+(?:will\s+be|is\s+to\s+be|to\s+be|should\s+be)\s+(?:provided|supplied|written|created|approved|recorded)\b|\b(?:provide|supply|write|source|record)\s+(?:the\s+)?(?:content|images|photos|copy|logo)\b|\b(?:client|you|we|i)\s+(?:will|shall|should|must|can)\s+(?:provide|supply|write|create|record|source)\b/i,
+    ambiguous: /\b(?:content|images|photos|copy|logo)\b/i,
+  },
+  {
+    id: 'deadline',
+    label: 'Deadline',
+    question: 'By exactly which date must the project be delivered?',
+    priority: 'high',
+    detect: /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b(?:by|before|until)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)/i,
+    ambiguous: /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|next\s+week|this\s+week|next\s+month|deadline)\b/i,
+  },
+  {
+    id: 'budget',
+    label: 'Budget',
+    question: 'What is the budget range for this project?',
+    priority: 'high',
+    detect: /\$\s?\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|around|about|under|within)?\s*\$?\s*\d|\b(?:under|within|below)\s+\$?\s*\d[\d,]*/i,
+    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost)\b/i,
+  },
+  {
+    id: 'done',
+    label: 'Definition of done',
+    question: 'How will we both know the work is finished and accepted?',
+    priority: 'high',
+    detect: /\b(?:done when|finished when|complete when|acceptance criteria|sign[\s-]?off|signoff|approved when|definition of done|looks\s+good\s+to)\b/i,
+    ambiguous: /\b(?:done|finished|complete|approved|approval|accept)\b/i,
+  },
+  {
+    id: 'platform',
+    label: 'Platform / hosting',
+    question: 'Which platform, hosting or tech stack must be used?',
+    priority: 'medium',
+    detect: /\b(?:wordpress|shopify|wix|squarespace|react|next\.?js|vue|angular|webflow|hosting|domain|cms|ios|android|flutter|pwa|stripe|paypal)\b/i,
+    ambiguous: /\b(?:responsive|mobile|desktop|browser|platform|host)\b/i,
+  },
+  {
+    id: 'design',
+    label: 'Design direction',
+    question: 'Which brands or sites should the design look like? Please share 2–3 examples.',
+    priority: 'medium',
+    detect: /\b(?:brand|colou?rs?|typography|style\s+guide|logo|visual\s+identity|mood\s?board|reference\s+sites?|look\s+like)\b/i,
+    ambiguous: /\b(?:modern|clean|simple|professional|sleek|fresh|premium|beautiful|stunning|user-friendly|intuitive)\b/i,
+  },
+];

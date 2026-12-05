@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BriefReady — paste a vague client request and get an honest draft brief: confirmed requirements, unclear wording, missing decisions, a checklist and questions for the client. Runs entirely in your browser.">
+  <title>BriefReady — Project Brief Review</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <a class="skip-link" href="#pane-review">Skip to review</a>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div>
+        <h1 class="logo">Brief<span>Ready</span></h1>
+        <p class="tagline">Know what the client actually said.</p>
+      </div>
+      <p class="privacy-badge" title="Your text never leaves this device">
+        🔒 100% in-browser · no server · no AI · no account
+      </p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 1 · INPUT + ORIGINAL (F1, F2, F3, F4, F5, F6, F37) -->
+    <section class="pane" id="pane-input" aria-labelledby="h-input">
+      <h2 id="h-input"><span class="step">1</span> Paste the request</h2>
+      <div id="sample-bar" class="sample-bar" role="group" aria-label="Sample requests"></div>
+
+      <div id="input-editor">
+        <label class="sr-only" for="request-input">Paste one client request</label>
+        <textarea id="request-input" rows="12" spellcheck="true"
+          placeholder="Paste the client's message here — email, chat, whatever they sent.&#10;&#10;Example: “Hey, can you build a modern website for my business quickly? ASAP.”"></textarea>
+        <div class="input-meta">
+          <span id="word-count" class="word-count" aria-hidden="true">0 words · 0 characters</span>
+        </div>
+        <div class="input-actions">
+          <button id="btn-analyse" class="btn btn-primary" type="button" disabled>Analyse request</button>
+          <button id="btn-clear" class="btn btn-ghost" type="button">Clear workspace</button>
+          <span class="kbd-hint">Ctrl + Enter</span>
+        </div>
+        <div class="settings-row">
+          <label class="autosave-label" for="autosave-toggle">
+            <input type="checkbox" id="autosave-toggle">
+            Auto-save this draft on this device
+          </label>
+          <button id="btn-clear-data" class="btn btn-ghost btn-small" type="button">Clear saved data</button>
+        </div>
+        <p class="settings-hint">Off by default — nothing is stored unless you turn it on. Saved data stays in this browser only.</p>
+      </div>
+
+      <div id="original-view" hidden></div>
+      <button id="btn-edit-original" class="btn btn-ghost btn-small" type="button" hidden>✎ Edit original text</button>
+    </section>
+
+    <!-- 2 · REVIEW (F12, F14, F15–F17, F19, F20, F26) -->
+    <section class="pane" id="pane-review" aria-labelledby="h-review">
+      <h2 id="h-review" tabindex="-1"><span class="step">2</span> Review what was said</h2>
+
+      <div id="clarity-box" class="clarity" hidden>
+        <div class="clarity-head">
+          <strong id="clarity-value">0%</strong>
+          <span>brief clarity</span>
+        </div>
+        <div class="clarity-track" role="img" aria-label="Brief clarity score">
+          <div id="clarity-fill" class="clarity-fill"></div>
+        </div>
+        <p class="clarity-formula">Heuristic formula: confirmed core decisions ÷ 8 core decisions checked.</p>
+      </div>
+
+      <div id="review-summary" class="summary-bar" aria-live="polite"></div>
+
+      <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter review points by status" hidden>
+        <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter-btn" type="button" data-filter="confirmed" aria-pressed="false">✓ Confirmed</button>
+        <button class="filter-btn" type="button" data-filter="unclear" aria-pressed="false">? Unclear</button>
+        <button class="filter-btn" type="button" data-filter="missing" aria-pressed="false">✗ Missing</button>
+      </div>
+
+      <div id="review-list" class="card-list"></div>
+
+      <div id="vague-section" hidden>
+        <h3>Vague terms — why they're risky</h3>
+        <div id="vague-list" class="card-list"></div>
+      </div>
+
+      <div id="decisions-section">
+        <h3>Core decisions checklist</h3>
+        <div id="decisions-list" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- 3 · OUTPUT: brief + checklist + questions (F21–F35, F28) -->
+    <section class="pane pane-wide" id="pane-output" aria-labelledby="h-output">
+      <div class="pane-title-row">
+        <h2 id="h-output" tabindex="-1"><span class="step">3</span> Your draft brief</h2>
+        <div class="pane-actions">
+          <button id="btn-undo" class="btn btn-small" type="button" disabled title="Undo the last change (up to 10)">↩ Undo</button>
+          <span id="undo-count" class="kbd-hint"></span>
+        </div>
+      </div>
+
+      <div id="brief-editor"></div>
+
+      <div class="output-grid">
+        <div class="output-col">
+          <h3>Deliverables checklist</h3>
+          <div id="deliverables-list"></div>
+          <form id="checklist-form" class="add-form">
+            <label class="sr-only" for="checklist-input">Add checklist item</label>
+            <input id="checklist-input" type="text" placeholder="Add a deliverable…" autocomplete="off">
+            <button class="btn btn-small" type="submit">Add</button>
+          </form>
+        </div>
+
+        <div class="output-col">
+          <div class="col-head">
+            <h3>Questions for your client</h3>
+            <span class="tone-wrap">
+              <label class="tone-label" for="tone-select">Tone:</label>
+              <select id="tone-select" aria-label="Tone for copied and downloaded questions">
+                <option value="chat">Concise chat</option>
+                <option value="email">Formal email</option>
+              </select>
+            </span>
+          </div>
+          <div id="questions-list"></div>
+          <div class="copy-row">
+            <button id="btn-copy-questions" class="btn btn-primary" type="button">📋 Copy questions</button>
+            <button id="btn-copy-brief" class="btn" type="button">📄 Copy full brief (.md)</button>
+          </div>
+          <div class="export-row">
+            <button id="btn-print" class="btn" type="button">🖨 Print / Save as PDF</button>
+            <button id="btn-dl-md" class="btn" type="button">⬇ Download .md</button>
+            <button id="btn-dl-txt" class="btn" type="button">⬇ Download .txt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>BriefReady · Team Solo Sprint — Pandrala Dharma Kovidh · Round 2: The Build</p>
+    <p class="footer-note">Known limit: a rule-based parser handles English best and can miss unusual wording — always read the original beside the draft.</p>
+  </footer>
+
+  <div id="toast-host"></div>
+  <div id="live-region" class="sr-only" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
