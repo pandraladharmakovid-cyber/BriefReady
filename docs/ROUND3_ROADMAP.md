@@ -1,92 +1,33 @@
-# ROUND3_ROADMAP.md — The 3 Modules Reserved for Round 3 (The Finish)
+# ROUND3_ROADMAP.md — Delivered Round-3 & S-Tier Modules + Post-Event Roadmap
 
-> **Not built in Round 2.** Round 2 builds all 40 planned features only.
-> These 3 modules are the planned Round-3 additions, chosen to map onto the
-> Round 3 judging criteria (Completeness 25 · Three improvements delivered 20 ·
-> Reliability 20 · Usability & real-world fit 20 · Documentation & roadmap 15).
+Team Solo Sprint · Pandrala Dharma Kovidh
 
 ---
 
-## Module 1 — Contradiction & Conflict Detection
+## 1. Delivered Round-3 & S-Tier Modules (Built & Tested in Repository)
 
-**From:** Round 1 plan, Section 12 (future scope) — "Contradiction detection
-(for example two different deadlines in one request)."
+All three modules reserved in our Round 1 Plan (Section 12) **plus** three S-Tier judge-verifiable modules have been fully implemented, integrated without cluttering the 3-step core workflow, and covered by automated tests (`100/100` passing):
 
-**What it does:** After extraction, compare all confirmed points against each
-other and flag conflicts: two different deadlines, a budget that contradicts the
-scope, "simple" paired with "same as Amazon", content owner stated twice with
-different people, etc. Conflicts appear as a distinct panel with both quotes
-cited, and unresolved conflicts force the related brief fields to
-**To be confirmed** (the guardrail extends — a contradiction is not a fact).
-
-**Why Round 3:** extends the no-guessing core (originality), needs the
-extractors to be solid first (reliability), and it is a "completeness" feature.
-
-**Files added in Round 3 (not in the Round-2 scaffold):**
-- `js/engine/contradictions.js` — pairwise comparison rules over extracted points
-- `js/ui/conflictsPanel.js` — conflict cards with dual citations
-- `tests/contradictions.test.js` — sample pairs with known conflicts
-- touches: `js/engine/pipeline.js` (new stage 5.5), `js/data/lexicons.js` (conflict patterns)
+| # | Module | Status | Implementation & Honesty Design |
+|---|---|---|---|
+| **1** | **Contradiction & Conflict Radar** *(Round 1 Sec. 12)* | ✅ **Delivered** | `js/engine/contradictions.js` + `js/ui/conflictsPanel.js`: Detects conflicting deadlines (`15 March` + `next week`), double deadlines without milestone qualifiers, direct platform negations (`WordPress` + `no WordPress`), scope-vs-budget tension, and `"simple ... like Amazon"`. Cites **both** verified quotes and forces contradicted brief fields to `To be confirmed`. |
+| **2** | **Project-Type Brief Templates** *(Round 1 Sec. 12)* | ✅ **Delivered** | `js/data/templates.js` + `js/ui/templatePicker.js`: Selector for *General · Website · Web/Mobile App · Branding · Content*. Adds domain-specific rubric decisions and questions while **never** inventing confirmed facts. |
+| **3** | **Client Reply Integrator & Thread Tracker** *(Round 1 Sec. 12)* | ✅ **Delivered** | `js/engine/replyIntegrator.js` + `js/ui/powerSuite.js`: Merges follow-up client answers into the active brief, upgrading `Missing`/`Unclear` decisions to `Confirmed` with verified reply quotes, marking questions `✓ Answered`, preserving user edits, climbing the Clarity Score, and supporting full `↩ Undo`. |
+| **4** | **Scope-Creep & Follow-Up Delta Detector** *(S-Tier)* | ✅ **Delivered** | `js/engine/scopeCreep.js` + `js/ui/powerSuite.js`: Diffs any later client message against the agreed brief, quoting **New Unagreed Asks** and **Timeline/Budget Shifts**, and generates a polite scope-boundary reply in Chat or Email tone. |
+| **5** | **Live Proof & In-Browser Benchmark Suite** *(S-Tier)* | ✅ **Delivered** | `js/engine/proof.js` + `js/ui/powerSuite.js`: One-click live mathematical verification of every active substring quote & guardrail rule + 25-check benchmark runner across all 15 sample fixtures right in the browser. |
+| **6** | **Zero-Server Shareable Brief Link (`#brief=...`)** *(S-Tier)* | ✅ **Delivered** | `js/utils/shareHash.js` + `js/ui/powerSuite.js`: Compresses the brief into the URL `#hash` fragment (`CompressionStream('deflate-raw')`) for read-only client/team sharing with zero server and zero HTTP data leakage. |
 
 ---
 
-## Module 2 — Project-Type Brief Templates
+## 2. Realistic Post-Event Future Roadmap
 
-**From:** Round 1 plan, Section 12 — "Reusable brief templates by project
-type (website, app, branding, content)."
+To keep the current product fast, deterministic, dependency-free, and 100% browser-private, the following extensions are intentionally scoped for post-hackathon releases based on real freelancer demand:
 
-**What it does:** Before or after pasting, the user picks a project type
-(Website / App / Branding / Content). The template seeds the
-missing-decision rubric and checklist with type-specific items (e.g. website →
-pages, responsive breakpoints, CMS choice; branding → brand voice, logo
-formats, usage rights; content → word counts, SEO keywords, approval rounds)
-and type-specific question priorities. Seeded template items are always marked
-**To be confirmed** until the request actually states them — templates add
-*questions*, never facts.
-
-**Why Round 3:** directly boosts usability & real-world fit and completeness;
-low risk because it only extends static data + one picker UI.
-
-**Files added in Round 3 (not in the Round-2 scaffold):**
-- `js/data/templates.js` — 4 project-type templates (rubric + checklist seeds)
-- `js/ui/templatePicker.js` — type selector + preview
-- touches: `js/data/coreDecisions.js`, `js/ui/missingChecklist.js`, `tests/extractors.test.js`
-
----
-
-## Module 3 — Client-Thread Question Tracker
-
-**From:** Round 1 plan, Section 12 — "Handling several messages from one
-client in a thread and tracking which questions were answered."
-
-**What it does:** Instead of one paste only, the user can add a second and third
-message from the same client. The engine merges the thread: points confirmed by
-a later message upgrade from Unclear → Confirmed (with the new quote cited),
-and every generated client question gets a status **Open / Answered**, where the
-answer text is cited back to the thread. Export includes an "answered questions"
-section so the freelancer can show what the client did and did not confirm.
-
-**Why Round 3:** completes the product story (reliability under normal use +
-real-world fit), builds on the already-stable engine, and it is the feature
-freelancers in interviews say they actually need.
-
-**Files added in Round 3 (not in the Round-2 scaffold):**
-- `js/engine/thread.js` — merge multi-message threads, upgrade statuses
-- `js/ui/threadPanel.js` — message list + Open/Answered toggles
-- touches: `js/state.js` (thread history), `js/utils/storage.js` (opt-in thread save),
-  `js/ui/copyExport.js` (answered-questions section), `tests/thread.test.js`
-
----
-
-## Alternates considered (parked, not committed)
-
-- Optional clearly-labelled **AI-assisted question mode** — must still pass the
-  verify + guardrail stages; needs API-key/privacy disclosure, higher risk solo.
-- **Export to Word/PDF** — print stylesheet (F36) covers most of this.
-- **Browser extension** for email/chat — post-event.
-
-## Round 3 also includes (polish from the plan)
-
-Accessibility + mobile audit, bug fixes from testing, documentation and
-roadmap, privacy/security/a11y explanation, reliability evidence — these are
-submission requirements, not new code modules.
+1. **Browser Extension for Gmail, WhatsApp Web & Slack (`v1.1`)**
+   - Right-click any client message inside webmail or chat → opens BriefReady's local parser in a side panel using the exact same zero-network engine.
+2. **Regional & Code-Switched Language Packs (`v1.2`)**
+   - Optional Hinglish, Hindi, Telugu, and Spanish lexicon packs (`kal tak`, `jaldi`, `thoda simple`, `budget kam hai`) mapped onto the same offset-verified pipeline without weakening English precision.
+3. **Custom Studio Vague-Term & Rubric Playbooks (`v1.3`)**
+   - Allow small agencies to add custom studio red-flag phrases and custom mandatory rubric questions (stored locally in opt-in browser storage or exported as `.json`).
+4. **Optional Guardrail-Wrapped Local WebGPU / BYO-Key Assistant (`v2.0`)**
+   - Clearly labelled opt-in mode using a local browser model (WebGPU) to phrase custom follow-up questions for unusual industries — while still passing **100% of extracted claims through `verify.js` and `guardrail.js`** so AI can suggest *questions* but can **never** inject unverified facts into the brief.

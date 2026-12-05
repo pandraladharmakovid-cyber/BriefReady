@@ -7,10 +7,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Run test suite (zero dependencies)
+          node-version: ${{ matrix.node-version }}
+      - name: Run automated test suite (zero dependencies)
         run: npm test

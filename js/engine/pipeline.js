@@ -1,6 +1,6 @@
 /**
- * The BriefReady pipeline — orchestrates stages 1–6:
- *   1 normalise → 2 segment → 3 extract → 4 classify → 5 verify → 6 guardrail
+ * The BriefReady pipeline — orchestrates stages 1–6 (plus stage 5.5 contradictions):
+ *   1 normalise → 2 segment → 3 extract → 4 classify → 5 verify → 5.5 contradictions → 6 guardrail
  * Deterministic: the same input always produces the same output.
  * No network, no AI, no server (F38).
  */
@@ -13,14 +13,18 @@ import { extractDates } from './extractors/dates.js';
 import { extractResponsibilities } from './extractors/responsibilities.js';
 import { classifyCandidates, checkDecisions } from './classify.js';
 import { verifyPoints, verifyDecisions } from './verify.js';
+import { detectContradictions } from './contradictions.js';
 import { buildBrief } from './brief.js';
 import { enforceGuardrail } from './guardrail.js';
 import { generateQuestions } from './questions.js';
 import { findVague } from '../data/vagueTerms.js';
+import { getTemplateById } from '../data/templates.js';
 
-export function analyse(raw) {
+export function analyse(raw, opts = {}) {
   const norm = normalize(raw);
   if (norm.isEmpty) return { ok: false, error: 'empty' };
+
+  const template = getTemplateById(opts.templateId || 'general');
 
   // Stage 2 — segment into sentences + clauses (with offsets)
   const { clauses, sentences } = segment(norm.text);
@@ -44,42 +48,59 @@ export function analyse(raw) {
   // Stage 5 — verify every citation (Improvement A)
   points = verifyPoints(points, norm.text);
 
-  // Core-decision rubric (F17) + its own verification
-  const decisions = verifyDecisions(checkDecisions(norm.text, points), norm.text);
+  // Core-decision rubric (F17) + optional template checks + verification
+  const decisions = verifyDecisions(
+    checkDecisions(norm.text, points, template.decisions),
+    norm.text
+  );
+
+  // Stage 5.5 — Contradiction & conflict radar (verified dual citations)
+  const contradictions = detectContradictions(points, vagueFlags, norm.text);
 
   // Stage 6 — brief from verified Confirmed items only + guardrail (F18/F21/F22/F27)
   let brief = buildBrief(points, decisions);
-  brief = enforceGuardrail(brief, points, decisions, norm.text);
+  brief = enforceGuardrail(brief, points, decisions, norm.text, contradictions);
 
   // F29 questions · F24 checklist · F19 clarity heuristic
-  const questions = generateQuestions({ vagueFlags, decisions, points });
+  const questions = generateQuestions({ vagueFlags, decisions, points, contradictions });
   const checklist = buildChecklist(points);
   const clarity = computeClarity(decisions);
 
   return {
     ok: true,
     text: norm.text,
+    templateId: template.id,
     stats: { clauses: clauses.length, sentences: sentences.length, charCount: norm.charCount },
     points,
     vagueFlags,
     decisions,
+    contradictions,
     brief,
     questions,
     checklist,
     clarity,
+    thread: [
+      {
+        id: 'msg-1',
+        index: 1,
+        role: 'initial',
+        label: 'Initial request',
+        text: norm.text,
+      },
+    ],
     analysedAt: Date.now(),
   };
 }
 
 /** F24 — confirmed deliverables become checkable items. */
-function buildChecklist(points) {
+export function buildChecklist(points) {
   return points
     .filter((p) => p.category === 'deliverable' && p.status === 'confirmed' && p.quote)
-    .map((p, i) => ({ id: `c${i + 1}`, label: p.label, done: false, source: 'client' }));
+    .map((p, i) => ({ id: `c${i + 1}`, label: p.label, done: false, source: p.source || 'client' }));
 }
 
-/** F19 — heuristic % of core decisions confirmed (formula shown in the UI). */
-function computeClarity(decisions) {
+/** F19 — heuristic % of rubric decisions confirmed (formula shown in the UI). */
+export function computeClarity(decisions) {
   if (!decisions.length) return 0;
   const confirmed = decisions.filter((d) => d.status === 'confirmed').length;
   return Math.round((confirmed / decisions.length) * 100);
