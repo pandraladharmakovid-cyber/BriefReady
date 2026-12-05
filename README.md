@@ -4,7 +4,7 @@
 > Paste one vague client request → get an honest, editable draft brief that separates **Confirmed · Unclear · Missing**, cites exact verified phrases from the client's message, flags vague terms and contradictions, tracks client replies, catches scope creep, and produces a deliverables checklist + prioritised questions.
 > **Zero guessing. Zero server. Zero runtime AI. 100% in your browser.**
 
-- **Live Deployed App:** https://pandraladharmakovid-cyber.github.io/BriefReady/
+- **Live Deployed App (Vercel):** https://briefready-kappa.vercel.app/
 - **Team:** Solo Sprint (Team Size: 1) — **Pandrala Dharma Kovidh** (Team Leader & Sole Builder)
 - **Automated Verification:** **100 / 100 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI + 25-check Live In-Browser Proof Runner)
 - **Master Judge Report:** [docs/SUBMISSION_REPORT.md](docs/SUBMISSION_REPORT.md)
@@ -111,4 +111,4 @@ BriefReady/
 
 - **Team & Individual Contribution (Rule 14):** Team **Solo Sprint** has **1 member** — **Pandrala Dharma Kovidh** (Team Leader & Sole Builder), responsible for 100% of problem analysis, product design, rule-based parser & guardrail architecture, dictionaries, UI/UX, automated test suite, documentation, deployment, and submissions.
 - **Runtime Dependencies, APIs & AI Models:** **None.** BriefReady ships zero npm dependencies, calls zero external APIs, and uses zero AI/LLM models at runtime.
-- **Development Tooling & AI Assistance Disclosure (Rule 7):** Developed during the official build window using VS Code, Git/GitHub, GitHub Actions/Pages, Node.js (`node:test`), and AI coding/documentation assistants (including Arena.ai Agent Mode and the planning/proofreading tools disclosed in Round 1). All product decisions, rule-based algorithms, guardrail constraints, and test assertions were directed, reviewed, verified, and owned by Pandrala Dharma Kovidh.
+- **Development Tooling & AI Assistance Disclosure (Rule 7):** Developed during the official build window using VS Code, Git/GitHub, GitHub Actions, Vercel, Node.js (`node:test`), and AI coding/documentation assistants (including Arena.ai Agent Mode and the planning/proofreading tools disclosed in Round 1). All product decisions, rule-based algorithms, guardrail constraints, and test assertions were directed, reviewed, verified, and owned by Pandrala Dharma Kovidh.
