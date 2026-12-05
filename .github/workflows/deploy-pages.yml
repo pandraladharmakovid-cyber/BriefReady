@@ -39,13 +39,24 @@ jobs:
           cp -r css js docs _site/
 
       - name: Configure Pages
+        id: configure
+        continue-on-error: true
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
+        if: steps.configure.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
 
       - name: Deploy to GitHub Pages
+        if: steps.configure.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Pages activation notice
+        if: steps.configure.outcome != 'success'
+        run: |
+          echo "::notice::In GitHub Settings -> Pages -> Build and deployment, select Source: GitHub Actions and re-run deploy-pages."
