@@ -1,5 +1,5 @@
 /**
- * Keyword lexicons for the extraction stage (F7–F11).
+ * Keyword lexicons for the extraction stage (F7–F11, F27).
  * Static, team-authored data — the only data source besides the pasted text.
  */
 
@@ -66,13 +66,17 @@ export const RESPONSIBILITY_OBJECTS = [
   'domain', 'domain name', 'budget', 'assets', 'brand', 'product photos',
 ];
 
+/** Full-clause Definition-of-Done / acceptance criteria matcher (F27). */
+export const DONE_SENTENCE_REGEX =
+  /\b(?:(?:the\s+)?(?:project|site|website|app|work|system|build|design)\s+is\s+)?(?:done|finished|complete|completed|approved)\s+when\s+[^.!?\n;]{3,160}|\b(?:acceptance\s+criteria|definition\s+of\s+done|criteria\s+for\s+approval)\s*[:\-]\s*[^.!?\n;]{3,160}/gi;
+
 /** Definition-of-done signals (F27). */
 export const DONE_REGEX =
-  /\b(?:done when|finished when|complete when|acceptance criteria|sign[\s-]?off|signoff|approved when|definition of done|looks good to|criteria for approval)\b/i;
+  /\b(?:done when|finished when|complete when|completed when|acceptance criteria|sign[\s-]?off|signoff|approved when|definition of done|looks good to|criteria for approval)\b/i;
 
 /** Conditional / tentative wording → always Unclear (conservative classify). */
 export const CONDITIONAL_REGEX =
-  /\b(?:if|maybe|might|could(?:\s+be)?|perhaps|possibly|either|tbd|not\s+sure|tentative|hopefully|ideally|kind\s+of|sort\s+of)\b/i;
+  /\b(?:if|maybe|might|could(?:\s+be)?|perhaps|possibly|either|tbd|not\s+sure|unsure|tentative|hopefully|ideally|kind\s+of|sort\s+of)\b/i;
 
 /** Semi-explicit timing that still cannot be scheduled (F10). */
 export const RELATIVE_TIME_REGEX =
@@ -86,22 +90,55 @@ export const WEEKDAY_REGEX =
 export const URGENCY_REGEX =
   /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|right\s+away|no\s+fixed\s+deadline|in\s+a\s+hurry|fast\s+track)\b/gi;
 
-/** Hedged, approximate, or undecided range/alternative budget cues → always Unclear (F9). */
-export const HEDGED_BUDGET_REGEX =
-  /\b(?:around|about|roughly|approx(?:imately)?|circa|ballpark|give\s+or\s+take|somewhere\s+(?:around|near|in\s+the\s+range\s+of))\b|~\s*[$₹€£]?\s*\d|\b\d[\d,]*\s*-?ish\b|[$₹€£]?\s*\d[\d,]*(?:\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k))?\s*(?:or|to|–|—|-)\s*[$₹€£]?\s*\d[\d,]*|\bbetween\s+[$₹€£]?\s*\d[\d,]*\s+and\s+[$₹€£]?\s*\d[\d,]*/i;
+const CUR_PRE = '(?:[$₹€£]|\\b(?:Rs\\.?|INR|USD|EUR|GBP)\\s*)';
+const CUR_SUF = '(?:\\s*(?:USD|INR|EUR|GBP|Rs\\.?|dollars?|rupees?|lakhs?|crores?|k\\b|million\\b))';
+const BUDGET_MOD =
+  '(?:around|about|roughly|approx(?:imately)?|circa|ballpark|near|nearly|close\\s+to|under|within|below|up\\s+to|no\\s+more\\s+than|capped\\s+at|maximum|max|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over|between)';
+const TRAIL_MOD =
+  '(?:,?\\s*(?:max(?:imum)?|min(?:imum)?|only|flat|fixed|plus|\\+|maybe\\s+more|maybe\\s+less|or\\s+more|or\\s+less|or\\s+so|or\\s+higher|or\\s+lower|give\\s+or\\s+take))?';
 
-/** Money / budget patterns (F9) — longest span wins via overlap filtering. */
+/**
+ * Hedged, approximate, open-ended, or undecided range/alternative budget cues → always Unclear (F9).
+ * Requires "about/around/..." to modify a number or follow a budget keyword inside the same sentence,
+ * so capitalised page names like "About" in an earlier sentence never cause false positives.
+ */
+export const HEDGED_BUDGET_REGEX = new RegExp(
+  [
+    `\\b(?:around|about|roughly|approx(?:imately)?|circa|ballpark|near|nearly|close\\s+to|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over)\\s+~?\\s*${CUR_PRE}?\\s*\\d`,
+    `\\b(?:budget|price|pricing|cost|fee|quote)\\s*(?:is|of|:)?\\s*(?:around|about|roughly|approx(?:imately)?|circa|ballpark|flexible|open|negotiable|tbd|not\\s+sure|unsure)\\b`,
+    `\\b(?:flexible|open|negotiable|ballpark|rough|approximate|tentative)\\s+(?:budget|price|pricing|cost|estimate)\\b`,
+    `~\\s*${CUR_PRE}?\\s*\\d`,
+    `\\b\\d[\\d,]*\\s*(?:\\+|-?ish\\b)`,
+    `\\b\\d[\\d,]*${CUR_SUF}?\\s+plus\\b`,
+    `\\b(?:maybe\\s+more|maybe\\s+less|or\\s+more|or\\s+less|or\\s+so|or\\s+higher|or\\s+lower|give\\s+or\\s+take|somewhere\\s+(?:around|near|in\\s+the\\s+range\\s+of)|flexible|negotiable|tbd|not\\s+sure|unsure)\\b`,
+    `${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?\\s*(?:or|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*`,
+    `\\bbetween\\s+${CUR_PRE}?\\s*\\d[\\d,]*${CUR_SUF}?\\s+and\\s+${CUR_PRE}?\\s*\\d[\\d,]*`,
+  ].join('|'),
+  'i'
+);
+
+/** Non-numeric open/flexible budget statements ("Budget flexible", "Budget is open"). */
+export const OPEN_BUDGET_PATTERN =
+  /\b(?:budget|price|pricing|cost)\s*(?:is|:)?\s*(?:flexible|open|negotiable|tbd|to\s+be\s+decided|up\s+for\s+discussion)\b|\b(?:flexible|open|negotiable)\s+(?:budget|pricing)\b/gi;
+
+/** Money / budget patterns (F9) — evaluated at sentence level; longest span wins. */
 export const MONEY_PATTERNS = [
-  // Full "budget around $500 or $1000" / "budget between 500 and 1000" phrases
-  /\b(?:budget|price|pricing|cost|charge|fee|quote)\s*(?:is|of|:)?\s*(?:around|about|roughly|approx(?:imately)?|under|within|below|maximum|max|between)?\s*~?\s*[$₹€£]?\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k\b|million))?(?:\s*(?:or|and|to|–|—|-)\s*[$₹€£]?\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k\b|million))?)?/gi,
-  // Standalone ranges / alternatives with currency: "$500 or $1000", "between $500 and $1000"
-  /(?:\bbetween\s+)?~?\s*[$₹€£]\s?\d[\d,]*(?:\.\d{2})?\s*(?:or|and|to|–|—|-)\s*[$₹€£]?\s?\d[\d,]*(?:\.\d{2})?/gi,
-  // Upper-bound expressions: "under $500", "no more than ₹25,000"
-  /\b(?:under|within|below|maximum|max|no\s+more\s+than|around|about|roughly|approx(?:imately)?)\s+~?\s*[$₹€£]?\s*\d[\d,]*(?:\.\d{1,2})?(?:\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k\b|million))?(?:\s*(?:or|to|–|—|-)\s*[$₹€£]?\s*\d[\d,]*(?:\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k\b|million))?)?/gi,
-  // Single currency symbol amount: "$500", "~$800", "₹50,000"
-  /~?\s*[$₹€£]\s?\d[\d,]*(?:\.\d{2})?(?:-?ish)?/gi,
-  // Number + currency word: "1000 dollars", "50k INR", "1.5 lakh"
-  /\b\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore|k\b|million)\b/gi,
+  new RegExp(
+    `\\b(?:budget|price|pricing|cost|charge|fee|quote)\\s*(?:is|of|:)?\\s*(?:${BUDGET_MOD}\\s+)?~?\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}`,
+    'gi'
+  ),
+  new RegExp(
+    `\\b${BUDGET_MOD}\\s+~?\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}`,
+    'gi'
+  ),
+  new RegExp(
+    `~?\\s*${CUR_PRE}\\s*\\d[\\d,]*(?:\\.\\d{1,2})?(?:-?ish)?${CUR_SUF}?(?:\\s*(?:or|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}`,
+    'gi'
+  ),
+  new RegExp(
+    `\\b\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:or|to|–|—|-)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)?${CUR_SUF}${TRAIL_MOD}`,
+    'gi'
+  ),
 ];
 
 /** Dates: explicit calendar formats only (F10). Bare weekdays are handled via WEEKDAY_REGEX as Unclear. */

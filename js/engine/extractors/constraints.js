@@ -1,59 +1,107 @@
 /**
- * F9 — Constraints & budget detector.
- * Budget caps, hedged/range budgets (flagged Unclear), platform/stack limits,
- * and explicit restrictions ("no WordPress", "mobile only").
+ * F9 & F27 — Constraints, budget, and Definition-of-Done detector.
+ *   - Runs money & open-budget matching at the SENTENCE level so comma-split
+ *     clauses ("Budget is 500, maybe more", "between $500 and $1000") stay unified,
+ *     while never leaking across sentence boundaries ("Pages: Home, About. Budget is $800 max.").
+ *   - Extracts explicit Definition-of-Done / acceptance criteria clauses (F27).
+ *   - Extracts explicit restrictions ("no WordPress", "mobile only") and platforms.
  */
-import { MONEY_PATTERNS, HEDGED_BUDGET_REGEX, PLATFORM_RE } from '../../data/lexicons.js';
+import {
+  MONEY_PATTERNS,
+  OPEN_BUDGET_PATTERN,
+  HEDGED_BUDGET_REGEX,
+  CONDITIONAL_REGEX,
+  DONE_SENTENCE_REGEX,
+  PLATFORM_RE,
+} from '../../data/lexicons.js';
 
 const RESTRICTION_RE =
   /\b(?:no|not|don'?t|never|avoid|without|except|only|must\s+not|cannot|can'?t|isn'?t|aren'?t)\s+[^,.;!?]{2,60}/i;
 
-export function extractConstraints({ clauses, text }) {
+export function extractConstraints({ clauses, sentences = [], text = '' }) {
   const out = [];
-  for (const cl of clauses) {
-    const t = cl.text;
+  const sentenceList = sentences.length ? sentences : (text ? [{ text, start: 0, end: text.length }] : clauses);
 
-    // 1. Budget / money — collect all pattern hits, keep the longest at each spot
+  // 1. Sentence-scoped budget / money & Definition-of-Done extraction
+  for (const sent of sentenceList) {
+    const st = sent.text;
     const moneyHits = [];
+
     for (const re of MONEY_PATTERNS) {
-      re.lastIndex = 0;
+      const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
       let m;
-      while ((m = re.exec(t)) !== null) {
-        const clean = m[0].trim();
-        if (clean) moneyHits.push({ text: clean, index: m.index + m[0].indexOf(clean) });
-        if (m[0].length === 0) re.lastIndex += 1;
+      while ((m = g.exec(st)) !== null) {
+        const clean = m[0].trim().replace(/[,;]+$/, '').trim();
+        if (clean) {
+          moneyHits.push({ text: clean, index: m.index + m[0].indexOf(clean), isOpen: false });
+        }
+        if (m[0].length === 0) g.lastIndex += 1;
       }
     }
+
+    const openRe = new RegExp(OPEN_BUDGET_PATTERN.source, 'gi');
+    let om;
+    while ((om = openRe.exec(st)) !== null) {
+      const clean = om[0].trim();
+      if (clean) {
+        moneyHits.push({ text: clean, index: om.index + om[0].indexOf(clean), isOpen: true });
+      }
+      if (om[0].length === 0) openRe.lastIndex += 1;
+    }
+
     moneyHits.sort((a, b) => b.text.length - a.text.length || a.index - b.index);
     const covered = [];
     for (const hit of moneyHits) {
       const hitEnd = hit.index + hit.text.length;
-      const overlaps = covered.some(([s, e]) => hit.index < e && hitEnd > s);
-      if (overlaps) continue;
+      if (covered.some(([s, e]) => hit.index < e && hitEnd > s)) continue;
       covered.push([hit.index, hitEnd]);
 
-      const absStart = cl.start + hit.index;
-      const absEnd = cl.start + hitEnd;
       const label = hit.text.replace(/\s+/g, ' ');
-      const fullSrc = text || t;
-      const contextWindow = fullSrc.slice(Math.max(0, absStart - 28), Math.min(fullSrc.length, absEnd + 28));
-      const isHedged = HEDGED_BUDGET_REGEX.test(label) || HEDGED_BUDGET_REGEX.test(contextWindow);
+      const localWindow = st.slice(Math.max(0, hit.index - 24), Math.min(st.length, hitEnd + 28));
+      const isHedged = hit.isOpen
+        || HEDGED_BUDGET_REGEX.test(label)
+        || HEDGED_BUDGET_REGEX.test(localWindow)
+        || CONDITIONAL_REGEX.test(localWindow);
 
       out.push({
         category: 'constraint',
         label,
-        start: absStart,
-        end: absEnd,
+        start: sent.start + hit.index,
+        end: sent.start + hitEnd,
         isMoney: true,
         forceUnclear: isHedged,
-        reason: isHedged
-          ? `Approximate or undecided budget (“${label}”) — confirm an exact figure or hard cap.`
-          : '',
+        reason: hit.isOpen
+          ? `Open or non-numeric budget (“${label}”) — confirm an exact figure or cap.`
+          : isHedged
+            ? `Approximate or undecided budget (“${label}”) — confirm an exact figure or hard cap.`
+            : '',
       });
     }
 
-    // 2. Explicit restrictions ("no WordPress", "mobile only") — extracted before platform
-    // so negated platforms ("no WordPress") are not also emitted as positive platform picks.
+    // Sentence-scoped Definition of Done / acceptance criteria (F27)
+    const doneRe = new RegExp(DONE_SENTENCE_REGEX.source, 'gi');
+    let dm;
+    while ((dm = doneRe.exec(st)) !== null) {
+      const clean = dm[0].trim().replace(/[.]+$/, '').trim();
+      if (clean) {
+        const idx = dm.index + dm[0].indexOf(clean);
+        let label = clean.replace(/\s+/g, ' ');
+        if (label.length > 110) label = label.slice(0, 109).trimEnd() + '…';
+        out.push({
+          category: 'dod',
+          label,
+          start: sent.start + idx,
+          end: sent.start + idx + clean.length,
+        });
+      }
+      if (dm[0].length === 0) doneRe.lastIndex += 1;
+    }
+  }
+
+  // 2. Clause-scoped explicit restrictions & platforms
+  for (const cl of clauses) {
+    const t = cl.text;
+
     const rest = t.match(RESTRICTION_RE);
     let restSpan = null;
     if (rest) {
@@ -66,7 +114,6 @@ export function extractConstraints({ clauses, text }) {
       out.push({ category: 'constraint', label, start, end: start + rest[0].length });
     }
 
-    // 3. Platform / stack (skip if fully inside a negation phrase like "no WordPress")
     const plat = t.match(PLATFORM_RE);
     if (plat) {
       const pStart = plat.index;

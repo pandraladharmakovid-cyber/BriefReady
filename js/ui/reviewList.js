@@ -15,6 +15,7 @@ const CAT_LABEL = {
   constraint: 'Constraint',
   date: 'Date / deadline',
   responsibility: 'Responsibility',
+  dod: 'Definition of done',
 };
 
 const PRIO_LABEL = { confirmed: 'Confirmed', unclear: 'Unclear', missing: 'Missing' };

@@ -1,6 +1,6 @@
 /**
  * Tier S Power Suite UI (`#pane-power`) + Shared Read-Only Brief Banner:
- *   Tab 1 (`proof`) — Live Citation Substring Verifier + 26-Check In-Browser Benchmark Suite
+ *   Tab 1 (`proof`) — Live Citation Substring Verifier + 27-Check In-Browser Benchmark Suite
  *   Tab 2 (`scope`) — Scope-Creep & Follow-Up Delta Detector + Polite Scope-Check Reply Copy
  *   Tab 3 (`reply`) — Client Reply Integrator & Multi-Message Thread Tracker
  *   Tab 4 (`share`) — Zero-Server Shareable Brief Link (`#brief=...` URL fragment)
@@ -133,7 +133,7 @@ function renderProofTab(host, state) {
   const actionRow = h('div', 'copy-row');
   actionRow.style.marginTop = '0.4rem';
   actionRow.style.marginBottom = '0.75rem';
-  actionRow.appendChild(btn('▶ Run Full 26-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
+  actionRow.appendChild(btn('▶ Run Full 27-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
     latestSelfTestReport = runLiveSelfTestSuite();
     renderPowerSuite(getState());
     showToast(`✓ ${latestSelfTestReport.passed}/${latestSelfTestReport.total} engine & guardrail checks passed (${latestSelfTestReport.durationMs}ms)`);
@@ -403,7 +403,13 @@ function renderReplyTab(host, state) {
 /* ---------------- TAB 4: ZERO-SERVER SHAREABLE BRIEF LINK ---------------- */
 
 function renderShareTab(host, state) {
-  host.appendChild(h('p', 'list-lead', '🔗 Zero-Server Shareable Brief Link — compresses your draft brief into the URL #hash fragment. No backend, no account, and browsers never send #hash fragments to any server.'));
+  host.appendChild(h('p', 'list-lead', '🔗 Zero-Server Shareable Brief Link — compresses your draft brief into the URL #hash fragment. No backend, no account, and browsers never send #hash fragments to BriefReady’s host.'));
+
+  const privacyNote = h('div', 'privacy-warning-note');
+  privacyNote.setAttribute('role', 'note');
+  privacyNote.appendChild(h('strong', '', '⚠ Client-confidentiality notice: '));
+  privacyNote.appendChild(span('', 'Although the #brief=… fragment is never sent to a BriefReady server, the link itself embeds your brief summary and open questions in compressed readable form. Anyone who receives the URL — or any chat, email, or document tool where you paste it — can decode its contents. Do not paste links containing confidential client details into public channels.'));
+  host.appendChild(privacyNote);
 
   if (!state.analysis) {
     host.appendChild(h('p', 'pane-hint', 'Analyse a client request first to generate a compressed read-only link you can send to a client or teammate.'));

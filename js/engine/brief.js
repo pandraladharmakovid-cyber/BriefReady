@@ -29,15 +29,20 @@ export function buildBrief(points, decisions) {
     };
   });
 
-  // F27 — definition of done comes from the core-decision rubric.
+  // F27 — definition of done uses confirmed dod points first, else the core-decision rubric.
+  const dodPoints = confirmed.filter((p) => p.category === 'dod');
   const dod = decisions.find((d) => d.id === 'done');
   const dodConfirmed = dod && dod.status === 'confirmed' && dod.quote;
   fields.push({
     id: 'dod',
     label: 'Definition of done',
-    value: dodConfirmed ? dod.quote.text.trim() : null,
-    status: dodConfirmed ? 'confirmed' : 'tbc',
-    sourceIds: dodConfirmed ? ['decision-done'] : [],
+    value: dodPoints.length
+      ? dodPoints.map((p) => p.label).join('; ')
+      : dodConfirmed
+        ? dod.quote.text.trim()
+        : null,
+    status: dodPoints.length || dodConfirmed ? 'confirmed' : 'tbc',
+    sourceIds: dodPoints.length ? dodPoints.map((p) => p.id) : dodConfirmed ? ['decision-done'] : [],
     source: 'client',
     edited: false,
   });
