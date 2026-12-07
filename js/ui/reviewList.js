@@ -39,7 +39,7 @@ export function renderReview(state) {
   filterBar.hidden = false;
   syncFilterButtons(state.filter);
 
-  const { points, vagueFlags, decisions, contradictions = [] } = state.analysis;
+  const { points, vagueFlags, decisions, contradictions = [], chat } = state.analysis;
 
   const counts = { confirmed: 0, unclear: 0, missing: 0 };
   points.forEach((p) => { counts[p.status] = (counts[p.status] || 0) + 1; });
@@ -54,6 +54,10 @@ export function renderReview(state) {
   ];
   if (openConflicts > 0) {
     chips.push({ cls: 'chip-count chip-count--conflict', text: `⚠ ${openConflicts} conflict${openConflicts === 1 ? '' : 's'}` });
+  }
+  if (chat && chat.isChatLog) {
+    const ignored = chat.builderTurnCount > 0 ? ` · ${chat.builderTurnCount} builder ignored` : '';
+    chips.push({ cls: 'chip-count', text: `💬 ${chat.clientTurnCount} client turn${chat.clientTurnCount === 1 ? '' : 's'}${ignored}` });
   }
   chips.forEach((c) => summary.appendChild(span(c.cls, c.text)));
 
@@ -73,6 +77,7 @@ export function renderReview(state) {
     const head = h('div', 'card-head');
     head.appendChild(statusBadge(p.status));
     head.appendChild(span('cat-tag', CAT_LABEL[p.category] || p.category));
+    if (p.speaker) head.appendChild(span('cat-tag', `🗣 ${p.speaker}`));
     if (p.source === 'user') head.appendChild(span('badge badge--user', '✎ Confirmed by you'));
     if (p.source === 'reply') head.appendChild(span('badge badge--reply', `💬 ${p.replyLabel || 'Client reply'}`));
     card.appendChild(head);

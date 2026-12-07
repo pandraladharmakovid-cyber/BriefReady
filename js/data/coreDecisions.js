@@ -39,7 +39,7 @@ export const CORE_DECISIONS = [
     priority: 'high',
     useDateResults: true, // synced with verified explicit vs relative/weekday/urgency date points
     detect: /\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b)/i,
-    ambiguous: /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|next\s+week|this\s+week|next\s+month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|deadline)\b/i,
+    ambiguous: /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|next\s+week|this\s+week|next\s+month|monday|tuesday|wednesday|thursday|friday|saturday|sunday|deadline|kal\s+tak|parso|agle\s+hafte|agla\s+hafta|jaldi|fatafat|turant)\b/i,
   },
   {
     id: 'budget',
@@ -47,8 +47,8 @@ export const CORE_DECISIONS = [
     question: 'What is the exact budget or maximum cap for this project?',
     priority: 'high',
     useBudgetResults: true, // synced with verified fixed/cap vs hedged/range money points
-    detect: /[$₹€£]\s?\d[\d,]*(?:\.\d{1,2})?|\b(?:Rs\.?|INR|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|INR|EUR|GBP|Rs\.?|dollars?|rupees?|lakhs?|lacs?|crores?|cr\b|k\b)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
-    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote|ballpark)\b/i,
+    detect: /[$₹€£]\s?\d[\d,]*(?:\.\d{1,2})?|\b(?:Rs\.?|INR|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|INR|EUR|GBP|Rs\.?|dollars?|rupees?|hazaar|hazar|lakhs?|lacs?|crores?|cr\b|k\b)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|hai|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max|zyada\s+se\s+zyada)\s+[$₹€£]?\s*\d[\d,]*/i,
+    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote|ballpark|sasta|lagbhag|aas\s*paas)\b/i,
   },
   {
     id: 'done',

@@ -57,6 +57,16 @@ export const VAGUE_TERMS = [
   { term: 'appropriate', reason: 'Appropriate for whom?', question: 'Appropriate for which audience or situation?', priority: 'low' },
   { term: 'suitable', reason: 'Suitable for what purpose is not stated.', question: 'What is the main job this must do?', priority: 'low' },
   { term: 'maybe', reason: 'Tentative wording — the requirement may not exist.', question: 'Is this in scope, or not? A yes/no settles it.', priority: 'low' },
+
+  // --- Hinglish / code-switched timing, budget & scope terms (Round 3) ---
+  { term: 'kal tak', reason: '"Kal tak" ("by tomorrow") has no calendar date or timezone attached.', question: 'Which exact calendar date and time do you mean by "kal tak"?', priority: 'high' },
+  { term: 'parso tak', reason: '"Parso tak" ("by day after tomorrow") is relative and unanchored.', question: 'Which exact calendar date is the deadline?', priority: 'high' },
+  { term: 'agle hafte', reason: '"Agle hafte" ("next week") is a vague window, not a date.', question: 'Which exact calendar date next week is the deadline?', priority: 'high' },
+  { term: 'jaldi', reason: '"Jaldi" ("quickly") sets an unagreed speed expectation with no date.', question: 'By which exact calendar date must this be delivered?', priority: 'high' },
+  { term: 'fatafat', reason: '"Fatafat" ("right away") is urgency wording, not a schedule.', question: 'What is the exact target delivery date?', priority: 'high' },
+  { term: 'sasta', reason: '"Sasta" ("cheap / low-cost") has no budget figure attached.', question: 'What is the exact budget or maximum cap for this project?', priority: 'high' },
+  { term: 'thoda', reason: '"Thoda" ("a bit / somewhat") leaves the exact quantity or change undefined.', question: 'Can you specify the exact scope or limit you mean by "thoda"?', priority: 'medium' },
+  { term: 'shayad', reason: '"Shayad" ("maybe") is tentative — unclear whether this belongs in v1 scope.', question: 'Is this item required in v1 scope, or out of scope for now?', priority: 'low' },
 ];
 
 const CACHE = new Map();

@@ -5,7 +5,7 @@
 - **Team Leader & Sole Builder:** Pandrala Dharma Kovidh
 - **Live Deployed Application:** https://briefready-kappa.vercel.app/
 - **Public Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Automated Verification:** **112 / 112 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI) + **28 / 28 live in-browser proof checks**
+- **Automated Verification:** **115 / 115 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI) + **29 / 29 live in-browser proof checks**
 
 ---
 
@@ -29,11 +29,11 @@ That message omits page count, functional requirements, content ownership, budge
 **Value Proposition:** *BriefReady turns a vague client message into a citation-verified draft brief, checklist, and prioritised client questions — and is structurally incapable of presenting assumptions as facts.*
 
 ### Complete End-to-End Workflow
-1. **Paste & Choose Optional Lens (Step 1):** Paste one client request (or click any of 6 realistic presets, starting with the official prompt `"Build a modern website quickly."`). Optionally pick a project-type lens (*General, Website, App, Branding, Content*). Original text stays visible side-by-side with colour- and symbol-coded inline highlights.
+1. **Paste & Choose Optional Lens (Step 1):** Paste one client request or multi-speaker WhatsApp/DM chat log (or click any of **7 realistic presets**, including the official prompt `"Build a modern website quickly."` and **`Sample · WhatsApp / Hinglish`**). Speaker-split chat logs automatically isolate client turns from builder (`Me:`/`Freelancer:`) messages while preserving exact substring offsets.
 2. **Honest Review & Contradiction Radar (Step 2):**
-   - Every extracted requirement is classified **Confirmed**, **Unclear**, or **Missing** with an exact substring quote. Clicking any quote scrolls to and flashes those exact words in the original message.
-   - **44 curated vague terms** (`modern`, `simple`, `quickly`, `ASAP`, `affordable`, etc.) show a one-line risk explanation + clarifying question.
-   - **Contradiction Radar** catches internal conflicts (e.g., `"due 15 March"` + `"needed next week"`, `"WordPress"` + `"no WordPress"`, `"simple ... like Amazon"`) with dual clickable quotes and holds back contradicted brief sections as `To be confirmed`.
+   - Every extracted requirement is classified **Confirmed**, **Unclear**, or **Missing** with a clean, exact substring quote (handling multi-count deliverables like `"3 logos and 2 banners"` + `"a website with 5 pages"`, decimal budgets like `"1.5 lakh"` / `"2.5k"`, and Hinglish phrases like `"kal tak"`, `"jaldi"`, `"shayad"`).
+   - **53 curated vague terms** (`modern`, `simple`, `quickly`, `ASAP`, `kal tak`, `jaldi`, `sasta`, etc.) show a one-line risk explanation + clarifying question.
+   - **Contradiction Radar** catches internal conflicts (`"due 15 March"` + `"needed next week"`, competing budgets `"$500"` vs `"up to $700"`, responsibility conflicts, `"WordPress"` + `"no WordPress"`, `"simple ... like Amazon"`) with dual clickable quotes and holds back contradicted brief sections as `To be confirmed`.
 3. **Edit, Ask & Export (Step 3):**
    - Auto-generated **Draft Brief** (including **Definition of Done**) and **Deliverables Checklist** contain verified `Confirmed` items only; all unresolved sections display **`To be confirmed`**.
    - Every field, checklist item, status (`✎ Confirmed by you`), and question is editable, tone-selectable (*Concise chat* vs *Formal email*), undoable (10 snapshots), copyable, downloadable (`.md` / `.txt`), and printable to PDF.
@@ -50,8 +50,8 @@ That message omits page count, functional requirements, content ownership, budge
 | Criterion | How BriefReady Delivers Full Marks |
 |---|---|
 | **Core Workflow End-to-End / Completeness** | All 6 official capabilities + **40/40 planned Round-1 features** + **6 S-Tier & Round-3 modules** work seamlessly with zero API keys, zero login, and zero network calls. |
-| **Technical Depth & Reliability** | 7-stage deterministic offset-preserving pipeline (`normalize → segment → extract → classify → verify → contradictions → guardrail`), **100/100 Node tests** in CI (Node 20 & 22), plus an interactive **25-check Live Proof runner** inside the UI. |
-| **The Three Named Improvements (A, B, C)** | **A:** 100% verified substring citations + click-to-locate across points, vague flags, rubric decisions, contradictions, and replies. **B:** 44-term vague dictionary with reasons & questions. **C:** Human-review controls (`✎ Edited by you`, `✎ Confirmed by you`, 10-step `↩ Undo`). |
+| **Technical Depth & Reliability** | 7-stage deterministic offset-preserving pipeline (`normalize → segment → extract → classify → verify → contradictions → guardrail`), **115/115 Node tests** in CI (Node 20 & 22), plus an interactive **29-check Live Proof runner** inside the UI. |
+| **The Three Named Improvements (A, B, C)** | **A:** 100% verified substring citations + click-to-locate across points, vague flags, rubric decisions, contradictions, chat turns, and replies. **B:** 53-term vague dictionary (English + Hinglish) with reasons & questions. **C:** Human-review controls (`✎ Edited by you`, `✎ Confirmed by you`, 10-step `↩ Undo`). |
 | **Usability & Real-World Fit** | Two-pane desktop / responsive mobile layout, semantic question deduplication, Chat vs Email tone templates, Scope-Creep protection, Reply Integration, WCAG 2.1 AA contrast (`5.19:1`–`16.46:1`), full keyboard shortcuts. |
 | **Documentation, Privacy & Roadmap** | Complete architecture, testing/defect log, CI-enforced privacy/security proof, WCAG AA audit, honest limitations, and post-event roadmap (`docs/*`). |
 
@@ -96,4 +96,4 @@ That message omits page count, functional requirements, content ownership, budge
 3. **Click `✓ Confirm by you` on any unclear item, then click `↩ Undo`** → Show human provenance badges (`✎ Confirmed by you`) kept separate from client words (**Named Improvement C**).
 4. **In Step 4, click `💬 Client Reply Integrator` → `Load & apply sample client reply`** → Watch open questions turn **`✓ Answered`** with cited reply quotes and Brief Clarity jump from low to high!
 5. **Click `🛡️ Scope-Creep Detector` → `Load sample follow-up`** → Watch BriefReady catch unagreed follow-up asks (`online store`, `blog`, `booking system`) with verified quotes and generate a polite scope-check reply.
-6. **Click `🔬 Live Proof & Tests` in the header** → Watch all **28/28 engine & tamper-proof checks** pass live on screen in milliseconds, then click **`🔗 Share link`** to preview the zero-server `#brief=z1...` read-only client view!
+6. **Click `🔬 Live Proof & Tests` in the header** → Watch all **29/29 engine & tamper-proof checks** pass live on screen in milliseconds, then click **`🔗 Share link`** to preview the zero-server `#brief=z1...` read-only client view!

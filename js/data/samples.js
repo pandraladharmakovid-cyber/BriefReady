@@ -35,6 +35,11 @@ export const SAMPLES = [
     label: 'Sample · Detailed website',
     text: 'Build a 5-page website for my bakery. Must include a contact form, an online menu and a photo gallery. Budget under $500. Deadline: 15 January 2027. You will provide the content and images; I will approve the design. The project is done when the client signs off on the final design. Hosting on WordPress.',
   },
+  {
+    id: 'chat-hinglish',
+    label: 'Sample · WhatsApp / Hinglish',
+    text: '[10:15 AM] Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n[10:16 AM] Me: Sure! Do you want WordPress? I usually charge around $1,200.\n[10:17 AM] Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.',
+  },
 ];
 
 export const SAMPLE_FOLLOW_UP =

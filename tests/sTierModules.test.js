@@ -73,11 +73,11 @@ test('Live Proof Verifier: passes on all 15 fixtures and catches synthetic tampe
   assert.equal(badProof.guardrailValid, false);
 });
 
-test('Live Self-Test Suite: runs all 28 in-browser benchmark assertions with 0 failures', () => {
+test('Live Self-Test Suite: runs all 29 in-browser benchmark assertions with 0 failures', () => {
   const report = runLiveSelfTestSuite();
   assert.equal(report.failed, 0, `unexpected failures: ${JSON.stringify(report.checks.filter((c) => !c.ok))}`);
-  assert.equal(report.passed, report.total);
-  assert.ok(report.total >= 24);
+  assert.equal(report.passed, 29);
+  assert.equal(report.total, 29);
 });
 
 test('Client Reply Integrator: upgrades decisions, verifies reply quotes, preserves user edits, and supports Undo', () => {

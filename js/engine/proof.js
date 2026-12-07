@@ -319,6 +319,34 @@ export function runLiveSelfTestSuite() {
     return 'Hedged scope → Unclear · 1.5 lakh & 2.5k intact · $500 vs $700 conflict flagged';
   });
 
+  // 16. Round-3 Known-Limits Resolution — Speaker-split chat logs, Hinglish ('kal tak') & multi-deliverables
+  record('Round 3 — Speaker-split chat logs, Hinglish (“kal tak”) & multi-deliverables', () => {
+    const chat = analyse(
+      '[10:15 AM] Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+      '[10:16 AM] Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
+      '[10:17 AM] Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.'
+    );
+    if (!chat.chat.isChatLog || chat.chat.clientTurnCount !== 2 || chat.chat.builderTurnCount !== 1) {
+      throw new Error('Chat log turns were not split accurately by speaker');
+    }
+    if (!verifyAnalysisLive(chat).ok) {
+      throw new Error('Chat log live citation verification failed');
+    }
+    const labels = chat.points.filter((p) => p.status === 'confirmed').map((p) => p.label);
+    for (const req of ['3 logos', '2 banners', 'a website', '5 pages', 'Budget is 1.5 lakh']) {
+      if (!labels.includes(req)) throw new Error(`Missing confirmed chat item "${req}"`);
+    }
+    if (chat.points.some((p) => /1,200|wordpress/i.test(p.label))) {
+      throw new Error('Builder (“Me:”) message leaked into client requirements');
+    }
+    const kal = chat.points.find((p) => /kal tak/i.test(p.label));
+    const shayadBlog = chat.points.find((p) => p.label === 'a blog');
+    if (!kal || kal.status !== 'unclear' || !shayadBlog || shayadBlog.status !== 'unclear') {
+      throw new Error('Hinglish timing (“kal tak”) or hedge (“Shayad ... baad mein”) was not marked Unclear');
+    }
+    return 'Chat turns split (builder ignored) · “kal tak” & “Shayad” → Unclear · 3 logos + 2 banners + 5 pages tidy';
+  });
+
   const durationMs = Math.max(1, Math.round(performance.now() - started));
   const passed = checks.filter((c) => c.ok).length;
   return {

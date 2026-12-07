@@ -26,9 +26,10 @@ export function analyse(raw, opts = {}) {
 
   const template = getTemplateById(opts.templateId || 'general');
 
-  // Stage 2 — segment into sentences + clauses (with offsets)
-  const { clauses, sentences } = segment(norm.text);
-  const ctx = { text: norm.text, clauses, sentences };
+  // Stage 2 — segment into sentences + clauses + optional speaker-split chat turns (with exact offsets)
+  const { clauses, sentences, chat } = segment(norm.text);
+  const analysisText = chat && chat.isChatLog ? chat.clientText : norm.text;
+  const ctx = { text: analysisText, rawText: norm.text, clauses, sentences, chat };
 
   // Stage 3 — extract candidates (deliverables, features, constraints, dates, responsibilities)
   const candidates = [
@@ -39,17 +40,17 @@ export function analyse(raw, opts = {}) {
     ...extractResponsibilities(ctx),
   ];
 
-  // Vague-term flags (F15/F16) feed both classification and questions
-  const vagueFlags = findVague(norm.text);
+  // Vague-term flags (F15/F16) feed both classification and questions (scoped to client turns in chat logs)
+  const vagueFlags = findVague(analysisText);
 
   // Stage 4 — conservative classification (inspects both quote span and enclosing clause/sentence)
   let points = classifyCandidates(candidates, vagueFlags, norm.text, ctx);
 
-  // Stage 5 — verify every citation (Improvement A)
+  // Stage 5 — verify every citation against the exact original text (Improvement A)
   points = verifyPoints(points, norm.text);
 
   // Stage 5.5 — Contradiction & conflict radar (verified dual citations)
-  const contradictions = detectContradictions(points, vagueFlags, norm.text);
+  const contradictions = detectContradictions(points, vagueFlags, analysisText);
   for (const c of contradictions) {
     if ((c.kind === 'responsibility-conflict' || c.kind === 'budget-conflict') && Array.isArray(c.pointIds)) {
       for (const pid of c.pointIds) {
@@ -64,7 +65,7 @@ export function analyse(raw, opts = {}) {
 
   // Core-decision rubric (F17) + optional template checks + verification
   const decisions = verifyDecisions(
-    checkDecisions(norm.text, points, template.decisions, vagueFlags),
+    checkDecisions(analysisText, points, template.decisions, vagueFlags),
     norm.text
   );
 
@@ -82,6 +83,13 @@ export function analyse(raw, opts = {}) {
     text: norm.text,
     templateId: template.id,
     stats: { clauses: clauses.length, sentences: sentences.length, charCount: norm.charCount },
+    chat: {
+      isChatLog: Boolean(chat && chat.isChatLog),
+      speakers: chat ? chat.speakers : [],
+      clientTurnCount: chat ? chat.clientTurnCount : 0,
+      builderTurnCount: chat ? chat.builderTurnCount : 0,
+      turns: chat ? chat.turns : [],
+    },
     points,
     vagueFlags,
     decisions,

@@ -133,7 +133,7 @@ function renderProofTab(host, state) {
   const actionRow = h('div', 'copy-row');
   actionRow.style.marginTop = '0.4rem';
   actionRow.style.marginBottom = '0.75rem';
-  actionRow.appendChild(btn('▶ Run Full 28-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
+  actionRow.appendChild(btn('▶ Run Full 29-Check Engine Benchmark Suite Live', 'btn btn-primary btn-small', () => {
     latestSelfTestReport = runLiveSelfTestSuite();
     renderPowerSuite(getState());
     showToast(`✓ ${latestSelfTestReport.passed}/${latestSelfTestReport.total} engine & guardrail checks passed (${latestSelfTestReport.durationMs}ms)`);
