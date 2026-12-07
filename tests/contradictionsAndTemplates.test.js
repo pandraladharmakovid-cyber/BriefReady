@@ -343,3 +343,66 @@ test('approximate or range page counts ("around 6 pages", "5-7 pages") are Uncle
   assert.equal(workingDays.points.some((p) => p.isMoney), false);
 });
 
+test('Round 3: multi-deliverable & page-count extraction ("3 logos and 2 banners", "website with 5 pages") with clean verb-trimmed quotes', () => {
+  const logosBanners = analyse('I need 3 logos and 2 banners');
+  const lbLabels = logosBanners.points.map((p) => p.label);
+  assert.deepEqual(lbLabels, ['3 logos', '2 banners'], 'extracts both deliverables without "I need " verb prefix');
+  assert.equal(logosBanners.points[0].quote.text, '3 logos');
+  assert.equal(logosBanners.points[1].quote.text, '2 banners');
+  assert.ok(logosBanners.points.every((p) => p.status === 'confirmed' && verifyQuote(p.quote, logosBanners.text)));
+
+  const sitePages = analyse('a website with 5 pages, a contact form and a blog');
+  const spLabels = sitePages.points.filter((p) => p.status === 'confirmed').map((p) => p.label);
+  for (const expected of ['a website', '5 pages', 'a contact form', 'a blog']) {
+    assert.ok(spLabels.includes(expected), `expected "${expected}" in [${spLabels.join(', ')}]`);
+  }
+  assert.ok(sitePages.points.every((p) => verifyQuote(p.quote, sitePages.text)));
+
+  // Fallback action-verb quotes strip "I need " / "Please create " cleanly
+  const fallback = analyse('I need 3 custom badges and please create a 3D mascot.');
+  assert.deepEqual(fallback.points.map((p) => p.label), ['3 custom badges', 'a 3D mascot']);
+  assert.ok(fallback.points.every((p) => verifyQuote(p.quote, fallback.text)));
+});
+
+test('Round 3: speaker-split WhatsApp/DM chat logs isolate client turns, ignore builder quotes/timestamps, and parse Hinglish ("kal tak", "shayad")', () => {
+  const whatsapp =
+    '12/05/2026, 10:15 am - Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+    '12/05/2026, 10:16 am - Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
+    '12/05/2026, 10:17 am - Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.';
+
+  const r = analyse(whatsapp);
+  assert.equal(r.chat.isChatLog, true);
+  assert.equal(r.chat.clientTurnCount, 2);
+  assert.equal(r.chat.builderTurnCount, 1);
+
+  // WhatsApp date header (12/05/2026) and builder turn (WordPress, $1,200) must NEVER leak into client points
+  assert.equal(r.points.some((p) => /12\/05\/2026|wordpress|1,200/i.test(p.label)), false);
+  assert.equal(r.contradictions.length, 0);
+
+  // Client items carry speaker = "Rahul" and exact substring offsets into the raw chat log
+  for (const p of r.points) {
+    assert.equal(p.speaker, 'Rahul');
+    assert.ok(verifyQuote(p.quote, whatsapp), `quote "${p.quote.text}" must match exact raw offset`);
+  }
+
+  const confirmedLabels = r.points.filter((p) => p.status === 'confirmed').map((p) => p.label);
+  for (const req of ['3 logos', '2 banners', 'a website', '5 pages', 'Budget is 1.5 lakh']) {
+    assert.ok(confirmedLabels.includes(req), `expected confirmed "${req}"`);
+  }
+
+  // Hinglish timing ("kal tak") and tentative/deferred scope ("Shayad a blog baad mein") are Unclear, never Confirmed
+  const kal = r.points.find((p) => p.category === 'date' && /kal tak/i.test(p.label));
+  assert.ok(kal && kal.status === 'unclear', '"kal tak" is understood as an Unclear relative deadline');
+  assert.ok(r.vagueFlags.some((v) => v.canonical === 'kal tak'), '"kal tak" is flagged in vague terms');
+  assert.equal(r.decisions.find((d) => d.id === 'deadline').status, 'unclear');
+
+  const shayadBlog = r.points.find((p) => p.label === 'a blog');
+  assert.ok(shayadBlog && shayadBlog.status === 'unclear', '"Shayad a blog baad mein" stays Unclear');
+
+  // Business conditional phrases ("Subject to approval", "Depending on budget") also stay Unclear
+  const cond = analyse('Subject to approval, add a blog. Depending on budget, build a mobile app.');
+  assert.ok(cond.points.length >= 2);
+  assert.equal(cond.points.some((p) => p.status === 'confirmed'), false);
+});
+
+

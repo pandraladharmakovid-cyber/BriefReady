@@ -76,6 +76,11 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       source: 'client',
     };
     if (c.isMoney) pt.isMoney = true;
+    if (seg.chat && seg.chat.isChatLog && Array.isArray(seg.chat.turns)) {
+      const turn = seg.chat.turns.find((t) => c.start >= t.lineStart && c.end <= t.end);
+      const speaker = c.speaker || (turn ? turn.speaker : '');
+      if (speaker) pt.speaker = speaker;
+    }
     points.push(pt);
   }
   return points;
