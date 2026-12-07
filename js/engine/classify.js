@@ -3,10 +3,17 @@
  * Confirmed / Unclear / Missing on every point. If a point is vague,
  * conditional, hedged, or ambiguous → Unclear. Never guesses.
  */
-import { CONDITIONAL_REGEX } from '../data/lexicons.js';
+import {
+  CONDITIONAL_REGEX,
+  DEFERRED_SCOPE_REGEX,
+  SENTENCE_CONDITIONAL_PREFIX_RE,
+  HEDGED_COUNT_REGEX,
+} from '../data/lexicons.js';
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
 
-export function classifyCandidates(candidates, vagueFlags, text) {
+export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
+  const clauses = seg.clauses || [];
+  const sentences = seg.sentences || [];
   const points = [];
   const seen = new Set();
   let uid = 0; // local counter — keeps ids deterministic per analysis
@@ -31,6 +38,12 @@ export function classifyCandidates(candidates, vagueFlags, text) {
 
     const spanText = text.slice(c.start, c.end);
     const spanVague = vagueFlags.filter((v) => v.start < c.end && v.end > c.start);
+    const enclosingClause = clauses.find((cl) => c.start >= cl.start && c.end <= cl.end);
+    const enclosingSent = sentences.find((s) => c.start >= s.start && c.end <= s.end);
+    const clauseText = enclosingClause ? enclosingClause.text : spanText;
+    const sentConditionalPrefix = enclosingSent
+      ? SENTENCE_CONDITIONAL_PREFIX_RE.test(enclosingSent.text)
+      : false;
 
     let status = 'confirmed';
     let reason = '';
@@ -41,9 +54,16 @@ export function classifyCandidates(candidates, vagueFlags, text) {
     } else if (spanVague.length) {
       status = 'unclear';
       reason = `Vague wording: “${spanVague[0].term}”`;
-    } else if (CONDITIONAL_REGEX.test(spanText)) {
+    } else if (
+      CONDITIONAL_REGEX.test(spanText)
+      || CONDITIONAL_REGEX.test(clauseText)
+      || DEFERRED_SCOPE_REGEX.test(clauseText)
+      || sentConditionalPrefix
+    ) {
       status = 'unclear';
-      reason = 'Conditional or tentative wording.';
+      reason = DEFERRED_SCOPE_REGEX.test(clauseText)
+        ? 'Deferred or later-phase wording — confirm whether this belongs in v1.'
+        : 'Conditional or tentative wording.';
     }
 
     const pt = {
@@ -165,6 +185,11 @@ export function checkDecisions(text, points, extraDecisions = [], vagueFlags = [
         quote = { ...ref.quote };
         reason = ref.reason || 'Definition of done contains vague or tentative wording.';
       }
+    } else if (d.id === 'pages' && HEDGED_COUNT_REGEX.test(text)) {
+      const hm = HEDGED_COUNT_REGEX.exec(text);
+      status = 'unclear';
+      quote = { start: hm.index, end: hm.index + hm[0].length, text: hm[0] };
+      reason = `Approximate or range scope (“${hm[0]}”) — confirm exact page/screen count.`;
     } else {
       const m = d.detect ? d.detect.exec(text) : null;
       if (m) {

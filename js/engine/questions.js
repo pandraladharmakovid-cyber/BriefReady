@@ -47,10 +47,11 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
     });
   };
 
-  // 0. Contradictions first — if two dates or content owners conflict, ask the conflict question instead of a generic duplicate
+  // 0. Contradictions first — if two dates, budgets, or content owners conflict, ask the conflict question instead of a generic duplicate
   for (const c of contradictions) {
     let topic = null;
     if (c.section === 'timeline') topic = 'deadline';
+    else if (c.kind === 'budget-conflict') topic = 'budget';
     else if (c.kind === 'responsibility-conflict' && Array.isArray(c.domains) && c.domains.includes('content')) {
       topic = 'decision:content';
     }

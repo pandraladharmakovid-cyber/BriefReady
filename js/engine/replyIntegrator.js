@@ -133,12 +133,18 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
   const replyHasCleanConstraint =
     replyRes.points.some((p) => p.category === 'constraint' && p.status === 'confirmed')
     && !(replyRes.contradictions || []).some((c) => c.section === 'constraints');
+  const replyHasCleanResp =
+    replyRes.points.some((p) => p.category === 'responsibility' && p.status === 'confirmed')
+    && !(replyRes.contradictions || []).some((c) => c.section === 'responsibilities');
 
   const mergedContradictions = (currentAnalysis.contradictions || []).map((c) => {
     if (c.section === 'timeline' && replyHasCleanDate) {
       return { ...c, resolved: true, resolvedByReply: replyNumber };
     }
     if (c.section === 'constraints' && replyHasCleanConstraint) {
+      return { ...c, resolved: true, resolvedByReply: replyNumber };
+    }
+    if (c.section === 'responsibilities' && replyHasCleanResp) {
       return { ...c, resolved: true, resolvedByReply: replyNumber };
     }
     return { ...c };

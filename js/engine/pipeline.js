@@ -42,8 +42,8 @@ export function analyse(raw, opts = {}) {
   // Vague-term flags (F15/F16) feed both classification and questions
   const vagueFlags = findVague(norm.text);
 
-  // Stage 4 — conservative classification
-  let points = classifyCandidates(candidates, vagueFlags, norm.text);
+  // Stage 4 — conservative classification (inspects both quote span and enclosing clause/sentence)
+  let points = classifyCandidates(candidates, vagueFlags, norm.text, ctx);
 
   // Stage 5 — verify every citation (Improvement A)
   points = verifyPoints(points, norm.text);
@@ -51,12 +51,12 @@ export function analyse(raw, opts = {}) {
   // Stage 5.5 — Contradiction & conflict radar (verified dual citations)
   const contradictions = detectContradictions(points, vagueFlags, norm.text);
   for (const c of contradictions) {
-    if (c.kind === 'responsibility-conflict' && Array.isArray(c.pointIds)) {
+    if ((c.kind === 'responsibility-conflict' || c.kind === 'budget-conflict') && Array.isArray(c.pointIds)) {
       for (const pid of c.pointIds) {
         const pt = points.find((p) => p.id === pid);
         if (pt && pt.status === 'confirmed') {
           pt.status = 'unclear';
-          pt.reason = `${c.title} — confirm which party owns this.`;
+          pt.reason = `${c.title} — confirm a single agreed value.`;
         }
       }
     }

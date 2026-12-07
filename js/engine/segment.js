@@ -2,7 +2,14 @@
  * Pipeline stage 2 — Segment.
  * Splits the text into sentences and clauses, each carrying exact
  * [start, end) offsets into the original string.
+ *
+ * Guards decimal numbers ("1.5 lakh", "2.5k", "$49.99"), dotted tech names
+ * ("Next.js"), and common abbreviations ("Rs. 50,000", "approx. $500", "Jan. 15")
+ * so mid-token periods never chop values in half.
  */
+
+const ABBREV_BEFORE_DOT_RE =
+  /(?:^|[\s(])(?:Rs|approx|ca|vs|Mr|Mrs|Ms|Dr|Prof|St|No|Fig|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|e\.g|i\.e)$/i;
 
 export function segment(text) {
   const lines = [];
@@ -22,9 +29,28 @@ export function segment(text) {
       if ('.!?;'.includes(c)) {
         let j = i + 1;
         while (j < line.end && ' \t'.includes(text[j])) j++;
+        const hasSpace = j > i + 1;
         const next = j < line.end ? text[j] : '';
-        // Boundary when followed by whitespace + capital/quote/digit, line end, or another ender
-        if (j >= line.end || /[A-Z"'(\d]/.test(next) || '.!?;'.includes(next)) {
+
+        let isBoundary = false;
+        if (c === '.') {
+          const beforeDot = text.slice(s, i);
+          const isAbbrev = j < line.end && ABBREV_BEFORE_DOT_RE.test(beforeDot);
+          if (!isAbbrev) {
+            isBoundary =
+              j >= line.end
+              || '.!?;'.includes(next)
+              || (hasSpace && /[A-Z"'(\d₹$€£]/.test(next));
+          }
+        } else {
+          // !, ?, ;
+          isBoundary =
+            j >= line.end
+            || '.!?;'.includes(next)
+            || /[A-Z"'(\d₹$€£]/.test(next);
+        }
+
+        if (isBoundary) {
           const seg = text.slice(s, j);
           if (seg.trim()) sentences.push({ text: seg, start: s, end: j });
           s = j;

@@ -262,3 +262,84 @@ test('full-clause Definition of Done extraction populates Step 2 Review and Draf
   assert.equal(vagueDod.brief.fields.find((f) => f.id === 'dod').status, 'tbc');
 });
 
+test('hedged or deferred deliverables, features, and dates are NEVER Confirmed', () => {
+  const hedgedInputs = [
+    'Also maybe a website',
+    'Perhaps an online store later',
+    'Possibly a landing page',
+    'We might need a mobile app',
+    'If possible, add a blog section. Maybe a shop too.',
+    'Maybe include a contact form',
+    'Deadline could be 15 March 2027',
+  ];
+  for (const text of hedgedInputs) {
+    const r = analyse(text);
+    assert.ok(r.points.length >= 1, `expected at least 1 extracted point on "${text}"`);
+    assert.equal(
+      r.points.some((p) => p.status === 'confirmed'),
+      false,
+      `"${text}" must produce 0 Confirmed points (got ${JSON.stringify(r.points)})`
+    );
+    for (const f of r.brief.fields) {
+      assert.equal(f.status, 'tbc', `"${text}" must keep brief field "${f.id}" as TBC`);
+    }
+  }
+
+  // Polite client requests ("Could you build...") must still confirm concrete deliverables
+  const polite = analyse('Could you build a 5-page website?');
+  const deliv = polite.points.find((p) => p.category === 'deliverable');
+  assert.ok(deliv);
+  assert.equal(deliv.status, 'confirmed');
+});
+
+test('decimal budgets ("1.5 lakh", "2.5k", "1.5 crore") and dotted abbreviations ("Rs. 50,000") stay unified', () => {
+  const confirmedDecimals = [
+    { text: 'Budget is 1.5 lakh', expected: 'Budget is 1.5 lakh' },
+    { text: 'Budget is 2.5k', expected: 'Budget is 2.5k' },
+    { text: 'Budget is 1.5 crore', expected: 'Budget is 1.5 crore' },
+    { text: 'Budget is Rs. 50,000', expected: 'Budget is Rs. 50,000' },
+  ];
+  for (const { text, expected } of confirmedDecimals) {
+    const r = analyse(text);
+    const moneyPts = r.points.filter((p) => p.isMoney);
+    assert.equal(moneyPts.length, 1, `"${text}" must not split into multiple points`);
+    assert.equal(moneyPts[0].label, expected);
+    assert.equal(moneyPts[0].status, 'confirmed');
+    assert.equal(r.brief.fields.find((f) => f.id === 'constraints').value, expected);
+  }
+
+  for (const hedgedDecimal of ['Budget is around 1.5 lakh', 'Budget is 1.5 to 2 lakh', 'Budget is approx. $500']) {
+    const r = analyse(hedgedDecimal);
+    const moneyPts = r.points.filter((p) => p.isMoney);
+    assert.equal(moneyPts.length, 1, `"${hedgedDecimal}" must stay a single point`);
+    assert.equal(moneyPts[0].status, 'unclear');
+  }
+});
+
+test('competing budget figures ("Budget is $500. Maybe up to $700") flag budget-conflict and hold back Constraints', () => {
+  for (const text of ['Budget is $500. Maybe up to $700', 'Budget is $500. Maximum budget is $900.']) {
+    const r = analyse(text);
+    assert.ok(
+      r.contradictions.some((c) => c.kind === 'budget-conflict' && c.blocksBrief),
+      `expected budget-conflict on "${text}"`
+    );
+    assert.equal(r.points.some((p) => p.isMoney && p.status === 'confirmed'), false);
+    assert.equal(r.decisions.find((d) => d.id === 'budget').status, 'unclear');
+    assert.equal(r.brief.fields.find((f) => f.id === 'constraints').status, 'tbc');
+  }
+
+  // Distinct phase budgets ("Phase 1 ... Phase 2 ...") must NOT false-positive
+  const phased = analyse('Phase 1 budget is $500, Phase 2 budget is $800.');
+  assert.equal(phased.contradictions.length, 0);
+});
+
+test('approximate or range page counts ("around 6 pages", "5-7 pages") are Unclear and non-money units ("within 5 working days") never trigger money points', () => {
+  for (const text of ['Need around 6 pages', 'Build a site with 5-7 pages']) {
+    const r = analyse(text);
+    assert.equal(r.decisions.find((d) => d.id === 'pages').status, 'unclear');
+    assert.equal(r.points.some((p) => /^pages?$|^\d+\s+pages?$/i.test(p.label) && p.status === 'confirmed'), false);
+  }
+  const workingDays = analyse('We will approve within 5 working days.');
+  assert.equal(workingDays.points.some((p) => p.isMoney), false);
+});
+

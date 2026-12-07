@@ -297,6 +297,28 @@ export function runLiveSelfTestSuite() {
     return '“About” isolated · Rs/ballpark/trailing hedges → Unclear · handoff conflicts → TBC · full DoD';
   });
 
+  // 15. Hedged deliverables, decimal lakh/k budgets & competing budget conflict radar
+  record('Regression Guard — hedged deliverables, decimal 1.5 lakh/2.5k & budget conflicts', () => {
+    for (const h of ['Also maybe a website', 'Perhaps an online store later', 'Possibly a landing page', 'We might need a mobile app']) {
+      const r = analyse(h);
+      if (!r.points.length || r.points.some((p) => p.status === 'confirmed')) {
+        throw new Error(`Hedged deliverable "${h}" was missed or falsely confirmed`);
+      }
+    }
+    for (const [txt, exp] of [['Budget is 1.5 lakh', 'Budget is 1.5 lakh'], ['Budget is 2.5k', 'Budget is 2.5k']]) {
+      const r = analyse(txt);
+      const mp = r.points.filter((p) => p.isMoney);
+      if (mp.length !== 1 || mp[0].label !== exp || mp[0].status !== 'confirmed') {
+        throw new Error(`Decimal budget "${txt}" was split or misclassified`);
+      }
+    }
+    const bc = analyse('Budget is $500. Maybe up to $700');
+    if (!bc.contradictions.some((c) => c.kind === 'budget-conflict') || bc.brief.fields.find((f) => f.id === 'constraints').status !== 'tbc') {
+      throw new Error('Competing budget figures were not flagged as a conflict');
+    }
+    return 'Hedged scope → Unclear · 1.5 lakh & 2.5k intact · $500 vs $700 conflict flagged';
+  });
+
   const durationMs = Math.max(1, Math.round(performance.now() - started));
   const passed = checks.filter((c) => c.ok).length;
   return {
