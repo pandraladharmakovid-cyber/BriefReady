@@ -36,6 +36,14 @@ function parseDollarCap(text) {
   return Number.isFinite(n) ? n : null;
 }
 
+const SUB_ITEM_BUDGET_RE =
+  /\b(?:deposit|upfront|advance|retainer|per\s+(?:hour|hr|page|screen|month|week|article|word)|\/\s*(?:hr|hour|mo|month|wk)|monthly|hosting\s+(?:cost|fee|budget)|domain\s+(?:cost|fee)|phase\s*[123])\b/i;
+
+function normalizeMoneyNumbers(str) {
+  const nums = (str.match(/\d[\d,]*(?:\.\d+)?/g) || []).map((n) => n.replace(/,/g, ''));
+  return nums.join('|');
+}
+
 function classifyRespParty(text) {
   if (/\b(?:by\s+us|by\s+me|by\s+our\s+team|by\s+the\s+client)\b/i.test(text)) return 'client';
   if (/\b(?:by\s+you|by\s+your\s+team|by\s+the\s+(?:agency|developer|designer|writer))\b/i.test(text)) return 'builder';
@@ -280,6 +288,32 @@ export function detectContradictions(points, vagueFlags, text) {
         foundRespConflict = true;
         break;
       }
+    }
+  }
+
+  // 6. Competing or contradictory budget figures ("Budget is $500. Maybe up to $700")
+  const moneyPoints = points.filter((p) => p.category === 'constraint' && p.isMoney && p.quote);
+  if (moneyPoints.length >= 2) {
+    const a = moneyPoints[0];
+    const b = moneyPoints[1];
+    const ctxA = contextAround(text, a.quote.start, a.quote.end, 24);
+    const ctxB = contextAround(text, b.quote.start, b.quote.end, 24);
+    const subItemPair = SUB_ITEM_BUDGET_RE.test(ctxA) || SUB_ITEM_BUDGET_RE.test(ctxB);
+    const sigA = normalizeMoneyNumbers(a.quote.text);
+    const sigB = normalizeMoneyNumbers(b.quote.text);
+    if (!subItemPair && sigA && sigB && sigA !== sigB) {
+      push({
+        kind: 'budget-conflict',
+        section: 'constraints',
+        severity: 'high',
+        blocksBrief: true,
+        pointIds: moneyPoints.map((p) => p.id),
+        title: 'Conflicting budget figures stated',
+        explanation: `Two different budget figures appear (“${a.quote.text}” vs “${b.quote.text}”).`,
+        quoteA: a.quote,
+        quoteB: b.quote,
+        question: `You mentioned both “${a.quote.text}” and “${b.quote.text}” — what is the single confirmed budget or maximum cap?`,
+      });
     }
   }
 

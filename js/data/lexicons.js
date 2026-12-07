@@ -76,7 +76,19 @@ export const DONE_REGEX =
 
 /** Conditional / tentative wording → always Unclear (conservative classify). */
 export const CONDITIONAL_REGEX =
-  /\b(?:if|maybe|might|could(?:\s+be)?|perhaps|possibly|either|tbd|not\s+sure|unsure|tentative|hopefully|ideally|kind\s+of|sort\s+of)\b/i;
+  /\b(?:if|unless|maybe|might|could(?!\s+you\b)|perhaps|possibly|probably|potentially|either|tbd|not\s+sure|unsure|tentative(?:ly)?|hopefully|ideally|kind\s+of|sort\s+of|optional(?:ly)?|nice[\s-]to[\s-]have|wondering\s+(?:if|whether)|thinking\s+(?:of|about)|considering)\b/i;
+
+/** Deferred / Phase-2 wording → not confirmed for v1 scope. */
+export const DEFERRED_SCOPE_REGEX =
+  /\b(?:later|eventual(?:ly)?|(?:in|for)\s+(?:phase\s*[2-9]|v[2-9]|version\s*[2-9]|the\s+future)|down\s+the\s+(?:line|road))\b/i;
+
+/** Leading subordinate conditional opener before a comma ("If possible, add a blog."). */
+export const SENTENCE_CONDITIONAL_PREFIX_RE =
+  /^\s*(?:(?:and|also|plus|or|but)\s+)?(?:if\b[^,.;!?]{0,50}|unless\b[^,.;!?]{0,50}|in\s+case\b[^,.;!?]{0,50}|maybe|perhaps|possibly|ideally|hopefully|optionally|tentatively|potentially)\s*,/i;
+
+/** Approximate or range page/screen counts ("around 6 pages", "5-7 pages", "4 or 5 screens") → Unclear. */
+export const HEDGED_COUNT_REGEX =
+  /\b(?:(?:around|about|roughly|approx(?:imately|\.)?|circa|ballpark|at\s+least|up\s+to)\s+\d+|\d+\s*(?:to|or|–|—|-)\s*\d+)[\s-]*(?:pages?|screens?|sections?|slides?|views?)\b/i;
 
 /** Semi-explicit timing that still cannot be scheduled (F10). */
 export const RELATIVE_TIME_REGEX =
@@ -91,9 +103,9 @@ export const URGENCY_REGEX =
   /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|right\s+away|no\s+fixed\s+deadline|in\s+a\s+hurry|fast\s+track)\b/gi;
 
 const CUR_PRE = '(?:[$₹€£]|\\b(?:Rs\\.?|INR|USD|EUR|GBP)\\s*)';
-const CUR_SUF = '(?:\\s*(?:USD|INR|EUR|GBP|Rs\\.?|dollars?|rupees?|lakhs?|crores?|k\\b|million\\b))';
+const CUR_SUF = '(?:\\s*(?:USD|INR|EUR|GBP|Rs\\.?|dollars?|rupees?|lakhs?|lacs?|crores?|cr\\b|k\\b|m\\b|million\\b))';
 const BUDGET_MOD =
-  '(?:around|about|roughly|approx(?:imately)?|circa|ballpark|near|nearly|close\\s+to|under|within|below|up\\s+to|no\\s+more\\s+than|capped\\s+at|maximum|max|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over|between)';
+  '(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|near|nearly|close\\s+to|under|within|below|up\\s+to|no\\s+more\\s+than|capped\\s+at|maximum|max|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over|between)';
 const TRAIL_MOD =
   '(?:,?\\s*(?:max(?:imum)?|min(?:imum)?|only|flat|fixed|plus|\\+|maybe\\s+more|maybe\\s+less|or\\s+more|or\\s+less|or\\s+so|or\\s+higher|or\\s+lower|give\\s+or\\s+take))?';
 
@@ -104,8 +116,8 @@ const TRAIL_MOD =
  */
 export const HEDGED_BUDGET_REGEX = new RegExp(
   [
-    `\\b(?:around|about|roughly|approx(?:imately)?|circa|ballpark|near|nearly|close\\s+to|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over)\\s+~?\\s*${CUR_PRE}?\\s*\\d`,
-    `\\b(?:budget|price|pricing|cost|fee|quote)\\s*(?:is|of|:)?\\s*(?:around|about|roughly|approx(?:imately)?|circa|ballpark|flexible|open|negotiable|tbd|not\\s+sure|unsure)\\b`,
+    `\\b(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|near|nearly|close\\s+to|at\\s+least|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over)\\s+~?\\s*${CUR_PRE}?\\s*\\d`,
+    `\\b(?:budget|price|pricing|cost|fee|quote)\\s*(?:is|of|:)?\\s*(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|flexible|open|negotiable|tbd|not\\s+sure|unsure)\\b`,
     `\\b(?:flexible|open|negotiable|ballpark|rough|approximate|tentative)\\s+(?:budget|price|pricing|cost|estimate)\\b`,
     `~\\s*${CUR_PRE}?\\s*\\d`,
     `\\b\\d[\\d,]*\\s*(?:\\+|-?ish\\b)`,
@@ -121,14 +133,17 @@ export const HEDGED_BUDGET_REGEX = new RegExp(
 export const OPEN_BUDGET_PATTERN =
   /\b(?:budget|price|pricing|cost)\s*(?:is|:)?\s*(?:flexible|open|negotiable|tbd|to\s+be\s+decided|up\s+for\s+discussion)\b|\b(?:flexible|open|negotiable)\s+(?:budget|pricing)\b/gi;
 
+const NON_MONEY_UNIT_AFTER =
+  '(?!\\s*(?:working\\s+|business\\s+)?(?:days?|weeks?|months?|years?|hours?|hrs?|minutes?|mins?|seconds?|secs?|pages?|screens?|sections?|slides?|views?|revisions?|rounds?|users?|members?|items?|products?|photos?|images?|words?|%\\b|percent\\b))';
+
 /** Money / budget patterns (F9) — evaluated at sentence level; longest span wins. */
 export const MONEY_PATTERNS = [
   new RegExp(
-    `\\b(?:budget|price|pricing|cost|charge|fee|quote)\\s*(?:is|of|:)?\\s*(?:${BUDGET_MOD}\\s+)?~?\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}`,
+    `\\b(?:budget|price|pricing|cost|charge|fee|quote)\\s*(?:is|of|:)?\\s*(?:${BUDGET_MOD}\\s+)?~?\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}${NON_MONEY_UNIT_AFTER}`,
     'gi'
   ),
   new RegExp(
-    `\\b${BUDGET_MOD}\\s+~?\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}`,
+    `\\b${BUDGET_MOD}\\s+~?\\s*(?:${CUR_PRE}\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?|\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}|\\d{2,}[\\d,]*(?:\\.\\d{1,2})?)(?:\\s*(?:or|and|to|–|—|-)\\s*${CUR_PRE}?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?)?${TRAIL_MOD}${NON_MONEY_UNIT_AFTER}`,
     'gi'
   ),
   new RegExp(
@@ -137,6 +152,10 @@ export const MONEY_PATTERNS = [
   ),
   new RegExp(
     `\\b\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:or|to|–|—|-)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)?${CUR_SUF}${TRAIL_MOD}`,
+    'gi'
+  ),
+  new RegExp(
+    `\\b\\d{2,}[\\d,]*(?:\\.\\d{1,2})?\\s*(?:\\+|\\s+(?:plus|or\\s+more|or\\s+less|or\\s+so|give\\s+or\\s+take))\\b${NON_MONEY_UNIT_AFTER}`,
     'gi'
   ),
 ];

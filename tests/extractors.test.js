@@ -47,11 +47,11 @@ test('vague-only: vague terms flagged, urgency never confirmed', () => {
 
 test('conditional: tentative wording classified Unclear, not Confirmed', () => {
   const r = analyse(byId['conditional']);
+  assert.ok(r.points.length >= 2, 'extracts both tentative deliverables');
   for (const p of r.points) {
-    if (/if possible|maybe/i.test(p.label)) {
-      assert.equal(p.status, 'unclear', `"${p.label}" must be unclear`);
-    }
+    assert.equal(p.status, 'unclear', `"${p.label}" (${p.quote.text}) must be Unclear, never Confirmed`);
   }
+  assert.equal(r.brief.fields.find((f) => f.id === 'deliverables').status, 'tbc');
 });
 
 test('done-criteria: sign-off wording settles the definition of done', () => {

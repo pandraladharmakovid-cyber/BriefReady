@@ -47,7 +47,7 @@ export const CORE_DECISIONS = [
     question: 'What is the exact budget or maximum cap for this project?',
     priority: 'high',
     useBudgetResults: true, // synced with verified fixed/cap vs hedged/range money points
-    detect: /[$₹€£]\s?\d[\d,]*|\b(?:Rs\.?|INR|USD|EUR|GBP)\s*\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|Rs\.?|dollars?|rupees?|lakhs?|crores?|k\b)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
+    detect: /[$₹€£]\s?\d[\d,]*(?:\.\d{1,2})?|\b(?:Rs\.?|INR|USD|EUR|GBP)\s*\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s*(?:USD|INR|EUR|GBP|Rs\.?|dollars?|rupees?|lakhs?|lacs?|crores?|cr\b|k\b)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
     ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote|ballpark)\b/i,
   },
   {

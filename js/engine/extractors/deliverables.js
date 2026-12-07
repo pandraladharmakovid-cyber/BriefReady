@@ -2,13 +2,17 @@
  * F7 — Deliverables extractor.
  * Finds explicitly stated deliverables (nouns like "website", "logo",
  * or action-verb clauses when no timing/budget/responsibility owns the clause).
- * Pronoun-object clauses ("Make it clean") are forced Unclear so they can
- * never enter the brief as Confirmed unless explicitly promoted by the user.
- * Pure deadline, budget, Definition-of-Done, and responsibility-handoff clauses are excluded.
+ * Preserves clause-level and sentence-opener hedge signals ("Also maybe a website",
+ * "Perhaps an online store later", "Possibly a landing page", "We might need a mobile app",
+ * "If possible, add a blog section") so tentative scope is NEVER Confirmed.
  */
 import {
   DELIVERABLE_NOUN_RE,
   ACTION_VERBS,
+  CONDITIONAL_REGEX,
+  DEFERRED_SCOPE_REGEX,
+  SENTENCE_CONDITIONAL_PREFIX_RE,
+  HEDGED_COUNT_REGEX,
   DATE_PATTERNS,
   RELATIVE_TIME_REGEX,
   WEEKDAY_REGEX,
@@ -27,6 +31,13 @@ const RESPONSIBILITY_HANDOFF_CLAUSE_RE =
 const PRONOUN_OBJECT_RE =
   /\b(?:build|create|design|develop|make|need|want|require|keep)\s+(?:it|this|that|them|everything|something)\b/i;
 
+function trimClauseOffsets(cl) {
+  const m = cl.text.match(/^\s*([\s\S]*?)\s*[.!?]*\s*$/);
+  if (!m || !m[1]) return { start: cl.start, end: cl.end };
+  const idx = cl.text.indexOf(m[1]);
+  return { start: cl.start + idx, end: cl.start + idx + m[1].length };
+}
+
 function hasTimingOrMoneySignal(t) {
   if (TIMING_OR_STATUS_ONLY_RE.test(t) || DONE_REGEX.test(t)) return true;
   if (DATE_PATTERNS.some((re) => new RegExp(re.source, 'i').test(t))) return true;
@@ -37,13 +48,20 @@ function hasTimingOrMoneySignal(t) {
   return false;
 }
 
-export function extractDeliverables({ clauses }) {
+export function extractDeliverables({ clauses, sentences = [] }) {
   const out = [];
   for (const cl of clauses) {
     const t = cl.text;
 
     if (RESPONSIBILITY_HANDOFF_CLAUSE_RE.test(t)) continue;
     if (DONE_REGEX.test(t)) continue;
+
+    const enclosingSent = sentences.find((s) => cl.start >= s.start && cl.end <= s.end);
+    const hasSentConditionalPrefix = enclosingSent
+      ? SENTENCE_CONDITIONAL_PREFIX_RE.test(enclosingSent.text)
+      : false;
+    const isClauseTentative =
+      hasSentConditionalPrefix || CONDITIONAL_REGEX.test(t) || DEFERRED_SCOPE_REGEX.test(t);
 
     let label = null;
     let qStart = cl.start;
@@ -61,14 +79,22 @@ export function extractDeliverables({ clauses }) {
         .match(/(?:^|\s)((?:a|an|the|some|several|my|our|your|new|full[\s-]?stack|multi[\s-]?page|online|mobile|\d+(?:[\s-]?pages?)?)\s+)*$/i);
       const lead = np ? np[0].trimStart() : '';
       label = (lead + noun.match).trim().replace(/\s+/g, ' ');
-      const act = t.match(ACTION_VERBS);
-      if (act) {
-        const from = t.lastIndexOf(' ', Math.max(0, noun.index - 1));
-        qStart = cl.start + (from >= 0 ? from + 1 : 0);
-        qEnd = cl.start + noun.index + noun.match.length;
-      } else if (lead) {
+
+      const isHedgedPageCount = /^pages?$/i.test(noun.match) && HEDGED_COUNT_REGEX.test(t);
+      if (isClauseTentative || isHedgedPageCount) {
+        // Keep the enclosing clause (or leading conditional sentence) as the citation so hedge words stay visible in the quote
+        const trimmed = trimClauseOffsets(hasSentConditionalPrefix && enclosingSent ? enclosingSent : cl);
+        qStart = trimmed.start;
+        qEnd = trimmed.end;
+        forceUnclear = true;
+        reason = isHedgedPageCount
+          ? 'Approximate or range page count — confirm the exact number of pages.'
+          : DEFERRED_SCOPE_REGEX.test(t)
+            ? 'Deferred or later-phase wording — confirm whether this belongs in v1 scope.'
+            : 'Tentative or optional wording (“maybe / perhaps / might / if”) — confirm whether this is required.';
+      } else {
         const leadStart = noun.index - lead.length;
-        if (leadStart >= 0) {
+        if (leadStart >= 0 && (lead || ACTION_VERBS.test(t))) {
           qStart = cl.start + leadStart;
           qEnd = cl.start + noun.index + noun.match.length;
         }
@@ -78,6 +104,9 @@ export function extractDeliverables({ clauses }) {
       if (PRONOUN_OBJECT_RE.test(t)) {
         forceUnclear = true;
         reason = 'Refers to “it/this” without naming a concrete deliverable.';
+      } else if (isClauseTentative) {
+        forceUnclear = true;
+        reason = 'Tentative or optional wording — confirm whether this is required.';
       }
     }
 
