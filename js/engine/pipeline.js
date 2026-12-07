@@ -48,14 +48,25 @@ export function analyse(raw, opts = {}) {
   // Stage 5 — verify every citation (Improvement A)
   points = verifyPoints(points, norm.text);
 
-  // Core-decision rubric (F17) + optional template checks + verification
-  const decisions = verifyDecisions(
-    checkDecisions(norm.text, points, template.decisions),
-    norm.text
-  );
-
   // Stage 5.5 — Contradiction & conflict radar (verified dual citations)
   const contradictions = detectContradictions(points, vagueFlags, norm.text);
+  for (const c of contradictions) {
+    if (c.kind === 'responsibility-conflict' && Array.isArray(c.pointIds)) {
+      for (const pid of c.pointIds) {
+        const pt = points.find((p) => p.id === pid);
+        if (pt && pt.status === 'confirmed') {
+          pt.status = 'unclear';
+          pt.reason = `${c.title} — confirm which party owns this.`;
+        }
+      }
+    }
+  }
+
+  // Core-decision rubric (F17) + optional template checks + verification
+  const decisions = verifyDecisions(
+    checkDecisions(norm.text, points, template.decisions, vagueFlags),
+    norm.text
+  );
 
   // Stage 6 — brief from verified Confirmed items only + guardrail (F18/F21/F22/F27)
   let brief = buildBrief(points, decisions);

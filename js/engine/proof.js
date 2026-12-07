@@ -270,6 +270,33 @@ export function runLiveSelfTestSuite() {
     return 'Hedged budgets → Unclear · 0 duplicates · bare weekdays → Unclear · Hinglish safe';
   });
 
+  // 14. Sentence-boundary safety, regional/trailing hedges, responsibility conflicts & full DoD
+  record('Edge-Case Guardrails — sentence isolation, Rs/ballpark hedges, handoff conflicts & DoD', () => {
+    const pageAbout = analyse('5 pages: Home, Menu, About, Contact. Budget is $800 max.');
+    const capPt = pageAbout.points.find((p) => p.isMoney);
+    if (!capPt || capPt.status !== 'confirmed' || capPt.label !== 'Budget is $800 max') {
+      throw new Error('Capitalised page name "About" falsely downgraded explicit budget cap');
+    }
+    for (const hedged of ['Budget is 500, maybe more', 'Budget is ballpark 500', 'Budget is Rs 50,000-60,000', 'Budget flexible']) {
+      const hr = analyse(hedged);
+      const mp = hr.points.find((p) => p.isMoney);
+      if (!mp || mp.status !== 'unclear' || hr.points.some((p) => p.status === 'confirmed')) {
+        throw new Error(`Hedged/open budget "${hedged}" was missed or falsely confirmed`);
+      }
+    }
+    const rc = analyse('I will provide the content, or maybe you can write it');
+    const respField = rc.brief.fields.find((f) => f.id === 'responsibilities');
+    if (!rc.contradictions.some((c) => c.kind === 'responsibility-conflict') || respField.status !== 'tbc') {
+      throw new Error('Conflicting responsibility handoff was not caught or held back');
+    }
+    const dod = analyse('Site is done when I can place a test order.');
+    const dodField = dod.brief.fields.find((f) => f.id === 'dod');
+    if (dodField.value !== 'Site is done when I can place a test order') {
+      throw new Error('Full Definition-of-Done clause was not captured');
+    }
+    return '“About” isolated · Rs/ballpark/trailing hedges → Unclear · handoff conflicts → TBC · full DoD';
+  });
+
   const durationMs = Math.max(1, Math.round(performance.now() - started));
   const passed = checks.filter((c) => c.ok).length;
   return {

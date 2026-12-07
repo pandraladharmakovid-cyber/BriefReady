@@ -66,9 +66,14 @@ export function classifyCandidates(candidates, vagueFlags, text) {
  * confirmed = detected with a real quote · unclear = only fuzzy/hedged wording found ·
  * missing = not mentioned at all.
  */
-export function checkDecisions(text, points, extraDecisions = []) {
+export function checkDecisions(text, points, extraDecisions = [], vagueFlags = []) {
   const confirmedFeature = points.find((p) => p.category === 'feature' && p.status === 'confirmed' && p.quote);
   const unclearFeature = points.find((p) => p.category === 'feature' && p.status === 'unclear' && p.quote);
+
+  const contentRe = /\b(?:content|images?|photos?|pictures?|copy|text|logo|write)\b/i;
+  const contentPoints = points.filter((p) => p.category === 'responsibility' && p.quote && contentRe.test(p.label));
+  const confirmedContent = contentPoints.filter((p) => p.status === 'confirmed');
+  const unclearContent = contentPoints.filter((p) => p.status !== 'confirmed');
 
   const datePoints = points.filter((p) => p.category === 'date' && p.quote);
   const confirmedDates = datePoints.filter((p) => p.status === 'confirmed');
@@ -77,6 +82,10 @@ export function checkDecisions(text, points, extraDecisions = []) {
   const moneyPoints = points.filter((p) => p.category === 'constraint' && p.isMoney && p.quote);
   const confirmedMoney = moneyPoints.filter((p) => p.status === 'confirmed');
   const unclearMoney = moneyPoints.filter((p) => p.status !== 'confirmed');
+
+  const dodPoints = points.filter((p) => p.category === 'dod' && p.quote);
+  const confirmedDod = dodPoints.filter((p) => p.status === 'confirmed');
+  const unclearDod = dodPoints.filter((p) => p.status !== 'confirmed');
 
   const rubric = [...CORE_DECISIONS, ...extraDecisions];
 
@@ -134,12 +143,43 @@ export function checkDecisions(text, points, extraDecisions = []) {
         quote = { start: am.index, end: am.index + am[0].length, text: am[0] };
         reason = `Only vague wording found (“${am[0]}”) — no concrete budget figure.`;
       }
+    } else if (d.useContentResults && contentPoints.length > 0) {
+      if (confirmedContent.length >= 1 && unclearContent.length === 0) {
+        status = 'confirmed';
+        quote = { ...confirmedContent[0].quote };
+        reason = '';
+      } else {
+        status = 'unclear';
+        const ref = unclearContent[0] || confirmedContent[0];
+        quote = { ...ref.quote };
+        reason = ref.reason || 'Conflicting or tentative content ownership — confirm who supplies content.';
+      }
+    } else if (d.useDodResults && dodPoints.length > 0) {
+      if (confirmedDod.length >= 1 && unclearDod.length === 0) {
+        status = 'confirmed';
+        quote = { ...confirmedDod[0].quote };
+        reason = '';
+      } else {
+        status = 'unclear';
+        const ref = unclearDod[0] || confirmedDod[0];
+        quote = { ...ref.quote };
+        reason = ref.reason || 'Definition of done contains vague or tentative wording.';
+      }
     } else {
       const m = d.detect ? d.detect.exec(text) : null;
       if (m) {
-        status = 'confirmed';
-        quote = { start: m.index, end: m.index + m[0].length, text: m[0] };
-        reason = '';
+        const mStart = m.index;
+        const mEnd = m.index + m[0].length;
+        const hasVague = vagueFlags.some((v) => v.start < mEnd && v.end > mStart);
+        if (hasVague || CONDITIONAL_REGEX.test(m[0])) {
+          status = 'unclear';
+          quote = { start: mStart, end: mEnd, text: m[0] };
+          reason = 'Contains vague or tentative wording — confirm concrete acceptance details.';
+        } else {
+          status = 'confirmed';
+          quote = { start: mStart, end: mEnd, text: m[0] };
+          reason = '';
+        }
       } else if (d.ambiguous && d.ambiguous.test(text)) {
         status = 'unclear';
         const am = d.ambiguous.exec(text);

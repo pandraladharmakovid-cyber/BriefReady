@@ -36,14 +36,51 @@ function parseDollarCap(text) {
   return Number.isFinite(n) ? n : null;
 }
 
+function classifyRespParty(text) {
+  if (/\b(?:by\s+us|by\s+me|by\s+our\s+team|by\s+the\s+client)\b/i.test(text)) return 'client';
+  if (/\b(?:by\s+you|by\s+your\s+team|by\s+the\s+(?:agency|developer|designer|writer))\b/i.test(text)) return 'builder';
+  if (/^\s*(?:(?:or|and|either)\s+)?(?:(?:maybe|perhaps|possibly)\s+)?(?:i|we|us|me|our\s+team|client|customer)\b/i.test(text)) {
+    return 'client';
+  }
+  if (/^\s*(?:(?:or|and|either)\s+)?(?:(?:maybe|perhaps|possibly)\s+)?(?:you|your\s+team|designer|developer|agency|writer)\b/i.test(text)) {
+    return 'builder';
+  }
+  return null;
+}
+
+function classifyRespDomains(text, prevDomains) {
+  if (/\b(?:approve|approved|sign[\s-]?off|review)\b/i.test(text) && !/\b(?:provide|supply|write|create|source|host|buy)\b/i.test(text)) {
+    return ['approval'];
+  }
+  const domains = new Set();
+  if (/\b(?:content|copy|text|articles?|blog\s+posts?)\b/i.test(text) || /\bwrite\b/i.test(text)) {
+    domains.add('content');
+  }
+  if (/\b(?:images?|photos?|pictures?|videos?|media|product\s+photos?)\b/i.test(text)) {
+    domains.add('media');
+  }
+  if (/\b(?:logo|brand(?:\s+kit|\s+assets)?|colours?|typography)\b/i.test(text)) {
+    domains.add('brand');
+  }
+  if (/\b(?:hosting|domain(?:\s+name)?|server|dns|ssl)\b/i.test(text) || /\bhost\b/i.test(text)) {
+    domains.add('infra');
+  }
+  if (domains.size === 0 && /\b(?:it|them|that|those)\b/i.test(text) && prevDomains?.length) {
+    for (const d of prevDomains) {
+      if (d !== 'approval') domains.add(d);
+    }
+  }
+  return [...domains];
+}
+
 export function detectContradictions(points, vagueFlags, text) {
   const conflicts = [];
   let cid = 0;
 
-  const push = ({ kind, section, severity, blocksBrief, title, explanation, quoteA, quoteB, question }) => {
+  const push = ({ kind, section, severity, blocksBrief, title, explanation, quoteA, quoteB, question, pointIds, domains }) => {
     if (!verifyQuote(quoteA, text) || !verifyQuote(quoteB, text)) return;
     if (quoteA.start === quoteB.start && quoteA.end === quoteB.end) return;
-    conflicts.push({
+    const item = {
       id: `conf${++cid}`,
       kind,
       section,
@@ -54,7 +91,10 @@ export function detectContradictions(points, vagueFlags, text) {
       quoteA,
       quoteB,
       question,
-    });
+    };
+    if (pointIds) item.pointIds = pointIds;
+    if (domains) item.domains = domains;
+    conflicts.push(item);
   };
 
   // 1. Date conflicts
@@ -198,6 +238,47 @@ export function detectContradictions(points, vagueFlags, text) {
           quoteB: heavy.quote,
           question: `To keep v1 genuinely “${simpleFlag.quote}”, which deliverable is the top priority if they cannot all ship together?`,
         });
+      }
+    }
+  }
+
+  // 5. Conflicting or undecided responsibility ownership ("I will provide the content, or maybe you can write it")
+  const respPoints = points.filter((p) => p.category === 'responsibility' && p.quote);
+  const annotatedResp = [];
+  let prevDomains = [];
+  for (const p of respPoints) {
+    const party = classifyRespParty(p.quote.text);
+    const domains = classifyRespDomains(p.quote.text, prevDomains);
+    if (domains.length) prevDomains = domains;
+    if (party && domains.length) {
+      annotatedResp.push({ point: p, party, domains });
+    }
+  }
+
+  let foundRespConflict = false;
+  for (let i = 0; i < annotatedResp.length && !foundRespConflict; i += 1) {
+    for (let j = i + 1; j < annotatedResp.length; j += 1) {
+      const a = annotatedResp[i];
+      const b = annotatedResp[j];
+      if (a.party === b.party) continue;
+      const shared = a.domains.filter((d) => d !== 'approval' && b.domains.includes(d));
+      if (shared.length > 0) {
+        const domainName = shared[0] === 'infra' ? 'hosting/domain' : shared[0];
+        push({
+          kind: 'responsibility-conflict',
+          section: 'responsibilities',
+          severity: 'high',
+          blocksBrief: true,
+          pointIds: [a.point.id, b.point.id],
+          domains: shared,
+          title: `Conflicting ${domainName} ownership`,
+          explanation: `Both parties are mentioned as owning ${domainName} (“${a.point.quote.text}” vs “${b.point.quote.text}”).`,
+          quoteA: a.point.quote,
+          quoteB: b.point.quote,
+          question: `Both “${a.point.quote.text}” and “${b.point.quote.text}” appear in the notes — who will strictly own providing the ${domainName}?`,
+        });
+        foundRespConflict = true;
+        break;
       }
     }
   }

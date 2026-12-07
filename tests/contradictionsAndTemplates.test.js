@@ -184,3 +184,81 @@ test('mixed-language / Hinglish input never fabricates Confirmed claims', async 
   assert.equal(typeof mod.renderClarityScore, 'function');
 });
 
+test('sentence-boundary budget isolation: page name "About" never downgrades explicit "$800 max" cap', () => {
+  const r = analyse('5 pages: Home, Menu, About, Contact. Budget is $800 max.');
+  const deliv = r.points.find((p) => p.category === 'deliverable');
+  assert.ok(deliv);
+  assert.equal(deliv.label, '5 pages');
+  assert.equal(deliv.status, 'confirmed');
+
+  const money = r.points.find((p) => p.isMoney);
+  assert.ok(money, 'budget constraint is extracted');
+  assert.equal(money.label, 'Budget is $800 max');
+  assert.equal(money.status, 'confirmed', '"About" in prior sentence must not poison budget cap');
+  assert.equal(r.decisions.find((d) => d.id === 'budget').status, 'confirmed');
+  assert.equal(r.brief.fields.find((f) => f.id === 'constraints').value, 'Budget is $800 max');
+});
+
+test('trailing, ballpark, open, and regional Rs/INR budget hedges are extracted as Unclear (while caps confirm)', () => {
+  const unclearCases = [
+    'Budget is 500, maybe more',
+    'Budget is ballpark 500',
+    'Budget is Rs 50,000-60,000',
+    '₹50,000–60,000',
+    'Budget flexible',
+  ];
+  for (const text of unclearCases) {
+    const r = analyse(text);
+    const mp = r.points.find((p) => p.isMoney);
+    assert.ok(mp, `expected money point for "${text}"`);
+    assert.equal(mp.status, 'unclear', `"${text}" must be Unclear, never Confirmed`);
+    assert.equal(r.decisions.find((d) => d.id === 'budget').status, 'unclear');
+    assert.equal(r.brief.fields.find((f) => f.id === 'constraints').status, 'tbc');
+  }
+
+  for (const confirmedText of ['Budget under 1k', 'Budget is Rs 25,000']) {
+    const r = analyse(confirmedText);
+    const mp = r.points.find((p) => p.isMoney);
+    assert.ok(mp, `expected money point for "${confirmedText}"`);
+    assert.equal(mp.status, 'confirmed', `"${confirmedText}" should be Confirmed`);
+    assert.equal(r.decisions.find((d) => d.id === 'budget').status, 'confirmed');
+  }
+});
+
+test('conflicting or alternative responsibilities trigger Contradiction Radar and hold back Responsibilities as TBC', () => {
+  for (const text of [
+    'I will provide the content, or maybe you can write it',
+    'I will provide all the content. You will write the content.',
+  ]) {
+    const r = analyse(text);
+    assert.ok(
+      r.contradictions.some((c) => c.kind === 'responsibility-conflict' && c.blocksBrief),
+      `expected responsibility-conflict on "${text}"`
+    );
+    assert.equal(r.points.some((p) => p.category === 'deliverable'), false, 'handoff clause must not create false deliverable');
+    assert.equal(r.points.some((p) => p.status === 'confirmed'), false, 'neither conflicting handoff may be Confirmed');
+    assert.equal(r.decisions.find((d) => d.id === 'content').status, 'unclear');
+    assert.equal(r.brief.fields.find((f) => f.id === 'responsibilities').status, 'tbc');
+  }
+
+  // Distinct asset domains ("copy" vs "hosting") must NOT false-positive
+  const cleanSplit = analyse('We will write the copy; you supply hosting and domain.');
+  assert.equal(cleanSplit.contradictions.length, 0);
+  assert.equal(cleanSplit.brief.fields.find((f) => f.id === 'responsibilities').status, 'confirmed');
+});
+
+test('full-clause Definition of Done extraction populates Step 2 Review and Draft Brief (and blocks vague criteria)', () => {
+  const clearDod = analyse('Site is done when I can place a test order.');
+  const dodPt = clearDod.points.find((p) => p.category === 'dod');
+  assert.ok(dodPt, 'dod point extracted into Step 2 review');
+  assert.equal(dodPt.status, 'confirmed');
+  assert.equal(dodPt.label, 'Site is done when I can place a test order');
+  assert.equal(clearDod.brief.fields.find((f) => f.id === 'dod').value, 'Site is done when I can place a test order');
+
+  const vagueDod = analyse('Site is done when it looks modern and clean.');
+  const vPt = vagueDod.points.find((p) => p.category === 'dod');
+  assert.ok(vPt);
+  assert.equal(vPt.status, 'unclear', 'vague done-criteria must be Unclear');
+  assert.equal(vagueDod.brief.fields.find((f) => f.id === 'dod').status, 'tbc');
+});
+

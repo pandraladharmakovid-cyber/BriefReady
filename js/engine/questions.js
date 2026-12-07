@@ -47,9 +47,13 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
     });
   };
 
-  // 0. Contradictions first — if two dates conflict, ask the conflict question instead of generic date question
+  // 0. Contradictions first — if two dates or content owners conflict, ask the conflict question instead of a generic duplicate
   for (const c of contradictions) {
-    const topic = c.section === 'timeline' ? 'deadline' : null;
+    let topic = null;
+    if (c.section === 'timeline') topic = 'deadline';
+    else if (c.kind === 'responsibility-conflict' && Array.isArray(c.domains) && c.domains.includes('content')) {
+      topic = 'decision:content';
+    }
     add(c.question, 'high', { source: 'contradiction', topic });
   }
 

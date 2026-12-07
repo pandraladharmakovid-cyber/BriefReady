@@ -890,6 +890,17 @@ select:focus {
   margin: 0.5rem 0;
 }
 
+.privacy-warning-note {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  padding: 0.6rem 0.8rem;
+  margin: 0.45rem 0 0.65rem;
+  border-radius: 8px;
+  background: var(--unclear-bg);
+  color: var(--unclear-ink);
+  border: 1px solid var(--unclear-mark);
+}
+
 .shared-banner {
   max-width: 1400px;
   margin: 1rem auto 0;

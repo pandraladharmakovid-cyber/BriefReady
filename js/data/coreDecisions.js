@@ -28,6 +28,7 @@ export const CORE_DECISIONS = [
     label: 'Content owner',
     question: 'Who provides the text, images and logo — you, me, or someone else?',
     priority: 'high',
+    useContentResults: true, // synced with verified content/media responsibility points
     detect: /\b(?:content|images|photos|picture|copy|text|logo)s?\s+(?:will\s+be|is\s+to\s+be|to\s+be|should\s+be)\s+(?:provided|supplied|written|created|approved|recorded)\b|\b(?:provide|supply|write|source|record)\s+(?:the\s+)?(?:content|images|photos|copy|logo)\b|\b(?:client|you|we|i)\s+(?:will|shall|should|must|can)\s+(?:provide|supply|write|create|record|source)\b/i,
     ambiguous: /\b(?:content|images|photos|copy|logo)\b/i,
   },
@@ -46,15 +47,16 @@ export const CORE_DECISIONS = [
     question: 'What is the exact budget or maximum cap for this project?',
     priority: 'high',
     useBudgetResults: true, // synced with verified fixed/cap vs hedged/range money points
-    detect: /[$₹€£]\s?\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|dollars?|rupees?|lakh|crore)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
-    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote)\b/i,
+    detect: /[$₹€£]\s?\d[\d,]*|\b(?:Rs\.?|INR|USD|EUR|GBP)\s*\d[\d,]*|\b\d[\d,]*\s*(?:USD|INR|EUR|GBP|Rs\.?|dollars?|rupees?|lakhs?|crores?|k\b)\b|\b(?:budget|price|pricing|cost)\s*(?:of|is|:|under|within|below|maximum|max)?\s*[$₹€£]?\s*\d|\b(?:under|within|below|maximum|max)\s+[$₹€£]?\s*\d[\d,]*/i,
+    ambiguous: /\b(?:budget|affordable|cheap|budget-friendly|price|cost|quote|ballpark)\b/i,
   },
   {
     id: 'done',
     label: 'Definition of done',
     question: 'How will we both know the work is finished and accepted?',
     priority: 'high',
-    detect: /\b(?:done when|finished when|complete when|acceptance criteria|sign[\s-]?off|signoff|approved when|definition of done|looks\s+good\s+to)\b/i,
+    useDodResults: true, // synced with extracted dod points when present
+    detect: /\b(?:(?:the\s+)?(?:project|site|website|app|work|system|build|design)\s+is\s+)?(?:done|finished|complete|completed|approved)\s+when\s+[^.!?\n;]{3,160}|\b(?:acceptance\s+criteria|sign[\s-]?off|signoff|definition\s+of\s+done|looks\s+good\s+to|criteria\s+for\s+approval)\b/i,
     ambiguous: /\b(?:done|finished|complete|approved|approval|accept)\b/i,
   },
   {
