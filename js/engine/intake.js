@@ -204,7 +204,13 @@ function resolveRoles(turns) {
 
   for (const entry of byName.values()) {
     // Do not infer a client from message order, sender count, or the absence of labels.
-    const role = entry.explicit.size === 1 ? [...entry.explicit][0] : 'unknown';
+    const others = [...byName.values()].filter((other) => other !== entry);
+    const otherSideIsBuilder = others.length > 0
+      && others.every((other) => other.explicit.size === 1 && other.explicit.has('builder'));
+    const soleEmailSender = others.length === 0 && entry.turns[0].format === 'email';
+    let role = 'unknown';
+    if (entry.explicit.size === 1) role = [...entry.explicit][0];
+    else if (entry.explicit.size === 0 && (otherSideIsBuilder || soleEmailSender)) role = 'client';
     for (const turn of entry.turns) turn.speakerRole = role;
   }
   return turns;

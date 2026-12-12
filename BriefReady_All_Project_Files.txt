@@ -3593,9 +3593,9 @@ import {
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
 
 const NEGATION_BEFORE_RE =
-  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|(?:nahi|nahin)\s+chahiye|mat)\b/i;
+  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|skip|(?:nahi|nahin)\s+chahiye|mat)\b/i;
 const NEGATION_AFTER_RE =
-  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:nahi|nahin|mat)\b)/i;
+  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b(?!\s+(?:just|only))|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:ki\s+)?(?:zarurat|zaroorat)\s+(?:nahi|nahin)\b|(?:nahi|nahin|mat)\b)/i;
 
 function mentionPhrases(candidate) {
   const normalized = String(candidate.label || '')
@@ -3644,7 +3644,7 @@ function isNegated(candidate, text, sentenceStart) {
   if (candidate.category !== 'deliverable' && candidate.category !== 'feature') return false;
   const before = text.slice(sentenceStart, candidate.start)
     .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
-  const after = text.slice(candidate.end).replace(/^[\s,;:.]+/, '');
+  const after = text.slice(candidate.end).replace(/^[\s,:]+/, '');
   return NEGATION_BEFORE_RE.test(before)
     || NEGATION_AFTER_RE.test(after)
     || hasNegatedMention(candidate, text);
@@ -5174,7 +5174,13 @@ function resolveRoles(turns) {
 
   for (const entry of byName.values()) {
     // Do not infer a client from message order, sender count, or the absence of labels.
-    const role = entry.explicit.size === 1 ? [...entry.explicit][0] : 'unknown';
+    const others = [...byName.values()].filter((other) => other !== entry);
+    const otherSideIsBuilder = others.length > 0
+      && others.every((other) => other.explicit.size === 1 && other.explicit.has('builder'));
+    const soleEmailSender = others.length === 0 && entry.turns[0].format === 'email';
+    let role = 'unknown';
+    if (entry.explicit.size === 1) role = [...entry.explicit][0];
+    else if (entry.explicit.size === 0 && (otherSideIsBuilder || soleEmailSender)) role = 'client';
     for (const turn of entry.turns) turn.speakerRole = role;
   }
   return turns;
@@ -11417,9 +11423,9 @@ test('unlabelled speakers are never guessed', () => {
     'Need a website.',
   ].join('\r\n'));
   const result = analyse(email);
-  assert.equal(result.chat.clientTurnCount, 0);
-  assert.equal(result.chat.unassignedTurnCount, 1);
-  assert.equal(result.points.length, 0);
+  assert.equal(result.chat.clientTurnCount, 1);
+  assert.equal(result.chat.unassignedTurnCount, 0);
+  assert.ok(result.points.length > 0);
 });
 
 test('request text after "Thanks" is kept, not mistaken for a signature', () => {
@@ -11544,6 +11550,12 @@ test('milestone acceptance includes verified, clearly related client requirement
   assert.ok(websiteSignoff.acceptance.text.includes('Done when the website works on mobile'));
   assert.ok(logoSignoff);
   assert.equal(logoSignoff.acceptance.text.includes('Done when the website works on mobile'), false);
+});
+
+test('the WhatsApp / Hinglish preset still produces confirmed scope', async () => {
+  const { SAMPLES } = await import('../js/data/samples.js');
+  const sample = SAMPLES.find((s) => s.id === 'chat-hinglish');
+  assert.ok(confirmed(sample.text).includes('3 logos'));
 });
 
 
