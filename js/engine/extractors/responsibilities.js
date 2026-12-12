@@ -4,6 +4,7 @@
  * Captures leading "or / maybe" qualifiers and flags uncertain alternative
  * handoffs ("I will provide the content, or maybe you can write it") as Unclear.
  */
+import { HINGLISH_CONTENT_HANDOFF_RE } from '../../data/lexicons.js';
 
 const RESPONSIBILITY_WORDS = [
   'client', 'you', 'your team', 'we', 'i', 'our team', 'the team',
@@ -55,6 +56,19 @@ export function extractResponsibilities({ clauses, sentences = [] }) {
   const out = [];
   for (const cl of clauses) {
     const t = cl.text;
+    const hinglishHandoff = HINGLISH_CONTENT_HANDOFF_RE.exec(t);
+    if (hinglishHandoff) {
+      const clean = hinglishHandoff[0].trim();
+      const start = cl.start + hinglishHandoff.index + hinglishHandoff[0].indexOf(clean);
+      out.push({
+        category: 'responsibility',
+        label: clean.replace(/\s+/g, ' '),
+        start,
+        end: start + clean.length,
+      });
+      continue;
+    }
+
     const enclosingSent = sentences.find((s) => cl.start >= s.start && cl.end <= s.end);
     const sentText = enclosingSent ? enclosingSent.text : t;
     const isDisjunctiveSentence = DISJUNCTIVE_HANDOFF_SENTENCE_RE.test(sentText);

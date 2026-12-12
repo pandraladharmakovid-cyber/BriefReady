@@ -16,7 +16,11 @@ import {
 } from '../../data/lexicons.js';
 
 const RESTRICTION_RE =
-  /\b(?:no|not|don'?t|never|avoid|without|except|only|must\s+not|cannot|can'?t|isn'?t|aren'?t)\s+[^,.;!?]{2,60}/i;
+  /\b(?:no|not|don['’]?t|do\s+not|never|avoid|without|except|only|must\s+not|cannot|can['’]?t|isn['’]?t|aren['’]?t)\s+[^,.;!?]{2,60}/i;
+const PLATFORM_NEGATION_PREFIX_RE =
+  /\b(?:no|not|don['’]?t|do\s+not|doesn['’]?t|does\s+not|without|avoid|never|must\s+not|cannot|can['’]?t)\b[^,.;!?]*$/i;
+const PLATFORM_NEGATION_SUFFIX_RE =
+  /^\s*(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:not\s+(?:wanted|allowed|needed|required|preferred|supported|used)|(?:nahi|nahin)(?:\s+chahiye)?)(?:\b|$)/i;
 
 export function extractConstraints({ clauses, sentences = [], text = '' }) {
   const out = [];
@@ -114,12 +118,8 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
     const t = cl.text;
 
     const rest = t.match(RESTRICTION_RE);
-    let restSpan = null;
     if (rest) {
-      const rStart = rest.index;
-      const rEnd = rStart + rest[0].length;
-      restSpan = [rStart, rEnd];
-      const start = cl.start + rStart;
+      const start = cl.start + rest.index;
       let label = rest[0].trim().replace(/\s+/g, ' ');
       if (label.length > 90) label = label.slice(0, 89).trimEnd() + '…';
       out.push({ category: 'constraint', label, start, end: start + rest[0].length });
@@ -129,10 +129,11 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
     if (plat) {
       const pStart = plat.index;
       const pEnd = pStart + plat[0].length;
-      const negatedPrefix = t.slice(Math.max(0, pStart - 12), pStart);
-      const isNegated = /\b(?:no|not|without|avoid|never)\s+$/i.test(negatedPrefix);
-      const insideRestriction = restSpan && pStart >= restSpan[0] && pEnd <= restSpan[1] && isNegated;
-      if (!insideRestriction) {
+      const preceding = t.slice(0, pStart);
+      const following = t.slice(pEnd);
+      const isNegated = PLATFORM_NEGATION_PREFIX_RE.test(preceding)
+        || PLATFORM_NEGATION_SUFFIX_RE.test(following);
+      if (!isNegated) {
         const start = cl.start + pStart;
         out.push({
           category: 'constraint',

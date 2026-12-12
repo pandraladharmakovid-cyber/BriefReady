@@ -366,9 +366,9 @@ test('Round 3: multi-deliverable & page-count extraction ("3 logos and 2 banners
 
 test('Round 3: speaker-split WhatsApp/DM chat logs isolate client turns, ignore builder quotes/timestamps, and parse Hinglish ("kal tak", "shayad")', () => {
   const whatsapp =
-    '12/05/2026, 10:15 am - Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+    '12/05/2026, 10:15 am - Rahul (client): Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
     '12/05/2026, 10:16 am - Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
-    '12/05/2026, 10:17 am - Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.';
+    '12/05/2026, 10:17 am - Rahul (client): Budget is 1.5 lakh. Shayad a blog baad mein.';
 
   const r = analyse(whatsapp);
   assert.equal(r.chat.isChatLog, true);

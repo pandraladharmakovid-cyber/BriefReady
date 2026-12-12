@@ -12,6 +12,75 @@ import {
 } from '../data/lexicons.js';
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
 
+const NEGATION_BEFORE_RE =
+  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|(?:nahi|nahin)\s+chahiye|mat)\b/i;
+const NEGATION_AFTER_RE =
+  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:nahi|nahin|mat)\b)/i;
+
+function mentionPhrases(candidate) {
+  const normalized = String(candidate.label || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const variants = [
+    normalized.replace(/\b\d+\s+(?:pages?|screens?|slides?)\b/g, ' '),
+    normalized.replace(/\b\d+\b/g, ' '),
+  ];
+  return [...new Set(variants.map((value) => value
+    .replace(/\b(?:a|an|the|with|and|or)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()).filter(Boolean))];
+}
+
+function negatedMentionAt(text, start, end) {
+  let sentenceStart = 0;
+  for (let i = start - 1; i >= 0; i--) {
+    if ('.!?;\n'.includes(text[i])) {
+      sentenceStart = i + 1;
+      break;
+    }
+  }
+  const before = text.slice(sentenceStart, start)
+    .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
+  const after = text.slice(end).split(/[.!?;\n]/, 1)[0].replace(/^[\s,;:.]+/, '');
+  return NEGATION_BEFORE_RE.test(before) || NEGATION_AFTER_RE.test(after);
+}
+
+function hasNegatedMention(candidate, text) {
+  for (const phrase of mentionPhrases(candidate)) {
+    const pattern = phrase.split(' ').join('\\s+');
+    const matcher = new RegExp(`\\b${pattern}\\b`, 'gi');
+    let match;
+    while ((match = matcher.exec(text)) !== null) {
+      if (negatedMentionAt(text, match.index, match.index + match[0].length)) return true;
+      if (!match[0].length) matcher.lastIndex++;
+    }
+  }
+  return false;
+}
+
+function isNegated(candidate, text, sentenceStart) {
+  if (candidate.category !== 'deliverable' && candidate.category !== 'feature') return false;
+  const before = text.slice(sentenceStart, candidate.start)
+    .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
+  const after = text.slice(candidate.end).replace(/^[\s,;:.]+/, '');
+  return NEGATION_BEFORE_RE.test(before)
+    || NEGATION_AFTER_RE.test(after)
+    || hasNegatedMention(candidate, text);
+}
+
+function clauseQuote(text, clause) {
+  if (!clause) return null;
+  let start = clause.start;
+  let end = clause.end;
+  while (start < end && /\s/.test(text[start])) start++;
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  while (end > start && /[.!?]+$/.test(text.slice(start, end))) end--;
+  if (end <= start) return null;
+  return { start, end, text: text.slice(start, end) };
+}
+
 export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
   const clauses = seg.clauses || [];
   const sentences = seg.sentences || [];
@@ -66,8 +135,12 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
 
     let status = 'confirmed';
     let reason = '';
+    const negated = isNegated(c, text, sentenceStart);
 
-    if (c.forceUnclear) {
+    if (negated) {
+      status = 'unclear';
+      reason = 'The client may be excluding this. Confirm before adding it to scope.';
+    } else if (c.forceUnclear) {
       status = 'unclear';
       reason = c.reason || 'Rough or tentative wording.';
     } else if (spanVague.length) {
@@ -100,6 +173,10 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       source: 'client',
     };
     if (c.isMoney) pt.isMoney = true;
+    if (negated) {
+      pt.scopeAction = 'remove';
+      pt.scopeChangeQuote = clauseQuote(text, enclosingClause || enclosingSent);
+    }
     if (seg.chat && seg.chat.isChatLog && Array.isArray(seg.chat.turns)) {
       const turn = seg.chat.turns.find((t) => c.start >= t.lineStart && c.end <= t.end);
       const speaker = c.speaker || (turn ? turn.speaker : '');

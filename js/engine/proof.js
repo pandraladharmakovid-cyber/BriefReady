@@ -322,9 +322,9 @@ export function runLiveSelfTestSuite() {
   // 16. Round-3 Known-Limits Resolution — Speaker-split chat logs, Hinglish ('kal tak') & multi-deliverables
   record('Round 3 — Speaker-split chat logs, Hinglish (“kal tak”) & multi-deliverables', () => {
     const chat = analyse(
-      '[10:15 AM] Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+      '[10:15 AM] Rahul (client): Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
       '[10:16 AM] Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
-      '[10:17 AM] Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.'
+      '[10:17 AM] Rahul (client): Budget is 1.5 lakh. Shayad a blog baad mein.'
     );
     if (!chat.chat.isChatLog || chat.chat.clientTurnCount !== 2 || chat.chat.builderTurnCount !== 1) {
       throw new Error('Chat log turns were not split accurately by speaker');

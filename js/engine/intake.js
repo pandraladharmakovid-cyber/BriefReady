@@ -18,6 +18,9 @@ const NON_SPEAKER_LABELS = new Set([
   'note', 'notes', 'ps', 'p.s', 'nb', 'important', 'warning', 'summary', 'overview', 'background', 'context',
   'about', 'project', 'goal', 'goals', 'objective', 'objectives', 'target', 'audience', 'users',
   'subject', 're', 'fw', 'fwd', 'to', 'from', 'cc', 'bcc', 'http', 'https', 'mailto', 'tel',
+  'hello team', 'hello all', 'hello everyone', 'hello folks', 'hi team', 'hi all', 'hey team',
+  'another thing', 'one more thing', 'quick note', 'quick question', 'quick update', 'also note',
+  'in addition', 'for context', 'to clarify',
 ]);
 
 const ROLE_ALIASES = new Map([
@@ -38,6 +41,8 @@ const EMAIL_FIELDS = new Set([
 const EMAIL_FIELD_RE = /^\s*([A-Za-z][A-Za-z0-9-]{0,40}):\s*(.*)$/;
 const EMAIL_QUOTE_MARKER_RE = /^\s*(?:On\b.{0,240}\bwrote:\s*|[-_]{2,}\s*Original Message\s*[-_]{2,}|Begin forwarded message\s*:?\s*)$/i;
 const EMAIL_SIGNATURE_RE = /^\s*(?:--\s*|best(?:\s+regards)?[,]?|kind\s+regards[,]?|warm\s+regards[,]?|regards[,]?|sincerely[,]?|cheers[,]?|thanks[,]?|thank\s+you[,]?|sent\s+from\s+my\s+[\w -]+)\s*$/i;
+const SIGNATURE_CONTACT_RE = /(?:\b(?:e-?mail|phone|mobile|tel(?:ephone)?|fax)\s*[:#]\s*|https?:\/\/|\bwww\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|\+?\d[\d\s().-]{7,}\d)/i;
+const SIGNATURE_REQUEST_RE = /\b(?:i|we|you|they|need|want|also|add|please|can|could|should|must|include|includes|included|provide|provides|create|build|make|design|require|requires|required|work|works|support|supports|keep|change|remove|chahiye|budget|deadline|website|site|homepage|mobile|responsive|logo|banner|form|content)\b/i;
 const SLACK_TIME_ONLY_RE = /^\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[APap][Mm])?\s*$/;
 const SLACK_NAME_WITH_TIME_RE = /^\s*([A-Za-z][A-Za-z0-9 _.'-]{0,36}(?:\s*\([^()\r\n]{1,28}\))?)\s+(?:today\s+|yesterday\s+)?\d{1,2}:\d{2}(?::\d{2})?\s*(?:[APap][Mm])?\s*$/i;
 const NON_SPEAKER_PATTERN = /^(?:phase|step|part|item|point|section|option|question|q|a|fig|table|version|v)\s*\d*$/i;
@@ -197,23 +202,18 @@ function resolveRoles(turns) {
     entry.turns.push(turn);
   }
 
-  const hasExplicitClient = [...byName.values()].some((x) => x.explicit.has('client') && !x.explicit.has('builder'));
-  const hasExplicitBuilder = [...byName.values()].some((x) => x.explicit.has('builder') && !x.explicit.has('client'));
-  let firstUnlabelled = null;
-  if (!hasExplicitClient) {
-    firstUnlabelled = [...byName.entries()].find(([, x]) => x.explicit.size === 0)?.[0] || null;
-  }
-
-  for (const [name, entry] of byName) {
-    let role = 'unknown';
-    if (entry.explicit.size === 1) role = [...entry.explicit][0];
-    else if (entry.explicit.size > 1) role = 'unknown';
-    else if (!hasExplicitClient && name === firstUnlabelled) role = 'client';
-    else if (!hasExplicitClient && !hasExplicitBuilder && byName.size === 1) role = 'client';
-
+  for (const entry of byName.values()) {
+    // Do not infer a client from message order, sender count, or the absence of labels.
+    const role = entry.explicit.size === 1 ? [...entry.explicit][0] : 'unknown';
     for (const turn of entry.turns) turn.speakerRole = role;
   }
   return turns;
+}
+
+function hasSignatureRequestSignal(line) {
+  const content = line.replace(/https?:\/\/\S+|\bwww\.\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d\s().-]{7,}\d/gi, ' ')
+    .replace(/\b(?:e-?mail|phone|mobile|tel(?:ephone)?|fax)\s*[:#]\s*/gi, ' ');
+  return SIGNATURE_REQUEST_RE.test(content);
 }
 
 function isSignatureStart(lines, index, endIndex) {
@@ -222,8 +222,11 @@ function isSignatureStart(lines, index, endIndex) {
   if (/^\s*(?:--\s*|sent from my\s+)/i.test(line)) return true;
   const remainingNonEmpty = lines.slice(index + 1, endIndex)
     .map((x) => x.text.trim()).filter(Boolean);
-  return remainingNonEmpty.length <= 4
-    && remainingNonEmpty.every((x) => x.length <= 80 && !/[.!?].{15,}/.test(x));
+  if (remainingNonEmpty.length < 1 || remainingNonEmpty.length > 4) return false;
+  if (!remainingNonEmpty.some((x) => SIGNATURE_CONTACT_RE.test(x))) return false;
+  return remainingNonEmpty.every((x) => x.length <= 120
+    && !hasSignatureRequestSignal(x)
+    && (!/[!?]|\.\s*$/.test(x) || SIGNATURE_CONTACT_RE.test(x)));
 }
 
 function blankMask(text) {
@@ -551,18 +554,44 @@ function htmlMailToPlainText(html) {
     .trim();
 }
 
+function decodeHeaderWords(value) {
+  return String(value)
+    .replace(/(\?=)\s+(?==\?)/g, '$1')
+    .replace(/=\?utf-8\?([bq])\?([^?]*)\?=/gi, (_, mode, data) => (mode.toLowerCase() === 'b'
+      ? decodeBase64(data)
+      : decodeQuotedPrintable(data.replace(/_/g, ' '))));
+}
+
+function splitMultipart(body, contentType) {
+  const match = String(contentType).match(/boundary\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\s]+))/i);
+  if (!match) return [];
+  const boundary = match[1] || match[2] || match[3];
+  const marker = `--${boundary}`;
+  return String(body).split(marker).slice(1)
+    .filter((part) => !part.trimStart().startsWith('--'))
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .flatMap(decodeMimePart);
+}
+
 function decodeMimePart(part) {
   const { header, body } = splitHeaderBody(part.trim().replace(/^\r?\n/, ''));
   const fields = parseMimeHeaderLines(header);
   const transfer = (fields.get('content-transfer-encoding') || '').toLowerCase();
-  const type = (fields.get('content-type') || 'text/plain').toLowerCase();
+  const rawType = fields.get('content-type') || 'text/plain';
+  const type = rawType.toLowerCase();
+  const disposition = fields.get('content-disposition') || '';
+  if (/^\s*attachment\b/i.test(disposition)
+    || /\bfilename\s*=/i.test(disposition)
+    || /\bname\s*=/i.test(rawType)) return [];
+  if (type.startsWith('multipart/')) return splitMultipart(body, rawType);
   let decoded = transfer === 'base64'
     ? decodeBase64(body)
     : transfer === 'quoted-printable'
       ? decodeQuotedPrintable(body)
       : body;
   if (type.includes('text/html')) decoded = htmlMailToPlainText(decoded);
-  return { type, text: decoded };
+  return [{ type, text: decoded }];
 }
 
 /**
@@ -577,34 +606,23 @@ export function decodeEmlForAnalysis(raw) {
   if (!header) return raw;
 
   const topFields = parseMimeHeaderLines(header);
-  const contentType = (topFields.get('content-type') || '').toLowerCase();
-  const boundaryMatch = contentType.match(/boundary\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\s]+))/i);
+  const rawType = topFields.get('content-type') || '';
   let messageBody = '';
 
-  if (boundaryMatch) {
-    const boundary = boundaryMatch[1] || boundaryMatch[2] || boundaryMatch[3];
-    const parts = body.split(`--${boundary}`).slice(1)
-      .map((part) => part.replace(/^--\s*$/, '').replace(/^\r?\n/, '').trim())
-      .filter(Boolean)
-      .map(decodeMimePart);
+  if (rawType.toLowerCase().startsWith('multipart/')) {
+    const parts = splitMultipart(body, rawType);
     const selected = parts.find((part) => part.type.includes('text/plain') && part.text.trim())
       || parts.find((part) => part.type.includes('text/html') && part.text.trim());
     messageBody = selected?.text || '';
   } else {
-    const transfer = (topFields.get('content-transfer-encoding') || '').toLowerCase();
-    messageBody = transfer === 'base64'
-      ? decodeBase64(body)
-      : transfer === 'quoted-printable'
-        ? decodeQuotedPrintable(body)
-        : body;
-    if (contentType.includes('text/html')) messageBody = htmlMailToPlainText(messageBody);
+    messageBody = decodeMimePart(raw)[0]?.text || '';
   }
 
   const visibleHeaders = ['from', 'to', 'cc', 'subject', 'date', 'sent', 'reply-to'];
   const safeHeaderLines = [];
   for (const key of visibleHeaders) {
     const value = topFields.get(key);
-    if (value) safeHeaderLines.push(`${key[0].toUpperCase()}${key.slice(1)}: ${value}`);
+    if (value) safeHeaderLines.push(`${key[0].toUpperCase()}${key.slice(1)}: ${decodeHeaderWords(value)}`);
   }
   if (!safeHeaderLines.length && !messageBody) return raw;
   return `${safeHeaderLines.join('\n')}\n\n${messageBody.trim()}`;

@@ -1,6 +1,6 @@
 BRIEFREADY — COMPLETE PROJECT FILE BUNDLE
 Generated: 2026-12-12 (UTC)
-Included files: 80 UTF-8 text files
+Included files: 81 UTF-8 text files
 Includes source code, tests, fixtures, configuration, documentation, and project metadata.
 Excludes only Git internals, dependency/cache/build output, and this generated bundle itself.
 The original repository files remain the source of truth.
@@ -28,7 +28,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Run automated test suite (zero dependencies)
         run: npm test
-----------------------------------------------------------------------------------------
+
 
 FILE: .github/workflows/deploy-pages.yml
 ----------------------------------------------------------------------------------------
@@ -94,7 +94,7 @@ jobs:
         if: steps.configure.outcome != 'success'
         run: |
           echo "::notice::In GitHub Settings -> Pages -> Build and deployment, select Source: GitHub Actions and re-run deploy-pages."
-----------------------------------------------------------------------------------------
+
 
 FILE: .gitignore
 ----------------------------------------------------------------------------------------
@@ -104,7 +104,7 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
-----------------------------------------------------------------------------------------
+
 
 FILE: FEATURES.md
 ----------------------------------------------------------------------------------------
@@ -112,7 +112,7 @@ FILE: FEATURES.md
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **Verification snapshot (2026-12-12):** `npm test` passes **131/131** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
+> **Verification snapshot (2026-12-12):** `npm test` passes **141/141** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser end-to-end QA has not been performed. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
 
 ---
 
@@ -141,15 +141,15 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 
 | # | Module | Purpose | Primary Files | Automated Tests |
 |---|---|---|---|---|
-| **S1** | **Scope-Creep Detector** | Diffs a follow-up client message against the current brief; flags unagreed deliverables/features & deadline/budget shifts with verified quotes + generates a polite scope-check reply | `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
+| **S1** | **Scope-Creep Detector** | Diffs a follow-up client message against the current brief; flags verified additions, removals, and deadline/budget shifts; removals are reported separately under **Removed** | `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js`, `tests/reviewFixes.test.js` |
 | **S2** | **Live Proof & Self-Test Runner** | Re-verifies every active quote & guardrail rule live on screen and runs a 29-check engine benchmark suite across 15 fixtures when the Live Proof function is invoked | `js/engine/proof.js`, `js/data/benchmarkFixtures.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **S3** | **Client Reply Integrator & Thread Tracker** | Merges client replies into the brief: settles open decisions with verified reply quotes, marks questions `✓ Answered`, preserves user edits, climbs Clarity %, and supports Undo | `js/engine/replyIntegrator.js`, `js/state.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **S4** | **Zero-Server Shareable Brief Link** | Compresses the draft brief into `#brief=z1...` URL fragment (`CompressionStream('deflate-raw')`) for read-only client/team viewing with zero backend | `js/utils/shareHash.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **R3-1** | **Contradiction & Conflict Radar** | Flags conflicting dates, platform negations, scope-vs-budget clashes, and `"simple ... like Amazon"` with dual clickable quotes; holds back contradicted fields as `To be confirmed` | `js/engine/contradictions.js`, `js/ui/conflictsPanel.js`, `js/engine/guardrail.js` | `tests/contradictionsAndTemplates.test.js` |
 | **R3-2** | **Project-Type Brief Templates** | Optional Website / App / Branding / Content rubric lenses that add domain-specific open checks & questions without inventing facts | `js/data/templates.js`, `js/ui/templatePicker.js` | `tests/contradictionsAndTemplates.test.js` |
-| **R3-3** | **Multi-Format Thread & File Intake** | Pasted chat/email plus local `.txt`, `.md`, `.eml`; role-aware turns, common email headers/quoted replies/signatures, exact offsets in visible analysed text | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js` |
-| **R3-4** | **Milestone, Sign-off & Change-Request Pack** | Discovery/Review/Handover draft phases, per-deliverable draft presence/count checks, verified quotes and explicit exclusions; change addendum from detected delta, with unsupported terms left TBC | `js/engine/milestones.js`, `js/ui/powerSuite.js` | `tests/round3.test.js` |
-| **R3-5** | **Hinglish & Local Studio Playbooks** | Expanded Hindi-English code-switch terms and currency formats; versioned JSON import/export for custom red flags and mandatory questions | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js` | `tests/round3.test.js` |
+| **R3-3** | **Multi-Format Thread & File Intake** | Pasted chat/email plus local `.txt`, `.md`, `.eml`; explicit role labels only, unknown-speaker masking, false-heading guards, nested multipart decoding, UTF-8 encoded headers, attachment filtering, exact visible-text offsets | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js`, `tests/reviewFixes.test.js` |
+| **R3-4** | **Milestone, Sign-off & Change-Request Pack** | Discovery/Review/Handover draft phases, per-deliverable checks with clearly related client requirements, verified quotes and exclusions; additions/removals/shifts separated, unsupported terms left TBC | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` | `tests/round3.test.js`, `tests/reviewFixes.test.js` |
+| **R3-5** | **Hinglish & Local Studio Playbooks** | Expanded Hindi-English code-switch terms and currency formats; Hinglish logo/banner extraction and content-handoff responsibilities; versioned JSON import/export for custom red flags and mandatory questions | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js` | `tests/round3.test.js`, `tests/reviewFixes.test.js` |
 
 ---
 
@@ -197,7 +197,7 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | 38 | Privacy-first local mode (zero network calls) | 1 | `tests/privacy.test.js`, `docs/PRIVACY.md` |
 | 39 | Accessible keyboard navigation & WCAG AA contrast | 3 | `js/ui/a11y.js`, `tests/a11y.test.js`, `docs/A11Y.md` |
 | 40 | Responsive mobile & desktop layout | 3 | `css/layout.css` |
-----------------------------------------------------------------------------------------
+
 
 FILE: LICENSE
 ----------------------------------------------------------------------------------------
@@ -222,7 +222,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-----------------------------------------------------------------------------------------
+
 
 FILE: README.md
 ----------------------------------------------------------------------------------------
@@ -232,7 +232,7 @@ FILE: README.md
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-12):** `npm test` — **131/131 passing**. The engine's Live Proof runner — **29/29 checks passing** when invoked from the automated Node tests. These figures describe the current repository test run, not a browser QA or a new deployment.
+**Current working-tree verification (2026-12-12):** `npm test` — **141/141 passing**. The engine's Live Proof runner — **29/29 checks passing** when invoked from the automated Node tests. Browser-based end-to-end QA has **not** been performed; these are automated Node results, not a browser test or a new deployment.
 
 ## Run locally
 
@@ -247,12 +247,12 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 
 ## What it does
 
-- **Paste or load local intake:** Paste a request or copied WhatsApp/Slack/email thread, or choose/drop a `.txt`, `.md`, or `.eml` file. `.eml` MIME decoding happens locally; plain-text parts are preferred, with quoted-printable/base64 support and an HTML-to-text fallback. Email headers, quoted replies, signatures, non-client turns, and chat timestamps are excluded from extraction where recognised. Quotes retain offsets into the visible analysed text.
-- **Separate speaker roles conservatively:** Explicit labels such as `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. When names have no explicit role, the first speaker can be treated as the client and later unassigned speakers are excluded rather than confirmed. Ambiguous transcripts should be checked manually.
+- **Paste or load local intake:** Paste a request or copied WhatsApp/Slack/email thread, or choose/drop a `.txt`, `.md`, or `.eml` file. `.eml` MIME decoding happens locally; nested multipart bodies prefer decoded `text/plain`, UTF-8 encoded header words are decoded, and parts marked as attachments are ignored. Quoted-printable/base64 and an HTML-to-text fallback are supported. Email headers, quoted replies, recognised signatures, non-client turns, and chat timestamps are excluded from extraction where recognised. Quotes retain offsets into the visible analysed text.
+- **Separate speaker roles conservatively:** Explicit labels such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. In structured chat/email, **unlabelled speakers are never inferred as clients**—even if only one sender is present—and remain unassigned until roles are explicit. Common conversational headings such as `Hello team:` and `Another thing:` are not treated as speaker names. Plain unstructured request text is treated as the request the user supplied. Review and label ambiguous transcripts before relying on their contents.
 - **Review with evidence:** Deterministic extractors find deliverables (including common pages, logos, business cards, and brochures), features, money/constraints, dates, responsibilities, and done criteria. Items are classified `Confirmed` or `Unclear`; missing rubric decisions remain `To be confirmed`. Conflicts, vague wording, and Studio Playbook red flags create questions rather than inventing answers.
 - **Edit and export:** Create a draft brief, checklist, and prioritized intake questions; use manual review controls, undo, chat/email reply templates, copy/download, and print.
-- **Milestones & Sign-off:** Create Discovery, Review, and Handover draft phases from verified client/reply facts. Each confirmed deliverable gets a testable draft presence/count check. Client-stated dates are shown separately; phase dates, unsupported thresholds, and absent details remain `To be confirmed` rather than assigning a project date to a phase. Explicit out-of-scope wording is listed separately.
-- **Change-request addendum:** After the existing Scope-Creep Detector finds a verified new ask or shift, create/copy/download a proposed addendum with exact follow-up quotes. Price, revised timing, and added-work acceptance terms are left `To be confirmed`; the draft is not an approval or contract.
+- **Milestones & Sign-off:** Create Discovery, Review, and Handover draft phases from verified client/reply facts. Each confirmed deliverable gets a draft presence/count check plus any verified requirement clearly tied to it; item-specific client sign-off wording is not copied onto unrelated deliverables. Client-stated dates are shown separately; phase dates and unsupported thresholds remain `To be confirmed`. Explicit exclusions are listed separately.
+- **Change-request addendum:** After the Scope-Creep Detector finds verified additions, removals, or shifts, create/copy/download a proposed addendum with exact follow-up quotes. Removals have their own **Removed** heading rather than appearing as constraints. Price, revised timing, and added-work acceptance terms remain `To be confirmed`; the draft is not an approval or contract.
 - **Studio Playbooks:** Add custom literal red-flag phrases and mandatory questions. Import/export a versioned local `.json` file. Custom flags are offset-verified and can downgrade related candidates to `Unclear`; they do not confirm facts. No upload occurs. Session state is temporary unless the existing opt-in browser auto-save is enabled.
 - **Existing Power Suite:** Client Reply Integrator, Scope-Creep Detector, contradiction checks, project-type templates, shareable brief link, and Live Proof/self-tests.
 
@@ -260,23 +260,23 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 
 | Improvement | Delivered behavior | Main code/tests |
 |---|---|---|
-| Multi-format thread/file intake | Pasted chat/email, local `.txt`/`.md`/`.eml`, named role formats, quote/signature/header filtering, exact offsets, conservative handling of unknown speakers. | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `tests/round3.test.js` |
-| Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks, verified constraints/dates, explicit exclusions, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/ui/powerSuite.js`, `tests/round3.test.js` |
-| Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js` |
+| Multi-format thread/file intake | Pasted chat/email, local `.txt`/`.md`/`.eml`, explicit role labels only, unknown-speaker masking, false-heading guards, nested multipart decoding, UTF-8 encoded header words, attachment filtering, and exact offsets. | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
+| Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks with clearly related client requirements, explicit exclusions, removals under **Removed**, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js`, `tests/reviewFixes.test.js` |
+| Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; Hinglish logo/banner extraction and content-handoff responsibilities; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
 
-The regression suite also covers the issues raised in the supplied review: named freelancer turns must not become client scope; email quote/signature handling; list extraction for business cards, brochures, and common page names; currency-span boundaries; and stale documentation claims.
+Regression coverage includes English/Hinglish exclusions, named speakers without role inference, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks. Browser end-to-end QA remains outstanding; Node results are not browser-test evidence.
 
 ## Trust, privacy, and limitations
 
 - Runtime analysis is local and deterministic; no brief content is sent to a server by the app.
 - Exact quote verification proves a substring and offset, **not** that the parser understood speaker intent or context correctly. Human confirmation and review remain necessary.
 - Role labels, copied chat layouts, signatures, quote markers, and informal Hinglish have heuristic coverage, not universal format/language support. Unrecognised turns may be excluded or missed.
-- `.eml` support is a lightweight local decoder for common text/plain, multipart text/plain, quoted-printable, and base64 cases—not a full RFC-compliant mail client. Citations refer to the decoded readable text shown in the input, not byte offsets in the original MIME file.
-- Milestone checks are scaffolding unless the client supplied a verified acceptance phrase. This pack is a draft, not legal advice or a contract.
+- `.eml` support is a lightweight local decoder for common nested multipart, text/plain, quoted-printable/base64, UTF-8 encoded-header, and attachment-filtering cases—not a full RFC-compliant mail client. Citations refer to the decoded readable text shown in the input, not byte offsets in the original MIME file.
+- Milestone checks are scaffolding unless the client supplied verified acceptance wording clearly tied to a deliverable. This pack is a draft, not legal advice or a contract.
 - The browser share link contains brief data in its URL fragment; treat it as shareable information.
 
 See [FEATURES.md](FEATURES.md), [docs/ROUND3_ROADMAP.md](docs/ROUND3_ROADMAP.md), [docs/TESTING.md](docs/TESTING.md), [docs/PRIVACY.md](docs/PRIVACY.md), and [docs/A11Y.md](docs/A11Y.md) for details. A UTF-8 text bundle of the project files is also provided as [`BriefReady_All_Project_Files.txt`](BriefReady_All_Project_Files.txt) (excluding Git metadata and the bundle itself).
-----------------------------------------------------------------------------------------
+
 
 FILE: css/base.css
 ----------------------------------------------------------------------------------------
@@ -422,7 +422,7 @@ mark.mark--conflict { background: var(--conflict-mark); text-decoration: underli
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: css/components.css
 ----------------------------------------------------------------------------------------
@@ -1555,7 +1555,6 @@ select:focus {
   }
 }
 
-----------------------------------------------------------------------------------------
 
 FILE: css/layout.css
 ----------------------------------------------------------------------------------------
@@ -1822,7 +1821,7 @@ FILE: css/layout.css
     font-size: 0.78rem;
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: css/print.css
 ----------------------------------------------------------------------------------------
@@ -1978,7 +1977,7 @@ FILE: css/print.css
     border-top: 1px solid #999;
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: docs/A11Y.md
 ----------------------------------------------------------------------------------------
@@ -1987,6 +1986,8 @@ FILE: docs/A11Y.md
 Team Solo Sprint · Pandrala Dharma Kovidh
 
 > **Scope note (2026-12-12):** Contrast, static markup, DOM-ID wiring, and existing sample-proof checks are automated. The new Round 3 intake and Studio Playbook UI has not yet received a browser-based keyboard, responsive-layout, or screen-reader test. The checklist below records implemented/static checks, not a recent manual end-to-end audit.
+>
+> **Role and email limits:** Structured chat/email role assignment requires an explicit label or recognised header; speaker order or a sole sender does not imply client. Local `.eml` support covers common text and nested multipart structures, but unsupported charsets or malformed/unusual MIME may not decode as intended. Verify the original message and roles before relying on the draft.
 
 ---
 
@@ -2042,7 +2043,7 @@ Enforced automatically on every test run by **`tests/a11y.test.js`** (`>= 4.5:1`
 - [x] Polite `aria-live="polite"` regions on toast confirmations, summary bar, and `#live-region` screen-reader announcer
 - [x] `@media (prefers-reduced-motion: reduce)` disables smooth scroll, transitions, and flash animations
 - [x] Mobile touch targets meet `>= 40px` height on narrow viewports (`<= 640px`)
-----------------------------------------------------------------------------------------
+
 
 FILE: docs/PRIVACY.md
 ----------------------------------------------------------------------------------------
@@ -2085,6 +2086,8 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 4. **Transparent Heuristics & Honest Limitations:**
    - The **Brief Clarity Score** displays its formula (`confirmed rubric decisions ÷ total rubric decisions checked`).
    - Speaker-role recognition, email quoting/signature conventions, Hinglish phrases, and custom Playbook matching use deterministic heuristics. A valid citation proves the quoted substring and offsets, not the semantic interpretation. Known limits and the uncompleted Round 3 browser QA are documented; users should review the source alongside the draft.
+   - Recognised message roles are evidence-based: structured chat/email speakers are not assigned to the client from order, a sole sender, or unlabelled text. Explicit labels or headers are needed before those turns enter client-confirmed scope.
+   - Local `.eml` decoding handles common plain-text and nested multipart cases; it is not a complete MIME/email standard implementation. Unsupported charsets and malformed or unusual encodings may not decode as intended.
 
 ---
 
@@ -2093,7 +2096,7 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 - **WCAG 2.1 Level AA Verified Contrast:** All 17 foreground/background UI token pairs pass `>= 4.5:1` normal-text contrast (`5.19:1` up to `16.46:1`), verified automatically on every `npm test` run (`tests/a11y.test.js`).
 - **Status Never Shown by Colour Alone:** Every badge pairs colour with explicit symbols and text (`✓ Confirmed`, `? Unclear`, `✗ Missing`, `⚠ Contradiction`, `✎ Edited by you`, `💬 Client reply`).
 - **Accessibility checks:** Existing UI uses a skip link, semantic landmarks, `Ctrl/Cmd + Enter`, tablist arrow-key handling, button citations, polite live regions, and reduced-motion CSS. Static markup/contrast/ID checks run in `tests/a11y.test.js`; the new file-intake and Playbook controls have not yet had browser-based keyboard or screen-reader QA. See [docs/A11Y.md](A11Y.md) for the contrast table.
-----------------------------------------------------------------------------------------
+
 
 FILE: docs/ROUND2_ARCHITECTURE.md
 ----------------------------------------------------------------------------------------
@@ -2131,27 +2134,27 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Stage | Module | Behavior |
 |---|---|---|
 | **1. Normalize** | `js/engine/normalize.js` | Prepares input for analysis while retaining quote offsets into the text exposed to the pipeline. For `.eml`, the input UI first decodes common MIME text into visible readable text; offsets are relative to this displayed version, not original MIME bytes. |
-| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. `.eml` decoding is local and supports common text/plain, quoted-printable, base64, and HTML-to-text fallback cases. |
+| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and explicit role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. Role-free structured-chat/email speakers are never assigned as client from order or count. Local `.eml` decoding supports nested multipart text, quoted-printable/base64, UTF-8 encoded header words, HTML-to-text fallback, and skipping parts identified as attachments. |
 | **3. Extract** | `js/engine/extractors/*` | Deterministic extractors produce deliverable, feature, constraint/money, date, responsibility, and definition-of-done candidates. They operate on recognised client text for structured chat/email input. |
-| **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Explicitly excluded items are omitted from confirmed scope. This stage cannot establish that the role parser or semantic interpretation is always correct. |
+| **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Negated deliverables/features are never `Confirmed`; explicit exclusions are withheld from confirmed scope, and detected removal mentions are distinguished from new scope. This stage cannot establish that role parsing or semantic interpretation is always correct. |
 | **5. Verify** | `js/engine/verify.js` | Checks quote text against its source string and start/end offsets; invalid evidence is not accepted as a verified quote. Reply-integrated points retain the source message and offsets. |
 | **5.5. Contradictions** | `js/engine/contradictions.js` | Detects supported conflict patterns (for example, competing dates/budgets, responsibility handoffs, and platform negations) and holds affected brief fields back when the conflict blocks a decision. |
 | **6. Brief guardrail** | `js/engine/brief.js`, `js/engine/guardrail.js` | Builds brief fields from eligible verified facts, keeps unresolved/conflicted fields `To be confirmed`, and visibly distinguishes user edits/promotions from client wording. This is a product safeguard, not a proof that extraction is infallible. |
-| **Questions & artifacts** | `js/engine/questions.js`, `js/engine/milestones.js` | Adds regular and mandatory Playbook questions. The milestone pack uses only eligible verified client/reply points; draft presence/count checks and phase names are labelled scaffolding. Change-request text uses verified scope-delta quotes and leaves unknown commercial terms open. |
+| **Questions & artifacts** | `js/engine/questions.js`, `js/engine/milestones.js` | Adds regular and mandatory Playbook questions. The milestone pack uses only eligible verified client/reply points; draft presence/count checks and phase names are labelled scaffolding. Clearly related client requirements and item-specific sign-off wording can refine a deliverable check; ambiguous requirements remain unassigned. Change-request text uses verified scope-delta quotes, lists removals under **Removed**, and leaves unknown commercial terms open. |
 
 ## 3. Input roles and citation coordinates
 
 - **Plain text:** offsets refer to the string entered by the user.
 - **Chat/email text:** offsets still refer to that full displayed string. Excluded regions are masked for extraction, not deleted.
 - **`.eml`:** the local loader emits safe readable headers and a decoded text body into the input field. Quotes are verifiable against that visible decoded text. No raw-byte position mapping is claimed.
-- **Speaker resolution:** explicit roles are preferred. In a role-free named transcript, the first speaker may be treated as the client and later unknown speakers are excluded; users should label roles when that assumption is unsuitable.
+- **Speaker resolution:** explicit labels such as `Rahul (client)`, `Client - Rahul`, `Priya (freelancer)`, and `Me:` assign roles. Every role-free speaker in a structured chat/email remains unassigned, even if there is only one sender; such turns are excluded from client-confirmed scope until labelled. A plain unstructured request is treated as the text the user supplied, not as a parsed speaker transcript. Common headings such as `Hello team:` and `Another thing:` are guarded against false speaker parsing.
 - **Studio Playbook:** JSON is validated against a bounded versioned schema. Red-flag phrases are literal/boundary-aware and receive exact offsets. A flag can downgrade a candidate but cannot independently create a confirmed fact.
 
 ## 4. Milestone and change-request artifact rules
 
-`buildMilestonePack()` selects client/reply items with verified source quotes and excludes user-promoted items. Contradicted fields are held back. Discovery, Review, and Handover are suggested phases; no date is assigned to a phase unless the source explicitly does so. A generic project deadline appears in a separate client-stated dates list. Each named deliverable gets a draft presence/count check; unsupported design/quality thresholds remain `To be confirmed`. Explicit exclusion quotes are listed separately and are not treated as requested deliverables.
+`buildMilestonePack()` selects client/reply items with verified source quotes and excludes user-promoted items. Contradicted fields are held back. Discovery, Review, and Handover are suggested phases; no date is assigned to a phase unless the source explicitly does so. A generic project deadline appears in a separate client-stated dates list. Each named deliverable gets a draft presence/count check; clearly related client requirements or item-specific sign-off wording can make that check more specific, while ambiguous ties and unsupported design/quality thresholds remain `To be confirmed`. Explicit exclusion quotes are listed separately and are not treated as requested deliverables.
 
-`buildChangeOrderAddendum()` requires a detected scope delta and filters new asks/shifts by their verified follow-up quotes. It labels the document as proposed/not agreed and leaves price, schedule, acceptance, and approval fields open. It is a draft, not a contract or legal advice.
+`buildChangeOrderAddendum()` requires a detected scope delta and filters new asks, removals, and shifts by their verified follow-up quotes. Removals are reported under a dedicated **Removed** heading, not as constraints. The addendum is labelled proposed/not agreed and leaves price, schedule, acceptance, and approval fields open. It is a draft, not a contract or legal advice.
 
 ## 5. Technical decisions
 
@@ -2171,68 +2174,67 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
 | AI models | None | AI assistance is disclosed in the project submission report |
 | npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
-| Test state (2026-12-12) | — | `npm test`: 131/131 pass; Live Proof engine: 29/29 pass under automated Node tests; new Round 3 UI has not been browser-tested end to end |
+| Test state (2026-12-12) | — | `npm test`: 141/141 pass; Live Proof engine: 29/29 pass under automated Node tests; browser end-to-end QA has not been performed |
 
 ## Rule 7 and development disclosure
 
 The project disclosure identifies Pandrala Dharma Kovidh as sole builder and reports use of AI assistance during planning/development, including Arena.ai Agent Mode. Product runtime code does not call an AI model or external API. See `docs/SUBMISSION_REPORT.md` for the project's full disclosure.
-----------------------------------------------------------------------------------------
+
 
 FILE: docs/ROUND3_ROADMAP.md
 ----------------------------------------------------------------------------------------
-# Round 3 — Delivered Work, Verification, and Known Limits
+# Round 3 Feature Roadmap
 
-Updated 2026-12-12. This document describes the current repository state; it does not claim a new deployment or browser end-to-end run.
+Team Solo Sprint · Pandrala Dharma Kovidh
 
-## Verification snapshot
+> This document records current implementation and verification honestly. It is not a claim of browser-verified completion or an external deployment.
 
-- `npm test`: **131/131 passing** in the current working tree.
-- `runLiveSelfTestSuite()`: **29/29 passing** when invoked by the automated Node tests.
-- `node --check` and focused probes were used during implementation. No browser-based end-to-end QA has been completed for the new Round 3 UI.
+## Current snapshot (2026-12-12)
 
-## The three Round 3 improvements
+- `npm test`: **141/141 passing** in the current working tree.
+- The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
+- Syntax checks pass for edited JavaScript engines, UI, and tests.
+- **Browser QA: not performed.** Node tests do not verify drag/drop, file-picker behavior, responsive layout, focus management, or screen-reader interactions.
+- The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
-| Improvement | Implementation | Evidence / safety behavior |
-|---|---|---|
-| **1. Multi-format thread and file intake** | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `js/ui/originalView.js` | Paste WhatsApp/chat, Slack-like, or email text; load/drop local `.txt`, `.md`, and `.eml`. Recognised speaker roles include `Priya (freelancer)`, `Freelancer - Priya`, and explicit Client/Freelancer labels. Unlabelled second speakers are excluded rather than treated as confirmed client scope. Common email header blocks, quoted replies, signatures, and timestamps are masked without shifting offsets. `.eml` text is decoded locally before being shown and analysed. Focused regression tests verify role isolation and quotes against the visible source text. |
-| **2. Milestone, acceptance, and change-order pack** | `js/engine/milestones.js`, `js/ui/powerSuite.js`, `index.html`, `css/components.css` | The Milestones & Sign-off tab generates Discovery, Review, and Handover phases; includes verified client/reply deliverables, constraints, dates, responsibilities, explicit out-of-scope statements, and open decisions. Each verified deliverable receives a testable draft presence/count check. Project-level dates are shown separately and are not mapped to a phase; phase dates and unspecified acceptance thresholds remain `To be confirmed`. The existing Scope-Creep Detector can produce a proposed change-request addendum using verified follow-up quotes; price and schedule impacts remain `To be confirmed`. |
-| **3. Hinglish and Studio Playbooks** | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `js/engine/classify.js`, `js/engine/questions.js`, `js/ui/powerSuite.js` | Expanded code-switch/vague phrases and Indian currency handling (including `thoda modern`, `50k INR`, `1.5 lakh`, and `kal tak`). Studio Playbooks support bounded, versioned local JSON import/export of custom red-flag phrases and mandatory questions. Custom terms are literal, boundary-aware, and offset-verified; a relevant red flag can downgrade an extracted candidate to `Unclear` but cannot confirm it. |
+## Delivered feature slices
 
-## Review findings addressed
+### 1. Multi-format thread and file intake
 
-`tests/round3.test.js` locks down regression cases raised in the supplied review:
+- Paste structured WhatsApp/chat/email text, or load/drop local `.txt`, `.md`, and `.eml` files.
+- Only explicit roles and recognised email headers assign client/freelancer roles. Speaker order or being the sole sender never makes an unlabelled speaker the client; role-free structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
+- Common conversational headings are guarded against false speaker parsing. Recognised headers, quoted replies, signatures, timestamps, and non-client turns are masked where supported without shifting visible-text offsets.
+- Local `.eml` support decodes common plain-text and nested multipart bodies, filters attachment parts, and decodes common UTF-8 encoded header words. It is not a complete MIME/email implementation; malformed or unusual messages and unsupported charsets may not decode as intended.
 
-- Named or explicit freelancer messages must not enter client-confirmed scope; unknown subsequent speakers remain unassigned/excluded.
-- Email headers, quoted reply blocks, signatures, and common `.eml` transfer encodings are handled without shifting citations in the displayed, decoded text.
-- Common list forms for logos, business cards, brochures, and Home/About/Contact pages are tested.
-- Currency spans preserve suffixes such as `INR` and `Rs.`; competing budget figures remain subject to conflict checks.
-- Playbook import/export, custom red-flag offsets, mandatory-question wiring, milestone provenance, exclusions, and change-order quotes are covered.
+### 2. Milestone, acceptance, and change-order pack
 
-## Other integrated modules
+- Discovery, Review, and Handover draft phases are built from verified facts. Dates remain distinct from phase dates; phase timing is not inferred.
+- Every deliverable has a draft presence/count check. Client requirements and sign-off wording are attached only when the association with that deliverable is clear; ambiguous relationships and quality thresholds remain open for confirmation.
+- Scope-change reporting separates verified additions, removals, and shifts. Removals appear under a dedicated **Removed** heading, not as constraints.
+- Proposed addenda use verified quotes and leave price, schedule impact, approval, and unsupported acceptance terms `To be confirmed`.
 
-- `js/engine/scopeCreep.js` and `js/ui/powerSuite.js`: follow-up delta detection and a draft scope-check reply.
-- `js/engine/replyIntegrator.js`: client reply integration with source-message provenance.
-- `js/engine/proof.js`: citation/guardrail verifier and 29-check benchmark runner.
-- `js/engine/contradictions.js`: supported conflict patterns that hold affected brief fields back.
-- `js/data/templates.js`: optional project-type rubric prompts.
-- `js/utils/shareHash.js`: shareable brief encoded in a URL fragment; the fragment itself contains the brief and should be treated as shareable data.
+### 3. Hinglish and local studio playbooks
 
-## Honest limits
+- Expanded Hindi-English code-switch terms and Indian currency formats support extraction of common scope details.
+- Hinglish logo/banner lists and content-handoff responsibilities have regression coverage.
+- Studio Playbooks support local JSON import/export for custom red flags and mandatory questions.
 
-- Parsing is deterministic and heuristic, not a complete natural-language or conversation-understanding system. An exact citation confirms only that the quote is present at the stated offsets; it does not prove the inferred role or meaning is correct.
-- For a plain named transcript with no explicit roles, the first speaker may be treated as the client. Later unknown speakers are excluded. Users should label roles when the first-speaker assumption is not safe.
-- Email support recognises common header/quote/signature conventions and decodes common text MIME bodies. It is not a full RFC-compliant mail client; nested multipart trees, unusual encodings, inline attachments, and every provider-specific signature style are not guaranteed.
-- `.eml` files are transformed to readable text before analysis. Citation offsets refer to that displayed text—not raw MIME bytes or the original file's byte positions.
-- Acceptance criteria are labelled draft checks unless a verified client acceptance statement is available. The pack is not a contract, legal advice, or client approval.
-- The current 131-test Node run and 29-check engine proof do not substitute for browser testing of drag/drop, MIME file selection, responsive styling, or every keyboard/screen-reader interaction.
+## Automated regression coverage
 
-## Possible future work (not part of this delivery)
+`tests/round3.test.js` and `tests/reviewFixes.test.js` cover the Round 3 behavior, including:
 
-1. Browser integrations for Gmail, WhatsApp Web, and Slack, keeping analysis local.
-2. More locale packs (for example Hindi and Telugu beyond the current Hinglish/code-switch lexicon), expanded with offset-verified tests.
-3. Deeper standards-compliant MIME parsing and broader real-world message-format fixtures.
-4. Browser end-to-end and accessibility testing focused on file import, the Power Suite tabs, and change-request flows.
-----------------------------------------------------------------------------------------
+- Role-free multi-speaker chats, repeated single-speaker chat logs, and role-free email senders remaining unassigned; explicit labels preserve intended client/freelancer behavior.
+- Common conversational headings not being interpreted as speaker labels; common nested multipart decoding, attachment filtering, UTF-8 encoded header words, and visible-text quote offsets.
+- Exclusions and negation not being confirmed as requested scope; Hinglish deliverables and handoff responsibilities.
+- Scope removals reported with verified follow-up quotes in **Removed**, distinct from additions and shifts.
+- Acceptance requirements connected to the correct deliverable where cited unambiguously, while unrelated deliverables do not inherit them.
+
+## Handoff notes
+
+- Run `npm test` for the automated test suite.
+- Browser-based QA remains outstanding; validate file-picker/drop behavior, keyboard and focus flow, responsive presentation, and screen-reader announcements before claiming end-to-end verification.
+- Review original client messages and labels before using generated scope, acceptance, or change-request wording.
+
 
 FILE: docs/SUBMISSION_REPORT.md
 ----------------------------------------------------------------------------------------
@@ -2245,7 +2247,7 @@ Updated 2026-12-12 to reflect the current repository. The previously hosted URL,
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
 - **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Current automated verification:** `npm test` — **131/131 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run.
+- **Current automated verification:** `npm test` — **141/141 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser end-to-end QA has not been performed.
 
 ## 1. Problem and users
 
@@ -2255,29 +2257,29 @@ BriefReady helps freelance designers, developers, copywriters, small studios, an
 
 ## 2. Workflow and Round 3 delivery
 
-1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Common email headers, quoted replies, signatures, timestamps, and non-client chat turns are excluded from extraction when recognised. `.eml` content is decoded locally to visible readable text before analysis.
+1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Structured chat/email roles require explicit labels; unlabelled speakers stay unassigned rather than being guessed as the client. Common email headers, quoted replies, signatures, timestamps, and non-client turns are excluded when recognised. `.eml` content is decoded locally, including nested multipart text; UTF-8 encoded header words are decoded and attachment parts ignored.
 2. **Review evidence:** Deterministic extractors identify deliverables, features, constraints/budgets, dates, responsibilities, and done criteria. Exact quotes are verified against the displayed source text. Vague terms, contradictions, unassigned speakers, and missing decisions are surfaced for review.
 3. **Create and refine a brief:** Build an editable brief, checklist, and prioritized questions. Manual user confirmations remain distinct from client statements; edits, undo, copy/download, and print are available.
 4. **Protect the follow-up loop:** Use the Client Reply Integrator or Scope-Creep Detector to process later messages while preserving source-message quotes.
-5. **Create project artifacts:** The Milestones & Sign-off tab drafts Discovery, Review, and Handover phases; adds a testable presence/count check per verified deliverable; lists constraints, dates, responsibilities, explicit exclusions, and open decisions; and leaves unspecified phase dates/thresholds as `To be confirmed`. A detected delta can generate a proposed change-request addendum; costs, revised schedules, and approval remain for the parties to complete.
+5. **Create project artifacts:** The Milestones & Sign-off tab drafts Discovery, Review, and Handover phases; adds a testable presence/count check per verified deliverable and clearly related client-stated requirements; lists constraints, dates, responsibilities, explicit exclusions, and open decisions; and leaves unspecified phase dates/thresholds as `To be confirmed`. A detected delta can generate a proposed change-request addendum with additions, removals under **Removed**, and shifts separated; costs, revised schedules, and approval remain for the parties to complete.
 6. **Customize studio review:** Import/export a local, versioned Studio Playbook JSON file with custom red-flag phrases and mandatory intake questions. Custom flags can cause a relevant candidate to be marked `Unclear`; they cannot confirm scope.
 
 | Round 3 improvement | Main files | Focused evidence |
 |---|---|---|
-| Multi-format intake and role-aware thread parsing | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js` covers explicit/ambiguous speaker roles, common email quote/signature handling, `.eml` transfer encodings, and quote offsets. |
-| Milestone, acceptance-criteria, and change-order pack | `js/engine/milestones.js`, `js/ui/powerSuite.js` | `tests/round3.test.js` checks verified source provenance, per-deliverable checks, client dates, exclusions, open values, and detector-backed addendum quotes. |
-| Hinglish support and Studio Playbooks | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `js/engine/classify.js`, `js/engine/questions.js` | `tests/round3.test.js` covers Hinglish/money phrases, versioned JSON validation/round-trip, custom phrase offsets, candidate downgrades, and mandatory questions. |
+| Multi-format intake and role-aware thread parsing | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js` and `tests/reviewFixes.test.js` cover explicit roles, unassigned unknown speakers, false-heading guards, signatures, nested multipart/encoded headers, attachment skipping, and quote offsets. |
+| Milestone, acceptance-criteria, and change-order pack | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` | Tests cover verified provenance, context-related acceptance checks, client dates, exclusions, removed-scope reporting, open values, and detector-backed addendum quotes. |
+| Hinglish support and Studio Playbooks | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `js/engine/classify.js`, `js/engine/questions.js` | Tests cover English/Hinglish exclusions, logo/banner extraction, content handoffs, money phrases, versioned JSON validation, custom phrase offsets, candidate downgrades, and mandatory questions. |
 
 The same regression file covers reviewed gaps for business-card/brochure lists and common named pages. The existing Power Suite also includes contradiction checks, client reply integration, scope detection, project-type templates, a shareable URL-fragment view, and an engine proof runner.
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 131 tests pass in the current working tree (`npm test`).
+- **Node suite:** 141 tests pass in the current working tree (`npm test`).
 - **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
-- **Browser QA:** The new file intake and Power Suite UI changes have not yet had end-to-end browser testing. File-picker/drop behavior, responsive layout, keyboard/focus behavior, and screen-reader announcements remain to be checked.
+- **Browser QA:** End-to-end browser testing has **not been performed** for this working tree. File-picker/drop behavior, responsive layout, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section remain to be checked.
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
-- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. If roles are not explicit, it may treat the first named speaker as the client and exclude later unknown speakers. Citation verification proves a substring match, not that the text was interpreted correctly.
-- **Email limits:** `.eml` support covers common plain-text/MIME cases; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
+- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Structured chat/email speakers without explicit role labels remain unassigned; their turns are not treated as client scope. Citation verification proves a substring match, not that the text was interpreted correctly.
+- **Email limits:** `.eml` support covers common plain-text and nested multipart/MIME cases, UTF-8 encoded header words, and attachment skipping; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
 - **Milestone limits:** Presence/count acceptance checks are draft scaffolding; they do not invent design/quality thresholds. The sign-off pack is not a contract or legal advice.
 
 See [TESTING.md](TESTING.md) for the full current coverage map and browser QA checklist, [PRIVACY.md](PRIVACY.md) for local-data handling, [A11Y.md](A11Y.md) for the existing static accessibility audit, and [ROUND3_ROADMAP.md](ROUND3_ROADMAP.md) for limits and possible future work.
@@ -2285,16 +2287,16 @@ See [TESTING.md](TESTING.md) for the full current coverage map and browser QA ch
 ## 4. Quick demo guide
 
 1. Paste or choose a sample request. Use a chat transcript with `Rahul (client):` and `Priya (freelancer):` to show role isolation; inspect the original text beside its citations.
-2. Drop a small `.eml` containing a plain-text body and a quoted reply; confirm the visible decoded text and that the old quoted proposal is not extracted as current client scope.
+2. Drop a small `.eml` containing a nested multipart plain-text body, an attachment, and a quoted reply; confirm the visible decoded text and that the attachment/old quote is not extracted as current client scope.
 3. Open **Milestones & Sign-off**. Show each verified deliverable's draft check, the separate client-stated date list, explicit out-of-scope wording, and `To be confirmed` phase dates.
-4. Open **Scope-Creep Detector**, analyse a follow-up with a new ask, and generate the proposed change-request addendum. Point out that fee and schedule impact are not inferred.
+4. Open **Scope-Creep Detector**, analyse a follow-up with a new ask and a removed item, and generate the proposed addendum. Show the item under **Removed**, separate from constraint shifts, and note that fee and schedule impact are not inferred.
 5. Open **Studio Playbook**, add/export or import a JSON file with a red-flag phrase and mandatory question, then verify that the flag downgrades a candidate and the question appears in the intake list.
 6. Run `npm test`; report the live result rather than assuming browser behavior has also been verified.
 
 ## 5. Contribution and tooling disclosure
 
 The repository's existing project disclosure identifies Pandrala Dharma Kovidh as the sole contributor. Runtime code has no external API or AI-model dependency. AI coding/documentation assistance, including Arena.ai Agent Mode, was used during development; product decisions, rules, and test review remain the contributor's responsibility. Static hosting, GitHub, GitHub Actions, Node.js, and browser-local APIs are development/deployment tools rather than analysis services.
-----------------------------------------------------------------------------------------
+
 
 FILE: docs/TESTING.md
 ----------------------------------------------------------------------------------------
@@ -2306,21 +2308,22 @@ Updated 2026-12-12. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **131 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **141 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| New Round 3 UI in a browser | **Not yet browser-tested end to end**; Node tests do not prove drag/drop, focus, responsive layout, or file-picker behavior |
+| Browser end-to-end QA | **Not performed** for this working tree. Node tests do not verify drag/drop, focus, responsive layout, or file-picker behavior. |
 
-The Live Proof figure is the result of executing the proof function in the test environment. It should not be described as a recent manual browser session.
+The Live Proof result is from executing the proof function in the automated test environment. It is not evidence of a recent manual browser session. Browser QA remains outstanding.
 
 ## Coverage map
 
 | Test file | Main checks |
 |---|---|
-| `tests/round3.test.js` | Role-labelled and ambiguous chat turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` plain/multipart encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
+| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email speakers remain unassigned; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
+| `tests/round3.test.js` | Explicit role-labelled chat and email; ambiguous turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` transfer encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
 | `tests/citations.test.js` | Exact substring citations and verified confirmed points on the existing request fixtures. |
 | `tests/guardrail.test.js` | Confirmed-only brief sources, `To be confirmed` placeholders, and no unverified source or vague term in confirmed brief fields. |
-| `tests/contradictionsAndTemplates.test.js` | Budget/date/platform/responsibility conflict cases, sequential milestone false-positive checks, templates, and budget hedge regressions. |
+| `tests/contradictionsAndTemplates.test.js` | Budget/date/platform/responsibility conflict cases, sequential milestone false-positive checks, templates, budget hedge regressions, and role-labelled Hinglish chat. |
 | `tests/extractors.test.js` | Deliverables, constraints, dates, responsibilities, question generation, and deterministic output over fixture cases. |
 | `tests/vagueTerms.test.js` | Exact offsets, word boundaries, phrase matching, overlap handling, and dictionary completeness. |
 | `tests/sTierModules.test.js` | Scope-Creep Detector, client reply integration, live proof verifier, share-hash round trips, and 29-check engine suite. |
@@ -2330,14 +2333,16 @@ The Live Proof figure is the result of executing the proof function in the test 
 
 ## Important regression cases covered
 
-- `Rahul: ...` followed by an unlabelled `Priya: ...` does not treat the second speaker's proposal as client-confirmed scope.
-- Explicit role variants such as `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Freelancer:` are covered.
-- Builder-only transcripts do not create client-confirmed points.
-- Email headers, quoted reply text, and signature endings are excluded from extraction while exact quotes remain valid against the displayed input.
-- Local `.eml` decoding is covered for quoted-printable and base64 text, including a multipart/alternative message. This is not full RFC/MIME conformance testing.
-- Out-of-scope wording is kept out of confirmed deliverables and displayed separately in the milestone pack.
+- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. Role-free named-chat turns and role-free email senders remain unassigned; message order and sender count never infer a client.
+- Common headings such as `Hello team:` and `Another thing:` are treated as ordinary text, not guessed speaker labels.
+- Negated/excluded deliverables and features in English and Hinglish are not left `Confirmed`, including a feature that is requested and explicitly rejected later in the text.
+- Email headers, quoted reply text, and recognised signature endings are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
+- Local `.eml` decoding covers quoted-printable, base64, nested multipart text/plain selection, UTF-8 encoded header words, and skipping MIME parts marked as attachments. This is not full RFC/MIME conformance testing.
+- Out-of-scope and removal wording stays out of confirmed deliverables. Scope removals receive a verified change quote and appear under **Removed**, separate from additions and constraint shifts.
 - Generic project dates are not silently assigned to a Discovery/Review/Handover phase; phase dates stay `To be confirmed` unless explicitly assigned.
-- Draft acceptance checks are tied to a verified deliverable quote. Unsupported quality thresholds, prices, and revised schedules remain `To be confirmed`.
+- Draft acceptance checks use verified requirements only when their relationship to a deliverable is clear. Item-specific sign-off wording is not copied to unrelated deliverables; unsupported quality thresholds, prices, and revised schedules remain `To be confirmed`.
+- Hinglish `logo aur banner banana hai` yields both items; `content hum denge` is classified as a responsibility, not a deliverable.
+- Negated WordPress preferences do not create a positive `Platform: WordPress`; an explicitly requested alternative platform remains eligible.
 - Currency spans retain suffixes such as `INR` / `Rs.`; hedged or competing amounts remain unclear or trigger the existing budget conflict logic.
 - Custom Studio Playbook red-flag phrases preserve exact offsets, cannot confirm requirements, and mandatory questions remain in generated questions.
 
@@ -2347,13 +2352,14 @@ Before calling the UI fully verified, manually or with browser automation test:
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.
-3. Exercise every new Power Suite tab at desktop and narrow mobile widths; verify no overflow or hidden controls.
+3. Exercise every Power Suite tab at desktop and narrow mobile widths; verify no overflow or hidden controls.
 4. Import/export a Studio Playbook, add/remove terms/questions, and confirm reanalysis and opt-in persistence behavior.
-5. Generate a scope delta and change-order addendum, then change the baseline/follow-up and confirm stale drafts are cleared.
-6. Check keyboard navigation, live announcements, and screen-reader labels for new forms/tabs.
+5. Generate a scope delta containing an addition, a removal, and a shift; verify the UI places the removal under **Removed** and the addendum keeps it separate from constraints.
+6. Change the baseline/follow-up and confirm stale drafts are cleared.
+7. Check keyboard navigation, live announcements, focus states, and screen-reader labels for forms/tabs.
 
-The implementation tests and current Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.
-----------------------------------------------------------------------------------------
+The implementation tests and Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.
+
 
 FILE: index.html
 ----------------------------------------------------------------------------------------
@@ -2570,7 +2576,7 @@ FILE: index.html
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/benchmarkFixtures.js
 ----------------------------------------------------------------------------------------
@@ -2656,7 +2662,7 @@ export const BENCHMARK_FIXTURES = [
     text: 'Create an admin dashboard with user roles. Deadline is Friday.',
   },
 ];
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/coreDecisions.js
 ----------------------------------------------------------------------------------------
@@ -2738,7 +2744,7 @@ export const CORE_DECISIONS = [
     ambiguous: /\b(?:modern|clean|simple|professional|sleek|fresh|premium|beautiful|stunning|user-friendly|intuitive)\b/i,
   },
 ];
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/lexicons.js
 ----------------------------------------------------------------------------------------
@@ -2825,6 +2831,10 @@ export const RESPONSIBILITY_OBJECTS = [
   'content', 'images', 'photos', 'picture', 'copy', 'text', 'logo', 'hosting',
   'domain', 'domain name', 'budget', 'assets', 'brand', 'product photos',
 ];
+
+/** Common Hinglish supply handoffs; these are responsibilities, not deliverables. */
+export const HINGLISH_CONTENT_HANDOFF_RE =
+  /\b(?:(?:content|copy|text|images?|photos?|assets?)\s+(?:hum|ham)(?:\s+log)?\s+(?:denge|dunga|dungi|dega|degi|(?:provide|supply)\s+kar(?:enge|unga|ungi|ega|egi))|(?:hum|ham)(?:\s+log)?\s+(?:content|copy|text|images?|photos?|assets?)\s+(?:denge|dunga|dungi|dega|degi|(?:provide|supply)\s+kar(?:enge|unga|ungi|ega|egi)))\b/i;
 
 /** Full-clause Definition-of-Done / acceptance criteria matcher (F27). */
 export const DONE_SENTENCE_REGEX =
@@ -2947,7 +2957,7 @@ export const PLATFORM_RE = phraseRegex(PLATFORM_WORDS);
 export const ROLE_RE = phraseRegex(ROLE_WORDS);
 export const RESPONSIBILITY_VERB_RE = phraseRegex(RESPONSIBILITY_VERBS);
 export const RESPONSIBILITY_OBJECT_RE = phraseRegex(RESPONSIBILITY_OBJECTS);
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/playbooks.js
 ----------------------------------------------------------------------------------------
@@ -3067,7 +3077,7 @@ export function createStudioPlaybookJson(playbook) {
   if (!result.ok) throw new TypeError(`Invalid Studio Playbook: ${result.errors.join(' ')}`);
   return `${JSON.stringify(result.playbook, null, 2)}\n`;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/samples.js
 ----------------------------------------------------------------------------------------
@@ -3120,7 +3130,7 @@ export const SAMPLE_FOLLOW_UP =
 
 export const SAMPLE_CLIENT_REPLY =
   'Thanks for the clear questions! Here are our answers: We need 4 pages (Home, Services, About, Contact). It must include a contact form and a booking system. We will provide the text, logo and photos. Budget is $1,200 USD. Deadline: 28 February 2027. Hosting on Webflow. For design direction, our brand colours are navy and cream with a typography style guide. The project is done when all 4 pages are tested and sign-off is given.';
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/templates.js
 ----------------------------------------------------------------------------------------
@@ -3267,7 +3277,7 @@ export const PROJECT_TEMPLATES = [
 export function getTemplateById(id) {
   return PROJECT_TEMPLATES.find((t) => t.id === id) || PROJECT_TEMPLATES[0];
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/tones.js
 ----------------------------------------------------------------------------------------
@@ -3319,7 +3329,7 @@ export function renderQuestionsText(questions, toneId) {
   }
   return tone.format(questions);
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/data/vagueTerms.js
 ----------------------------------------------------------------------------------------
@@ -3509,7 +3519,7 @@ export function findVague(text, customTerms = []) {
   flags.sort((a, b) => a.start - b.start);
   return flags;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/brief.js
 ----------------------------------------------------------------------------------------
@@ -3564,7 +3574,7 @@ export function buildBrief(points, decisions) {
 
   return { fields, disclaimer: 'Draft — built only from what the client actually stated. Review against the original before sending.' };
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/classify.js
 ----------------------------------------------------------------------------------------
@@ -3581,6 +3591,75 @@ import {
   OUT_OF_SCOPE_REGEX,
 } from '../data/lexicons.js';
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
+
+const NEGATION_BEFORE_RE =
+  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|(?:nahi|nahin)\s+chahiye|mat)\b/i;
+const NEGATION_AFTER_RE =
+  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:nahi|nahin|mat)\b)/i;
+
+function mentionPhrases(candidate) {
+  const normalized = String(candidate.label || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const variants = [
+    normalized.replace(/\b\d+\s+(?:pages?|screens?|slides?)\b/g, ' '),
+    normalized.replace(/\b\d+\b/g, ' '),
+  ];
+  return [...new Set(variants.map((value) => value
+    .replace(/\b(?:a|an|the|with|and|or)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()).filter(Boolean))];
+}
+
+function negatedMentionAt(text, start, end) {
+  let sentenceStart = 0;
+  for (let i = start - 1; i >= 0; i--) {
+    if ('.!?;\n'.includes(text[i])) {
+      sentenceStart = i + 1;
+      break;
+    }
+  }
+  const before = text.slice(sentenceStart, start)
+    .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
+  const after = text.slice(end).split(/[.!?;\n]/, 1)[0].replace(/^[\s,;:.]+/, '');
+  return NEGATION_BEFORE_RE.test(before) || NEGATION_AFTER_RE.test(after);
+}
+
+function hasNegatedMention(candidate, text) {
+  for (const phrase of mentionPhrases(candidate)) {
+    const pattern = phrase.split(' ').join('\\s+');
+    const matcher = new RegExp(`\\b${pattern}\\b`, 'gi');
+    let match;
+    while ((match = matcher.exec(text)) !== null) {
+      if (negatedMentionAt(text, match.index, match.index + match[0].length)) return true;
+      if (!match[0].length) matcher.lastIndex++;
+    }
+  }
+  return false;
+}
+
+function isNegated(candidate, text, sentenceStart) {
+  if (candidate.category !== 'deliverable' && candidate.category !== 'feature') return false;
+  const before = text.slice(sentenceStart, candidate.start)
+    .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
+  const after = text.slice(candidate.end).replace(/^[\s,;:.]+/, '');
+  return NEGATION_BEFORE_RE.test(before)
+    || NEGATION_AFTER_RE.test(after)
+    || hasNegatedMention(candidate, text);
+}
+
+function clauseQuote(text, clause) {
+  if (!clause) return null;
+  let start = clause.start;
+  let end = clause.end;
+  while (start < end && /\s/.test(text[start])) start++;
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  while (end > start && /[.!?]+$/.test(text.slice(start, end))) end--;
+  if (end <= start) return null;
+  return { start, end, text: text.slice(start, end) };
+}
 
 export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
   const clauses = seg.clauses || [];
@@ -3636,8 +3715,12 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
 
     let status = 'confirmed';
     let reason = '';
+    const negated = isNegated(c, text, sentenceStart);
 
-    if (c.forceUnclear) {
+    if (negated) {
+      status = 'unclear';
+      reason = 'The client may be excluding this. Confirm before adding it to scope.';
+    } else if (c.forceUnclear) {
       status = 'unclear';
       reason = c.reason || 'Rough or tentative wording.';
     } else if (spanVague.length) {
@@ -3670,6 +3753,10 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       source: 'client',
     };
     if (c.isMoney) pt.isMoney = true;
+    if (negated) {
+      pt.scopeAction = 'remove';
+      pt.scopeChangeQuote = clauseQuote(text, enclosingClause || enclosingSent);
+    }
     if (seg.chat && seg.chat.isChatLog && Array.isArray(seg.chat.turns)) {
       const turn = seg.chat.turns.find((t) => c.start >= t.lineStart && c.end <= t.end);
       const speaker = c.speaker || (turn ? turn.speaker : '');
@@ -3825,7 +3912,7 @@ export function checkDecisions(text, points, extraDecisions = [], vagueFlags = [
     };
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/contradictions.js
 ----------------------------------------------------------------------------------------
@@ -4150,7 +4237,7 @@ export function detectContradictions(points, vagueFlags, text) {
 
   return conflicts;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/extractors/constraints.js
 ----------------------------------------------------------------------------------------
@@ -4172,7 +4259,11 @@ import {
 } from '../../data/lexicons.js';
 
 const RESTRICTION_RE =
-  /\b(?:no|not|don'?t|never|avoid|without|except|only|must\s+not|cannot|can'?t|isn'?t|aren'?t)\s+[^,.;!?]{2,60}/i;
+  /\b(?:no|not|don['’]?t|do\s+not|never|avoid|without|except|only|must\s+not|cannot|can['’]?t|isn['’]?t|aren['’]?t)\s+[^,.;!?]{2,60}/i;
+const PLATFORM_NEGATION_PREFIX_RE =
+  /\b(?:no|not|don['’]?t|do\s+not|doesn['’]?t|does\s+not|without|avoid|never|must\s+not|cannot|can['’]?t)\b[^,.;!?]*$/i;
+const PLATFORM_NEGATION_SUFFIX_RE =
+  /^\s*(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:not\s+(?:wanted|allowed|needed|required|preferred|supported|used)|(?:nahi|nahin)(?:\s+chahiye)?)(?:\b|$)/i;
 
 export function extractConstraints({ clauses, sentences = [], text = '' }) {
   const out = [];
@@ -4270,12 +4361,8 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
     const t = cl.text;
 
     const rest = t.match(RESTRICTION_RE);
-    let restSpan = null;
     if (rest) {
-      const rStart = rest.index;
-      const rEnd = rStart + rest[0].length;
-      restSpan = [rStart, rEnd];
-      const start = cl.start + rStart;
+      const start = cl.start + rest.index;
       let label = rest[0].trim().replace(/\s+/g, ' ');
       if (label.length > 90) label = label.slice(0, 89).trimEnd() + '…';
       out.push({ category: 'constraint', label, start, end: start + rest[0].length });
@@ -4285,10 +4372,11 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
     if (plat) {
       const pStart = plat.index;
       const pEnd = pStart + plat[0].length;
-      const negatedPrefix = t.slice(Math.max(0, pStart - 12), pStart);
-      const isNegated = /\b(?:no|not|without|avoid|never)\s+$/i.test(negatedPrefix);
-      const insideRestriction = restSpan && pStart >= restSpan[0] && pEnd <= restSpan[1] && isNegated;
-      if (!insideRestriction) {
+      const preceding = t.slice(0, pStart);
+      const following = t.slice(pEnd);
+      const isNegated = PLATFORM_NEGATION_PREFIX_RE.test(preceding)
+        || PLATFORM_NEGATION_SUFFIX_RE.test(following);
+      if (!isNegated) {
         const start = cl.start + pStart;
         out.push({
           category: 'constraint',
@@ -4301,7 +4389,7 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
   }
   return out;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/extractors/dates.js
 ----------------------------------------------------------------------------------------
@@ -4424,7 +4512,7 @@ export function extractDates({ clauses }) {
   }
   return out;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/extractors/deliverables.js
 ----------------------------------------------------------------------------------------
@@ -4454,6 +4542,7 @@ import {
   URGENCY_REGEX,
   MONEY_PATTERNS,
   DONE_REGEX,
+  HINGLISH_CONTENT_HANDOFF_RE,
   longestPhraseMatch,
 } from '../../data/lexicons.js';
 
@@ -4465,6 +4554,8 @@ const RESPONSIBILITY_HANDOFF_CLAUSE_RE =
 
 const PRONOUN_OBJECT_RE =
   /\b(?:build|create|design|develop|make|need|want|require|keep)\s+(?:it|this|that|them|everything|something)\b/i;
+const NEGATED_GENERIC_ACTION_RE =
+  /^\s*(?:(?:i|we|you|they|client|customer)\s+)?(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer|cannot|can['’]?t)\s+(?:need|want|require|add|include|build|make|create|use|choose)\b/i;
 
 const GENERIC_UNIT_NOUN_RE = /^(?:pages?|screens?|slides?)$/i;
 
@@ -4499,7 +4590,7 @@ export function extractDeliverables({ clauses, sentences = [] }) {
   for (const cl of clauses) {
     const t = cl.text;
 
-    if (RESPONSIBILITY_HANDOFF_CLAUSE_RE.test(t)) continue;
+    if (RESPONSIBILITY_HANDOFF_CLAUSE_RE.test(t) || HINGLISH_CONTENT_HANDOFF_RE.test(t)) continue;
     if (DONE_REGEX.test(t)) continue;
 
     const enclosingSent = sentences.find((s) => cl.start >= s.start && cl.end <= s.end);
@@ -4554,7 +4645,11 @@ export function extractDeliverables({ clauses, sentences = [] }) {
         qStart = cl.start + primaryRelStart;
         qEnd = cl.start + primaryRelEnd;
       }
-    } else if (ACTION_VERBS.test(t) && !hasTimingOrMoneySignal(t)) {
+    } else if (
+      ACTION_VERBS.test(t)
+      && !hasTimingOrMoneySignal(t)
+      && !NEGATED_GENERIC_ACTION_RE.test(t)
+    ) {
       const trimmed = trimClauseOffsets(cl);
       const trimmedText = t.slice(trimmed.start - cl.start, trimmed.end - cl.start);
       qStart = trimmed.start;
@@ -4640,7 +4735,7 @@ export function extractDeliverables({ clauses, sentences = [] }) {
   }
   return out;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/extractors/features.js
 ----------------------------------------------------------------------------------------
@@ -4692,7 +4787,7 @@ export function extractFeatures({ clauses }) {
   }
   return out;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/extractors/responsibilities.js
 ----------------------------------------------------------------------------------------
@@ -4702,6 +4797,7 @@ FILE: js/engine/extractors/responsibilities.js
  * Captures leading "or / maybe" qualifiers and flags uncertain alternative
  * handoffs ("I will provide the content, or maybe you can write it") as Unclear.
  */
+import { HINGLISH_CONTENT_HANDOFF_RE } from '../../data/lexicons.js';
 
 const RESPONSIBILITY_WORDS = [
   'client', 'you', 'your team', 'we', 'i', 'our team', 'the team',
@@ -4753,6 +4849,19 @@ export function extractResponsibilities({ clauses, sentences = [] }) {
   const out = [];
   for (const cl of clauses) {
     const t = cl.text;
+    const hinglishHandoff = HINGLISH_CONTENT_HANDOFF_RE.exec(t);
+    if (hinglishHandoff) {
+      const clean = hinglishHandoff[0].trim();
+      const start = cl.start + hinglishHandoff.index + hinglishHandoff[0].indexOf(clean);
+      out.push({
+        category: 'responsibility',
+        label: clean.replace(/\s+/g, ' '),
+        start,
+        end: start + clean.length,
+      });
+      continue;
+    }
+
     const enclosingSent = sentences.find((s) => cl.start >= s.start && cl.end <= s.end);
     const sentText = enclosingSent ? enclosingSent.text : t;
     const isDisjunctiveSentence = DISJUNCTIVE_HANDOFF_SENTENCE_RE.test(sentText);
@@ -4784,7 +4893,7 @@ export function extractResponsibilities({ clauses, sentences = [] }) {
   }
   return out;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/guardrail.js
 ----------------------------------------------------------------------------------------
@@ -4855,7 +4964,7 @@ export function enforceGuardrail(brief, points, decisions, text, contradictions 
 export function isTbc(field) {
   return field.status === 'tbc' || !field.value;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/intake.js
 ----------------------------------------------------------------------------------------
@@ -4879,6 +4988,9 @@ const NON_SPEAKER_LABELS = new Set([
   'note', 'notes', 'ps', 'p.s', 'nb', 'important', 'warning', 'summary', 'overview', 'background', 'context',
   'about', 'project', 'goal', 'goals', 'objective', 'objectives', 'target', 'audience', 'users',
   'subject', 're', 'fw', 'fwd', 'to', 'from', 'cc', 'bcc', 'http', 'https', 'mailto', 'tel',
+  'hello team', 'hello all', 'hello everyone', 'hello folks', 'hi team', 'hi all', 'hey team',
+  'another thing', 'one more thing', 'quick note', 'quick question', 'quick update', 'also note',
+  'in addition', 'for context', 'to clarify',
 ]);
 
 const ROLE_ALIASES = new Map([
@@ -4899,6 +5011,8 @@ const EMAIL_FIELDS = new Set([
 const EMAIL_FIELD_RE = /^\s*([A-Za-z][A-Za-z0-9-]{0,40}):\s*(.*)$/;
 const EMAIL_QUOTE_MARKER_RE = /^\s*(?:On\b.{0,240}\bwrote:\s*|[-_]{2,}\s*Original Message\s*[-_]{2,}|Begin forwarded message\s*:?\s*)$/i;
 const EMAIL_SIGNATURE_RE = /^\s*(?:--\s*|best(?:\s+regards)?[,]?|kind\s+regards[,]?|warm\s+regards[,]?|regards[,]?|sincerely[,]?|cheers[,]?|thanks[,]?|thank\s+you[,]?|sent\s+from\s+my\s+[\w -]+)\s*$/i;
+const SIGNATURE_CONTACT_RE = /(?:\b(?:e-?mail|phone|mobile|tel(?:ephone)?|fax)\s*[:#]\s*|https?:\/\/|\bwww\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|\+?\d[\d\s().-]{7,}\d)/i;
+const SIGNATURE_REQUEST_RE = /\b(?:i|we|you|they|need|want|also|add|please|can|could|should|must|include|includes|included|provide|provides|create|build|make|design|require|requires|required|work|works|support|supports|keep|change|remove|chahiye|budget|deadline|website|site|homepage|mobile|responsive|logo|banner|form|content)\b/i;
 const SLACK_TIME_ONLY_RE = /^\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[APap][Mm])?\s*$/;
 const SLACK_NAME_WITH_TIME_RE = /^\s*([A-Za-z][A-Za-z0-9 _.'-]{0,36}(?:\s*\([^()\r\n]{1,28}\))?)\s+(?:today\s+|yesterday\s+)?\d{1,2}:\d{2}(?::\d{2})?\s*(?:[APap][Mm])?\s*$/i;
 const NON_SPEAKER_PATTERN = /^(?:phase|step|part|item|point|section|option|question|q|a|fig|table|version|v)\s*\d*$/i;
@@ -5058,23 +5172,18 @@ function resolveRoles(turns) {
     entry.turns.push(turn);
   }
 
-  const hasExplicitClient = [...byName.values()].some((x) => x.explicit.has('client') && !x.explicit.has('builder'));
-  const hasExplicitBuilder = [...byName.values()].some((x) => x.explicit.has('builder') && !x.explicit.has('client'));
-  let firstUnlabelled = null;
-  if (!hasExplicitClient) {
-    firstUnlabelled = [...byName.entries()].find(([, x]) => x.explicit.size === 0)?.[0] || null;
-  }
-
-  for (const [name, entry] of byName) {
-    let role = 'unknown';
-    if (entry.explicit.size === 1) role = [...entry.explicit][0];
-    else if (entry.explicit.size > 1) role = 'unknown';
-    else if (!hasExplicitClient && name === firstUnlabelled) role = 'client';
-    else if (!hasExplicitClient && !hasExplicitBuilder && byName.size === 1) role = 'client';
-
+  for (const entry of byName.values()) {
+    // Do not infer a client from message order, sender count, or the absence of labels.
+    const role = entry.explicit.size === 1 ? [...entry.explicit][0] : 'unknown';
     for (const turn of entry.turns) turn.speakerRole = role;
   }
   return turns;
+}
+
+function hasSignatureRequestSignal(line) {
+  const content = line.replace(/https?:\/\/\S+|\bwww\.\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d\s().-]{7,}\d/gi, ' ')
+    .replace(/\b(?:e-?mail|phone|mobile|tel(?:ephone)?|fax)\s*[:#]\s*/gi, ' ');
+  return SIGNATURE_REQUEST_RE.test(content);
 }
 
 function isSignatureStart(lines, index, endIndex) {
@@ -5083,8 +5192,11 @@ function isSignatureStart(lines, index, endIndex) {
   if (/^\s*(?:--\s*|sent from my\s+)/i.test(line)) return true;
   const remainingNonEmpty = lines.slice(index + 1, endIndex)
     .map((x) => x.text.trim()).filter(Boolean);
-  return remainingNonEmpty.length <= 4
-    && remainingNonEmpty.every((x) => x.length <= 80 && !/[.!?].{15,}/.test(x));
+  if (remainingNonEmpty.length < 1 || remainingNonEmpty.length > 4) return false;
+  if (!remainingNonEmpty.some((x) => SIGNATURE_CONTACT_RE.test(x))) return false;
+  return remainingNonEmpty.every((x) => x.length <= 120
+    && !hasSignatureRequestSignal(x)
+    && (!/[!?]|\.\s*$/.test(x) || SIGNATURE_CONTACT_RE.test(x)));
 }
 
 function blankMask(text) {
@@ -5412,18 +5524,44 @@ function htmlMailToPlainText(html) {
     .trim();
 }
 
+function decodeHeaderWords(value) {
+  return String(value)
+    .replace(/(\?=)\s+(?==\?)/g, '$1')
+    .replace(/=\?utf-8\?([bq])\?([^?]*)\?=/gi, (_, mode, data) => (mode.toLowerCase() === 'b'
+      ? decodeBase64(data)
+      : decodeQuotedPrintable(data.replace(/_/g, ' '))));
+}
+
+function splitMultipart(body, contentType) {
+  const match = String(contentType).match(/boundary\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\s]+))/i);
+  if (!match) return [];
+  const boundary = match[1] || match[2] || match[3];
+  const marker = `--${boundary}`;
+  return String(body).split(marker).slice(1)
+    .filter((part) => !part.trimStart().startsWith('--'))
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .flatMap(decodeMimePart);
+}
+
 function decodeMimePart(part) {
   const { header, body } = splitHeaderBody(part.trim().replace(/^\r?\n/, ''));
   const fields = parseMimeHeaderLines(header);
   const transfer = (fields.get('content-transfer-encoding') || '').toLowerCase();
-  const type = (fields.get('content-type') || 'text/plain').toLowerCase();
+  const rawType = fields.get('content-type') || 'text/plain';
+  const type = rawType.toLowerCase();
+  const disposition = fields.get('content-disposition') || '';
+  if (/^\s*attachment\b/i.test(disposition)
+    || /\bfilename\s*=/i.test(disposition)
+    || /\bname\s*=/i.test(rawType)) return [];
+  if (type.startsWith('multipart/')) return splitMultipart(body, rawType);
   let decoded = transfer === 'base64'
     ? decodeBase64(body)
     : transfer === 'quoted-printable'
       ? decodeQuotedPrintable(body)
       : body;
   if (type.includes('text/html')) decoded = htmlMailToPlainText(decoded);
-  return { type, text: decoded };
+  return [{ type, text: decoded }];
 }
 
 /**
@@ -5438,39 +5576,28 @@ export function decodeEmlForAnalysis(raw) {
   if (!header) return raw;
 
   const topFields = parseMimeHeaderLines(header);
-  const contentType = (topFields.get('content-type') || '').toLowerCase();
-  const boundaryMatch = contentType.match(/boundary\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\s]+))/i);
+  const rawType = topFields.get('content-type') || '';
   let messageBody = '';
 
-  if (boundaryMatch) {
-    const boundary = boundaryMatch[1] || boundaryMatch[2] || boundaryMatch[3];
-    const parts = body.split(`--${boundary}`).slice(1)
-      .map((part) => part.replace(/^--\s*$/, '').replace(/^\r?\n/, '').trim())
-      .filter(Boolean)
-      .map(decodeMimePart);
+  if (rawType.toLowerCase().startsWith('multipart/')) {
+    const parts = splitMultipart(body, rawType);
     const selected = parts.find((part) => part.type.includes('text/plain') && part.text.trim())
       || parts.find((part) => part.type.includes('text/html') && part.text.trim());
     messageBody = selected?.text || '';
   } else {
-    const transfer = (topFields.get('content-transfer-encoding') || '').toLowerCase();
-    messageBody = transfer === 'base64'
-      ? decodeBase64(body)
-      : transfer === 'quoted-printable'
-        ? decodeQuotedPrintable(body)
-        : body;
-    if (contentType.includes('text/html')) messageBody = htmlMailToPlainText(messageBody);
+    messageBody = decodeMimePart(raw)[0]?.text || '';
   }
 
   const visibleHeaders = ['from', 'to', 'cc', 'subject', 'date', 'sent', 'reply-to'];
   const safeHeaderLines = [];
   for (const key of visibleHeaders) {
     const value = topFields.get(key);
-    if (value) safeHeaderLines.push(`${key[0].toUpperCase()}${key.slice(1)}: ${value}`);
+    if (value) safeHeaderLines.push(`${key[0].toUpperCase()}${key.slice(1)}: ${decodeHeaderWords(value)}`);
   }
   if (!safeHeaderLines.length && !messageBody) return raw;
   return `${safeHeaderLines.join('\n')}\n\n${messageBody.trim()}`;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/milestones.js
 ----------------------------------------------------------------------------------------
@@ -5583,14 +5710,131 @@ function openItems(analysis) {
     }));
 }
 
-function acceptanceFor(item, doneQuote) {
+function sentenceQuoteAt(text, quote) {
+  if (typeof text !== 'string' || !quote) return null;
+  const offset = Math.max(0, Math.min(text.length, quote.start));
+  let start = 0;
+  for (let i = offset - 1; i >= 0; i--) {
+    if ('.!?;\n'.includes(text[i])) {
+      start = i + 1;
+      break;
+    }
+  }
+  while (start < offset && /\s/.test(text[start])) start++;
+
+  let end = text.length;
+  for (let i = Math.max(offset, quote.end); i < text.length; i++) {
+    if ('.!?;\n'.includes(text[i])) {
+      end = i + 1;
+      break;
+    }
+  }
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  if (end <= start) return null;
+  return { start, end, text: text.slice(start, end) };
+}
+
+function comparableItemLabel(label) {
+  return String(label || '')
+    .toLowerCase()
+    .replace(/^platform\s*:\s*/i, '')
+    .replace(/\b(?:a|an|the)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function itemMentionedIn(text, item) {
+  const itemWords = comparableItemLabel(item.label).split(' ')
+    .filter((word) => word && !/^\d+$/.test(word) && !/^(?:page|pages|screen|screens|slide|slides)$/.test(word));
+  const phrase = itemWords.length ? itemWords.join(' ') : comparableItemLabel(item.label);
+  if (!phrase) return false;
+  const context = comparableItemLabel(text);
+  return ` ${context} `.includes(` ${phrase} `);
+}
+
+function relatedRequirementQuotes(item, requirements, deliverables) {
+  const itemSentence = sentenceQuoteAt(item.sourceText, item.quote);
+  if (!itemSentence) return [];
+  const sourceItems = deliverables.filter((candidate) =>
+    candidate.sourceText === item.sourceText && candidate.sourceLabel === item.sourceLabel
+  );
+  const uniqueSourceItems = new Map(sourceItems.map((candidate) => [comparableItemLabel(candidate.label), candidate]));
+  const result = [];
+  const seen = new Set();
+
+  for (const requirement of requirements) {
+    if (comparableItemLabel(requirement.label) === comparableItemLabel(item.label)) continue;
+    const context = sentenceQuoteAt(requirement.sourceText, requirement.quote);
+    if (!context) continue;
+
+    const sameSource = requirement.sourceText === item.sourceText
+      && requirement.sourceLabel === item.sourceLabel;
+    const sameSentence = sameSource
+      && context.start === itemSentence.start && context.end === itemSentence.end;
+    const sentenceItems = sameSource ? sourceItems.filter((candidate) => {
+      const candidateSentence = sentenceQuoteAt(candidate.sourceText, candidate.quote);
+      return candidateSentence?.start === context.start && candidateSentence?.end === context.end;
+    }) : [];
+    const uniqueSentenceItems = new Set(sentenceItems.map((candidate) => comparableItemLabel(candidate.label)));
+    const explicitlyNamesItem = itemMentionedIn(context.text, item);
+    const hasSingleDeliverableInSentence = uniqueSentenceItems.size === 1;
+    const hasSingleDeliverableInSource = sameSource && uniqueSourceItems.size === 1;
+    const usesSingleItemReference = hasSingleDeliverableInSource
+      && /^(?:\s*(?:it|its|this|that|they|these|those)\b|\s*(?:must|should|needs?\s+to|has\s+to)\b)/i.test(context.text);
+    const refersToItem = explicitlyNamesItem
+      || (sameSentence && hasSingleDeliverableInSentence)
+      || usesSingleItemReference;
+    if (!refersToItem) continue;
+
+    const key = `${context.start}:${context.end}`;
+    if (seen.has(key) || !verifyQuote(context, requirement.sourceText)) continue;
+    seen.add(key);
+    result.push({
+      ...context,
+      sourceText: requirement.sourceText,
+      sourceLabel: requirement.sourceLabel,
+    });
+  }
+  return result;
+}
+
+function doneQuoteForItem(item, doneQuote, deliverables) {
+  if (!doneQuote?.sourceText) return null;
+  const context = sentenceQuoteAt(doneQuote.sourceText, doneQuote);
+  if (!context) return null;
+  if (itemMentionedIn(context.text, item)) return doneQuote;
+
+  const sameSource = item.sourceText === doneQuote.sourceText
+    && item.sourceLabel === doneQuote.sourceLabel;
+  if (!sameSource) return null;
+  if (/\b(?:all|each|every|everything|project|work|sign[ -]?off)\b/i.test(context.text)) return doneQuote;
+  if (/\bpages?\b/i.test(item.label) && /\bpages?\b/i.test(context.text)) return doneQuote;
+
+  const sourceItems = deliverables.filter((candidate) =>
+    candidate.sourceText === item.sourceText && candidate.sourceLabel === item.sourceLabel
+  );
+  const uniqueSourceItems = new Set(sourceItems.map((candidate) => comparableItemLabel(candidate.label)));
+  return uniqueSourceItems.size === 1 ? doneQuote : null;
+}
+
+function acceptanceFor(item, doneQuote, requirementQuotes = []) {
+  const specificQuotes = [...(doneQuote ? [doneQuote] : []), ...requirementQuotes];
+  const uniqueQuotes = specificQuotes.filter((quote, index, all) =>
+    all.findIndex((other) => other.sourceText === quote.sourceText
+      && other.start === quote.start && other.end === quote.end) === index
+  );
+  const requirementText = uniqueQuotes.map((quote) =>
+    `Client-stated check: verify this item satisfies “${quote.text}”.`
+  ).join(' ');
+
   return {
     kind: 'suggested-check',
-    text: `Presence/count check: verify that the review build contains the exact named item “${item.label}”${/\b\d+\b/.test(item.label) ? ' with the stated count' : ''}. This is a draft check, not a client-approved quality threshold.`,
+    text: `Presence/count check: verify that the review build contains the exact named item “${item.label}”${/\b\d+\b/.test(item.label) ? ' with the stated count' : ''}. This is a draft check, not a client-approved quality threshold.${requirementText ? ` ${requirementText}` : ''}`,
     clientApprovalThreshold: doneQuote
       ? `Client-stated sign-off wording: “${doneQuote.text}”`
       : 'Visual, functional, format, and revision acceptance thresholds: To be confirmed.',
     clientQuote: doneQuote,
+    clientRequirementQuotes: uniqueQuotes,
     sourceQuote: item.quote,
   };
 }
@@ -5601,6 +5845,9 @@ export function buildMilestonePack(analysis) {
 
   const deliverables = verifiedClientItems(analysis, ['deliverable']);
   const constraints = verifiedClientItems(analysis, ['constraint']);
+  const features = verifiedClientItems(analysis, ['feature']);
+  const platformRequirements = constraints.filter((item) => /^Platform:/i.test(item.label));
+  const requirements = [...features, ...platformRequirements];
   const deadlines = verifiedClientItems(analysis, ['date']);
   const responsibilities = verifiedClientItems(analysis, ['responsibility']);
   const confirmedDonePoint = verifiedClientItems(analysis, ['dod'])[0] || null;
@@ -5613,7 +5860,11 @@ export function buildMilestonePack(analysis) {
     : null;
   const criteria = deliverables.map((item) => ({
     deliverable: item,
-    acceptance: acceptanceFor(item, doneQuote),
+    acceptance: acceptanceFor(
+      item,
+      doneQuoteForItem(item, doneQuote, deliverables),
+      relatedRequirementQuotes(item, requirements, deliverables),
+    ),
   }));
 
   const milestones = [
@@ -5709,8 +5960,13 @@ export function buildChangeOrderAddendum(analysis, delta) {
   if (!delta?.ok) return { ok: false, error: 'no-scope-delta', text: '' };
 
   const additions = (delta.newAsks || []).filter((item) => verifyQuote(item.quote, delta.followUpText));
+  const removedItems = (delta.removedItems || [])
+    .map((item) => ({ ...item, changeQuote: item.changeQuote || item.quote }))
+    .filter((item) => verifyQuote(item.changeQuote, delta.followUpText));
   const shifts = (delta.scopeShifts || []).filter((item) => verifyQuote(item.quote, delta.followUpText));
-  if (!additions.length && !shifts.length) return { ok: false, error: 'no-change-detected', text: '' };
+  if (!additions.length && !removedItems.length && !shifts.length) {
+    return { ok: false, error: 'no-change-detected', text: '' };
+  }
 
   const pack = buildMilestonePack(analysis);
   const baseline = pack.deliverables.length
@@ -5718,6 +5974,9 @@ export function buildChangeOrderAddendum(analysis, delta) {
     : '- No verified client-confirmed deliverable is available in the current baseline; confirm the baseline scope before approval.';
   const additionsText = additions.length
     ? additions.map((item) => `- ${item.label} — follow-up quote: “${item.quote.text}”`).join('\n')
+    : '- None detected.';
+  const removedText = removedItems.length
+    ? removedItems.map((item) => `- ${item.label} — follow-up quote: “${item.changeQuote.text}”`).join('\n')
     : '- None detected.';
   const shiftsText = shifts.length
     ? shifts.map((item) => `- ${item.category}: ${item.label} — follow-up quote: “${item.quote.text}”`).join('\n')
@@ -5733,6 +5992,9 @@ export function buildChangeOrderAddendum(analysis, delta) {
     'New asks in the client follow-up',
     additionsText,
     '',
+    'Removed',
+    removedText,
+    '',
     'Timeline, budget, or other constraint changes',
     shiftsText,
     '',
@@ -5742,17 +6004,17 @@ export function buildChangeOrderAddendum(analysis, delta) {
     '- Acceptance criteria for added work: To be confirmed before work begins.',
     '',
     'Client decision',
-    '[ ] Approve the additions and the revised terms above.',
-    '[ ] Decline the additions and keep the current baseline scope.',
+    '[ ] Approve the proposed scope changes and the revised terms above.',
+    '[ ] Decline the proposed scope changes and keep the current baseline scope.',
     'Client name: ____________________    Date: ____________________',
     'Freelancer: _____________________    Date: ____________________',
     '',
     'Draft generated from exact verified quotes. Review and complete all To be confirmed fields before sending or signing.',
   ].join('\n');
 
-  return { ok: true, text, additions, shifts, baselineCount: pack.deliverables.length };
+  return { ok: true, text, additions, removedItems, shifts, baselineCount: pack.deliverables.length };
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/normalize.js
 ----------------------------------------------------------------------------------------
@@ -5771,7 +6033,7 @@ export function normalize(raw) {
     lineCount: text ? text.split(/\r\n|\r|\n/).length : 0,
   };
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/pipeline.js
 ----------------------------------------------------------------------------------------
@@ -5921,7 +6183,7 @@ export function computeClarity(decisions) {
   const confirmed = decisions.filter((d) => d.status === 'confirmed').length;
   return Math.round((confirmed / decisions.length) * 100);
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/proof.js
 ----------------------------------------------------------------------------------------
@@ -6249,9 +6511,9 @@ export function runLiveSelfTestSuite() {
   // 16. Round-3 Known-Limits Resolution — Speaker-split chat logs, Hinglish ('kal tak') & multi-deliverables
   record('Round 3 — Speaker-split chat logs, Hinglish (“kal tak”) & multi-deliverables', () => {
     const chat = analyse(
-      '[10:15 AM] Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+      '[10:15 AM] Rahul (client): Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
       '[10:16 AM] Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
-      '[10:17 AM] Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.'
+      '[10:17 AM] Rahul (client): Budget is 1.5 lakh. Shayad a blog baad mein.'
     );
     if (!chat.chat.isChatLog || chat.chat.clientTurnCount !== 2 || chat.chat.builderTurnCount !== 1) {
       throw new Error('Chat log turns were not split accurately by speaker');
@@ -6284,7 +6546,7 @@ export function runLiveSelfTestSuite() {
     checks,
   };
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/questions.js
 ----------------------------------------------------------------------------------------
@@ -6413,7 +6675,7 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
   out.sort((a, b) => Number(b.mandatory) - Number(a.mandatory) || RANK[a.priority] - RANK[b.priority]);
   return out.slice(0, 15).map((q, idx) => ({ ...q, id: `q${idx + 1}` }));
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/replyIntegrator.js
 ----------------------------------------------------------------------------------------
@@ -6697,7 +6959,7 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
     },
   };
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/scopeCreep.js
 ----------------------------------------------------------------------------------------
@@ -6705,6 +6967,7 @@ FILE: js/engine/scopeCreep.js
  * Tier S #1 — Scope-Creep & Follow-Up Delta Detector.
  * Compares a follow-up client message against the current agreed draft brief:
  *   - newAsks: deliverables or features NOT in the current brief (with verified quotes)
+ *   - removedItems: baseline deliverables/features the client explicitly removes
  *   - scopeShifts: new/changed deadlines, urgency, budgets, or restrictions (quoted)
  *   - alreadyCovered: items that match agreed scope in the current brief (quoted)
  *   - vagueFlags: vague terms introduced in the follow-up
@@ -6731,6 +6994,11 @@ function labelsMatch(a, b) {
   if (ca.length >= 4 && cb.includes(ca)) return true;
   if (cb.length >= 4 && ca.includes(cb)) return true;
   return false;
+}
+
+function isRemovalConstraint(point) {
+  return point.category === 'constraint'
+    && /\b(?:no\s+longer\s+(?:need|want|require)|(?:do\s+not|don['’]?t)\s+(?:need|want|require)|(?:nahi|nahin)\s+chahiye)\b/i.test(point.quote?.text || '');
 }
 
 export function detectScopeCreep(currentAnalysis, followUpRaw) {
@@ -6767,11 +7035,23 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
   };
 
   const newAsks = [];
+  const removedItems = [];
   const scopeShifts = [];
   const alreadyCovered = [];
 
   for (const p of follow.points) {
     if (!verifyQuote(p.quote, follow.text)) continue;
+
+    if (p.scopeAction === 'remove') {
+      if (isCoveredInBaseline(p)) {
+        const changeQuote = p.scopeChangeQuote && verifyQuote(p.scopeChangeQuote, follow.text)
+          ? p.scopeChangeQuote
+          : p.quote;
+        removedItems.push({ ...p, changeQuote });
+      }
+      continue;
+    }
+    if (isRemovalConstraint(p)) continue;
 
     if (isCoveredInBaseline(p)) {
       alreadyCovered.push(p);
@@ -6789,11 +7069,12 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
     ok: true,
     followUpText: follow.text,
     newAsks,
+    removedItems,
     scopeShifts,
     alreadyCovered,
     vagueFlags: follow.vagueFlags,
     contradictions: follow.contradictions || [],
-    totalDeltaCount: newAsks.length + scopeShifts.length,
+    totalDeltaCount: newAsks.length + removedItems.length + scopeShifts.length,
   };
 }
 
@@ -6803,7 +7084,8 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
  */
 export function buildScopeCreepReply(delta, tone = 'chat') {
   if (!delta || !delta.ok) return '';
-  const items = [...delta.newAsks, ...delta.scopeShifts];
+  const removedItems = delta.removedItems || [];
+  const items = [...delta.newAsks, ...removedItems, ...delta.scopeShifts];
   if (!items.length) {
     return tone === 'email'
       ? 'Hi [Client name],\n\nThanks for the update — everything in your message aligns with our current draft brief, so no scope changes are needed.\n\nBest regards,\n[Your name]'
@@ -6814,8 +7096,12 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   delta.newAsks.forEach((p, idx) => {
     lines.push(`${idx + 1}. New scope item: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
   });
+  removedItems.forEach((p, idx) => {
+    const quote = p.changeQuote || p.quote;
+    lines.push(`${delta.newAsks.length + idx + 1}. Removed from agreed scope: ${p.label} (from your message: “${quote.text.trim()}”)`);
+  });
   delta.scopeShifts.forEach((p, idx) => {
-    lines.push(`${delta.newAsks.length + idx + 1}. Timeline / constraint change: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
+    lines.push(`${delta.newAsks.length + removedItems.length + idx + 1}. Timeline / constraint change: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
   });
 
   if (tone === 'email') {
@@ -6824,7 +7110,7 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
       '',
       'Hi [Client name],',
       '',
-      'Thanks for sending those details over. Compared with our current draft brief, your latest message introduces the following additions or changes:',
+      'Thanks for sending those details over. Compared with our current draft brief, your latest message proposes the following scope changes:',
       '',
       ...lines,
       '',
@@ -6838,14 +7124,14 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   }
 
   return [
-    'Quick scope check — your latest message adds a few items not in our current brief:',
+    'Quick scope check — your latest message proposes changes to our current brief:',
     '',
     ...lines,
     '',
     'Should we revise the brief/timeline/budget to include these now, or park them for Phase 2 so v1 stays on track?',
   ].join('\n');
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/segment.js
 ----------------------------------------------------------------------------------------
@@ -6939,7 +7225,7 @@ function splitClauses(sent) {
   while ((m = re.exec(sent.text)) !== null) {
     const absStart = sent.start + last;
     const absEnd = sent.start + m.index;
-    if (absEnd - absStart >= 6) {
+    if (absEnd - absStart >= 4) {
       const clObj = { text: sent.text.slice(last, m.index), start: absStart, end: absEnd };
       if (sent.speaker) clObj.speaker = sent.speaker;
       out.push(clObj);
@@ -6947,14 +7233,14 @@ function splitClauses(sent) {
     last = m.index + m[0].length;
   }
   const tailStart = sent.start + last;
-  if (sent.end - tailStart >= 6) {
+  if (sent.end - tailStart >= 4) {
     const clObj = { text: sent.text.slice(last), start: tailStart, end: sent.end };
     if (sent.speaker) clObj.speaker = sent.speaker;
     out.push(clObj);
   }
   return out.length ? out : [sent];
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/engine/verify.js
 ----------------------------------------------------------------------------------------
@@ -7006,7 +7292,7 @@ export function verifyDecisions(decisions, text) {
     return d;
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/main.js
 ----------------------------------------------------------------------------------------
@@ -7133,7 +7419,7 @@ function boot() {
 }
 
 boot();
-----------------------------------------------------------------------------------------
+
 
 FILE: js/state.js
 ----------------------------------------------------------------------------------------
@@ -7409,7 +7695,7 @@ function rebuildOutputs(a) {
     ...userItems,
   ];
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/a11y.js
 ----------------------------------------------------------------------------------------
@@ -7471,7 +7757,7 @@ export function initA11y({ onAnalyseShortcut }) {
     }
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/briefEditor.js
 ----------------------------------------------------------------------------------------
@@ -7570,7 +7856,7 @@ export function renderBrief(state) {
 export function rerenderBrief() {
   renderBrief(getState());
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/clarityScore.js
 ----------------------------------------------------------------------------------------
@@ -7609,7 +7895,7 @@ export function renderClarityScore(state) {
     formulaEl.textContent = `Heuristic formula: ${confirmedCount} confirmed ÷ ${decisions.length} rubric decisions checked.`;
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/conflictsPanel.js
 ----------------------------------------------------------------------------------------
@@ -7682,7 +7968,7 @@ export function renderConflicts(state) {
     list.appendChild(card);
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/copyExport.js
 ----------------------------------------------------------------------------------------
@@ -7781,7 +8067,7 @@ export function buildBriefMarkdown(a, tone = 'chat') {
   out.push('', '> ' + a.brief.disclaimer, '');
   return out.join('\n');
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/deliverables.js
 ----------------------------------------------------------------------------------------
@@ -7861,7 +8147,7 @@ export function mountChecklistForm() {
     renderChecklist(getState());
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/inputPane.js
 ----------------------------------------------------------------------------------------
@@ -8028,7 +8314,7 @@ export function persistIfEnabled() {
   const s = getState();
   if (s.analysis) saveDraft({ raw: s.raw, analysis: s.analysis });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/missingChecklist.js
 ----------------------------------------------------------------------------------------
@@ -8089,7 +8375,7 @@ export function renderDecisions(state) {
     host.appendChild(row);
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/originalView.js
 ----------------------------------------------------------------------------------------
@@ -8227,7 +8513,7 @@ export function renderOriginal(state) {
   if (chat.isChatLog) {
     const who = clientNames.length ? ` (${clientNames.map(escapeHtml).join(', ')})` : '';
     intakeNotes.push(`${chat.clientTurnCount || 0} client turn(s) included${who}; ${chat.builderTurnCount || 0} freelancer/builder turn(s) and ${chat.unassignedTurnCount || 0} unassigned turn(s) excluded from client-confirmed scope.`);
-    if (chat.hasAmbiguousSpeakers) intakeNotes.push('Some named speakers had no role label; only the first unlabelled speaker was treated as the client. Add “(client)” / “(freelancer)” labels to remove ambiguity.');
+    if (chat.hasAmbiguousSpeakers) intakeNotes.push('Some speakers have no role label, so their lines are not confirmed. Add “(client)” or “(freelancer)” after each name, then analyse again.');
     if (builderNames.length) intakeNotes.push(`Excluded speaker(s): ${builderNames.map(escapeHtml).join(', ')}.`);
   }
   const intakeSummary = intakeNotes.length
@@ -8278,7 +8564,7 @@ export function locateInOriginal(start, end, replyIndex = 0) {
   mark.classList.add('mark-flash');
   return true;
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/powerSuite.js
 ----------------------------------------------------------------------------------------
@@ -8531,7 +8817,7 @@ function renderScopeTab(host, state) {
     }
     const delta = detectScopeCreep(state.analysis, ta.value);
     set({ scopeDelta: delta });
-    showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${delta.scopeShifts.length} shifts found.`);
+    showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${(delta.removedItems || []).length} removed · ${delta.scopeShifts.length} shifts found.`);
   }));
   actions.appendChild(btn('Load sample follow-up', 'btn btn-small', () => {
     followUpDraft = SAMPLE_FOLLOW_UP;
@@ -8544,11 +8830,12 @@ function renderScopeTab(host, state) {
 
   const delta = state.scopeDelta;
   if (!delta || !delta.ok) return;
+  const removedItems = delta.removedItems || [];
 
   const grid = h('div', 'delta-grid');
 
   const newBox = h('div', 'proof-box');
-  newBox.appendChild(h('h3', '', `🚨 Unagreed additions & shifts (${delta.totalDeltaCount})`));
+  newBox.appendChild(h('h3', '', `🚨 Unagreed scope changes (${delta.totalDeltaCount})`));
   newBox.firstChild.style.marginTop = '0';
 
   if (delta.totalDeltaCount === 0) {
@@ -8564,6 +8851,19 @@ function renderScopeTab(host, state) {
       c.appendChild(h('p', 'card-title', item.label));
       c.appendChild(h('p', 'quote', `“${item.quote.text.trim()}”`));
       list.appendChild(c);
+    }
+    if (removedItems.length) {
+      list.appendChild(h('h4', '', 'Removed'));
+      for (const item of removedItems) {
+        const quote = item.changeQuote || item.quote;
+        const c = h('div', 'card card--vague');
+        const ch = h('div', 'card-head');
+        ch.appendChild(span('badge badge--unclear', '− Removed from agreed scope'));
+        c.appendChild(ch);
+        c.appendChild(h('p', 'card-title', item.label));
+        c.appendChild(h('p', 'quote', `“${quote.text.trim()}”`));
+        list.appendChild(c);
+      }
     }
     for (const item of delta.scopeShifts) {
       const c = h('div', 'card card--vague');
@@ -8593,7 +8893,9 @@ function renderScopeTab(host, state) {
     }
     matchBox.appendChild(mList);
   } else {
-    matchBox.appendChild(h('p', 'pane-hint', 'None of the items in this follow-up were in your original brief.'));
+    matchBox.appendChild(h('p', 'pane-hint', delta.totalDeltaCount > 0
+      ? 'No unchanged items from this follow-up were already in your brief.'
+      : 'None of the items in this follow-up were in your original brief.'));
   }
 
   const replyPreview = document.createElement('textarea');
@@ -9199,7 +9501,7 @@ function applyStudioPlaybook(playbook) {
   if (mountPowerSuite.onPlaybookChange) mountPowerSuite.onPlaybookChange(playbook);
   else set({ playbook });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/questionsPanel.js
 ----------------------------------------------------------------------------------------
@@ -9314,7 +9616,7 @@ export function mountToneSelect() {
     showToast(`Tone: ${select.options[select.selectedIndex].text} — applies to copy & download.`);
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/reviewList.js
 ----------------------------------------------------------------------------------------
@@ -9482,7 +9784,7 @@ export function mountFilterBar() {
     renderReview(getState());
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/templatePicker.js
 ----------------------------------------------------------------------------------------
@@ -9523,7 +9825,7 @@ export function mountTemplatePicker({ onTemplateChange }) {
     if (onTemplateChange) onTemplateChange(nextId);
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/toast.js
 ----------------------------------------------------------------------------------------
@@ -9551,7 +9853,7 @@ export function showToast(message) {
     setTimeout(() => toast.remove(), 300);
   }, 2400);
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/ui/vagueTerms.js
 ----------------------------------------------------------------------------------------
@@ -9612,7 +9914,7 @@ export function renderVague(state) {
     host.appendChild(card);
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/utils/clipboard.js
 ----------------------------------------------------------------------------------------
@@ -9646,7 +9948,7 @@ export async function copyText(text) {
     return false;
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/utils/dom.js
 ----------------------------------------------------------------------------------------
@@ -9705,7 +10007,7 @@ export function statusBadge(status) {
   const conf = map[status] || map.missing;
   return span(conf.cls, conf.text);
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/utils/download.js
 ----------------------------------------------------------------------------------------
@@ -9765,7 +10067,7 @@ export function buildBriefPlainText(a) {
   out.push(a.brief.disclaimer);
   return out.join('\n');
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/utils/shareHash.js
 ----------------------------------------------------------------------------------------
@@ -9929,7 +10231,7 @@ export async function decodeBriefHash(hashStr) {
     return null;
   }
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: js/utils/storage.js
 ----------------------------------------------------------------------------------------
@@ -10002,7 +10304,7 @@ export function clearAll() {
   safeRemove(KEY_DRAFT);
   safeRemove(KEY_ENABLED);
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: package.json
 ----------------------------------------------------------------------------------------
@@ -10018,7 +10320,7 @@ FILE: package.json
   },
   "license": "MIT"
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/a11y.test.js
 ----------------------------------------------------------------------------------------
@@ -10147,7 +10449,7 @@ for (const sample of SAMPLES) {
     assert.equal(proof.ok, true);
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/citations.test.js
 ----------------------------------------------------------------------------------------
@@ -10204,7 +10506,7 @@ for (const { id, text } of fixtures) {
     }
   });
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/contradictionsAndTemplates.test.js
 ----------------------------------------------------------------------------------------
@@ -10576,9 +10878,9 @@ test('Round 3: multi-deliverable & page-count extraction ("3 logos and 2 banners
 
 test('Round 3: speaker-split WhatsApp/DM chat logs isolate client turns, ignore builder quotes/timestamps, and parse Hinglish ("kal tak", "shayad")', () => {
   const whatsapp =
-    '12/05/2026, 10:15 am - Rahul: Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
+    '12/05/2026, 10:15 am - Rahul (client): Hi, I need 3 logos and 2 banners plus a website with 5 pages kal tak.\n' +
     '12/05/2026, 10:16 am - Me: Sure! Do you want WordPress? I usually charge around $1,200.\n' +
-    '12/05/2026, 10:17 am - Rahul: Budget is 1.5 lakh. Shayad a blog baad mein.';
+    '12/05/2026, 10:17 am - Rahul (client): Budget is 1.5 lakh. Shayad a blog baad mein.';
 
   const r = analyse(whatsapp);
   assert.equal(r.chat.isChatLog, true);
@@ -10615,8 +10917,6 @@ test('Round 3: speaker-split WhatsApp/DM chat logs isolate client turns, ignore 
   assert.equal(cond.points.some((p) => p.status === 'confirmed'), false);
 });
 
-
-----------------------------------------------------------------------------------------
 
 FILE: tests/extractors.test.js
 ----------------------------------------------------------------------------------------
@@ -10735,7 +11035,7 @@ test('questions: prioritised, deduplicated, capped at 15', () => {
     assert.ok(rank[r.questions[i - 1].priority] <= rank[r.questions[i].priority], 'sorted by priority');
   }
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/fixtures/requests.json
 ----------------------------------------------------------------------------------------
@@ -10819,7 +11119,7 @@ FILE: tests/fixtures/requests.json
     }
   ]
 }
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/guardrail.test.js
 ----------------------------------------------------------------------------------------
@@ -10892,7 +11192,7 @@ test('every dictionary entry has a reason and a question (Improvement B)', () =>
     assert.ok(['high', 'medium', 'low'].includes(e.priority), `"${e.term}" needs a priority`);
   }
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/privacy.test.js
 ----------------------------------------------------------------------------------------
@@ -10958,7 +11258,7 @@ test('privacy: browser storage only inside the opt-in storage module', () => {
   }
   assert.deepEqual(offenders, [], `storage used outside opt-in module:\n${offenders.join('\n')}`);
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/reclassify.test.js
 ----------------------------------------------------------------------------------------
@@ -11066,7 +11366,186 @@ test('undo returns false when history is empty', () => {
   while (undo()) { /* empty */ }
   assert.equal(undo(), false);
 });
+
+
+FILE: tests/reviewFixes.test.js
 ----------------------------------------------------------------------------------------
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyse } from '../js/engine/pipeline.js';
+import { decodeEmlForAnalysis } from '../js/engine/intake.js';
+import { buildChangeOrderAddendum, buildMilestonePack } from '../js/engine/milestones.js';
+import { buildScopeCreepReply, detectScopeCreep } from '../js/engine/scopeCreep.js';
+import { integrateClientReply } from '../js/engine/replyIntegrator.js';
+import { verifyQuote } from '../js/engine/verify.js';
+
+const confirmed = (text) => analyse(text).points
+  .filter((point) => point.status === 'confirmed' && point.category === 'deliverable')
+  .map((point) => point.label.toLowerCase());
+
+test('excluded items are never confirmed', () => {
+  assert.deepEqual(confirmed('I do not need a logo, only a website.'), ['a website']);
+  assert.deepEqual(confirmed('Website chahiye, blog nahi chahiye'), ['website']);
+  assert.deepEqual(confirmed('Nahi chahiye brochure; logo chahiye.'), ['logo']);
+  assert.deepEqual(confirmed('The logo is not required; we need a website.'), ['a website']);
+  assert.deepEqual(confirmed('Need a logo. The logo is out of scope, but we need a website.'), ['a website']);
+  assert.deepEqual(confirmed('I need a website. No blog please.'), ['a website']);
+  const excludedFeature = analyse('We need a website with a shopping cart, but we do not want the shopping cart.');
+  const cartFeature = excludedFeature.points.find((point) => point.category === 'feature' && /shopping cart/i.test(point.label));
+  assert.ok(cartFeature);
+  assert.notEqual(cartFeature.status, 'confirmed');
+
+  const excludedHinglishFeature = analyse('Need a website with a shopping cart; shopping cart nahi chahiye.');
+  const hinglishCart = excludedHinglishFeature.points.find((point) => point.category === 'feature' && /shopping cart/i.test(point.label));
+  assert.ok(hinglishCart);
+  assert.notEqual(hinglishCart.status, 'confirmed');
+});
+
+test('unlabelled speakers are never guessed', () => {
+  assert.deepEqual(confirmed('Priya: I can build 5 pages for 60k\nRahul: ok, need a website'), []);
+  const oneNamedSpeaker = analyse('Rahul: Need a website.\nRahul: Add a contact form.');
+  assert.equal(oneNamedSpeaker.chat.clientTurnCount, 0);
+  assert.equal(oneNamedSpeaker.chat.unassignedTurnCount, 2);
+  assert.equal(oneNamedSpeaker.points.length, 0);
+
+  const email = decodeEmlForAnalysis([
+    'From: Rahul <rahul@example.test>',
+    'To: Priya <priya@example.test>',
+    'Subject: Website request',
+    'Content-Type: text/plain; charset=UTF-8',
+    '',
+    'Need a website.',
+  ].join('\r\n'));
+  const result = analyse(email);
+  assert.equal(result.chat.clientTurnCount, 0);
+  assert.equal(result.chat.unassignedTurnCount, 1);
+  assert.equal(result.points.length, 0);
+});
+
+test('request text after "Thanks" is kept, not mistaken for a signature', () => {
+  assert.ok(confirmed('Hi,\nI need a logo.\nThanks\nI also need a brochure.').includes('a brochure'));
+  const result = analyse('Need a website.\nThanks,\nThe homepage should include clear pricing and a contact form.');
+  assert.ok(result.points.some((point) => point.category === 'deliverable' && /contact form/i.test(point.label)));
+});
+
+test('nested multipart .eml keeps its body and ignores attachments', () => {
+  const eml = 'From: a@x.com\nContent-Type: multipart/mixed; boundary="a"\n\n--a\n'
+    + 'Content-Type: multipart/alternative; boundary="b"\n\n--b\n'
+    + 'Content-Type: text/plain\n\nI need a website.\n--b--\n--a\n'
+    + 'Content-Type: text/plain; name="attachment.txt"\n'
+    + 'Content-Disposition: attachment; filename="attachment.txt"\n\n'
+    + 'I also need an online store.\n--a--\n';
+  const decoded = decodeEmlForAnalysis(eml);
+  assert.match(decoded, /I need a website/);
+  assert.doesNotMatch(decoded, /online store/);
+});
+
+test('UTF-8 encoded .eml header words are decoded before role parsing', () => {
+  const eml = [
+    'From: =?UTF-8?Q?Rahul_=28client=29?= <rahul@example.test>',
+    'To: Priya <priya@example.test>',
+    'Subject: =?UTF-8?Q?Website_=E2=80=93_?= =?UTF-8?B?cmVxdWVzdA==?=',
+    'Content-Type: text/plain; charset=UTF-8',
+    '',
+    'Need a website.',
+  ].join('\r\n');
+  const text = decodeEmlForAnalysis(eml);
+  assert.match(text, /From: Rahul \(client\)/);
+  assert.match(text, /Subject: Website – request/);
+  const result = analyse(text);
+  assert.equal(result.chat.clientTurnCount, 1);
+  assert.ok(result.points.some((point) => point.category === 'deliverable' && /website/i.test(point.label)));
+});
+
+test('conversational headings do not become false chat speakers', () => {
+  const result = analyse('Hello team: Need a website.\nAnother thing: Please add a logo.');
+  assert.equal(result.chat.isChatLog, false);
+  assert.deepEqual(
+    result.points.filter((point) => point.category === 'deliverable').map((point) => point.label.toLowerCase()).sort(),
+    ['a logo', 'a website']
+  );
+});
+
+test('Hinglish lists keep both deliverables and content handoffs are responsibilities', () => {
+  const list = analyse('logo aur banner banana hai');
+  assert.deepEqual(
+    list.points.filter((point) => point.category === 'deliverable').map((point) => point.label.toLowerCase()).sort(),
+    ['banner', 'logo']
+  );
+  assert.ok(list.points.filter((point) => point.category === 'deliverable')
+    .every((point) => verifyQuote(point.quote, list.text)));
+
+  const handoff = analyse('content hum denge');
+  assert.equal(handoff.points.some((point) => point.category === 'deliverable'), false);
+  assert.ok(handoff.points.some((point) => point.category === 'responsibility' && /content hum denge/i.test(point.label)));
+});
+
+test('a negated WordPress preference is not emitted as a positive platform or deliverable', () => {
+  const result = analyse("We don't want WordPress.");
+  assert.equal(result.points.some((point) => point.label === 'Platform: WordPress'), false);
+  assert.equal(result.points.some((point) => point.category === 'deliverable' && point.status === 'confirmed'), false);
+  assert.ok(result.points.some((point) => point.category === 'constraint' && /don't want WordPress/i.test(point.label)));
+
+  const alternative = analyse('No WordPress, use Shopify.');
+  assert.equal(alternative.points.some((point) => point.label === 'Platform: WordPress'), false);
+  assert.ok(alternative.points.some((point) => point.label === 'Platform: Shopify'));
+});
+
+test('change-order removal is separate from additions and constraints', () => {
+  const baseline = analyse('We need a 5-page website and a logo.');
+  const delta = detectScopeCreep(baseline, 'We no longer need the logo.');
+  assert.equal(delta.newAsks.length, 0);
+  assert.equal(delta.scopeShifts.length, 0);
+  assert.equal(delta.removedItems.length, 1);
+  assert.equal(delta.removedItems[0].changeQuote.text, 'We no longer need the logo');
+  assert.ok(verifyQuote(delta.removedItems[0].changeQuote, delta.followUpText));
+  assert.match(buildScopeCreepReply(delta), /Removed from agreed scope: the logo/);
+
+  const addendum = buildChangeOrderAddendum(baseline, delta);
+  assert.equal(addendum.ok, true);
+  assert.match(addendum.text, /\nRemoved\n/);
+  assert.match(addendum.text, /“We no longer need the logo”/);
+  assert.equal(addendum.removedItems.length, 1);
+});
+
+test('milestone acceptance includes verified, clearly related client requirements and sign-off wording', () => {
+  const requirementAnalysis = analyse('Build a website that must work on mobile.');
+  const requirementPack = buildMilestonePack(requirementAnalysis);
+  const websiteCheck = requirementPack.deliverableCriteria.find(({ deliverable }) => /website/i.test(deliverable.label));
+  assert.ok(websiteCheck);
+  assert.match(websiteCheck.acceptance.text, /Client-stated check/);
+  assert.ok(websiteCheck.acceptance.text.includes('Build a website that must work on mobile.'));
+  assert.ok(websiteCheck.acceptance.clientRequirementQuotes.every((quote) => verifyQuote(quote, quote.sourceText)));
+
+  const followupRequirementPack = buildMilestonePack(analyse('Need a website. It must work on mobile.'));
+  const followupWebsiteCheck = followupRequirementPack.deliverableCriteria.find(({ deliverable }) => /website/i.test(deliverable.label));
+  assert.ok(followupWebsiteCheck.acceptance.text.includes('It must work on mobile.'));
+
+  const replyBaseline = analyse('Need a website.');
+  const replyUpdate = integrateClientReply(replyBaseline, 'The website must work on mobile.');
+  const replyPack = buildMilestonePack(replyUpdate.analysis);
+  const initialWebsiteCheck = replyPack.deliverableCriteria.find(({ deliverable }) =>
+    deliverable.sourceLabel === 'Initial client request' && /website/i.test(deliverable.label)
+  );
+  assert.ok(initialWebsiteCheck.acceptance.text.includes('The website must work on mobile.'));
+  assert.ok(initialWebsiteCheck.acceptance.clientRequirementQuotes.every((quote) => verifyQuote(quote, quote.sourceText)));
+
+  const scopedPack = buildMilestonePack(analyse('Need a website and a logo. The website must work on mobile.'));
+  const logoCheck = scopedPack.deliverableCriteria.find(({ deliverable }) => /logo/i.test(deliverable.label));
+  assert.ok(logoCheck);
+  assert.equal(logoCheck.acceptance.text.includes('The website must work on mobile.'), false);
+
+  const signoffPack = buildMilestonePack(analyse('Need a brochure. Done when the brochure folds to A4.'));
+  assert.ok(signoffPack.deliverableCriteria[0].acceptance.text.includes('Done when the brochure folds to A4'));
+
+  const itemSpecificSignoff = buildMilestonePack(analyse('Need a website and a logo. Done when the website works on mobile.'));
+  const websiteSignoff = itemSpecificSignoff.deliverableCriteria.find(({ deliverable }) => /website/i.test(deliverable.label));
+  const logoSignoff = itemSpecificSignoff.deliverableCriteria.find(({ deliverable }) => /logo/i.test(deliverable.label));
+  assert.ok(websiteSignoff.acceptance.text.includes('Done when the website works on mobile'));
+  assert.ok(logoSignoff);
+  assert.equal(logoSignoff.acceptance.text.includes('Done when the website works on mobile'), false);
+});
+
 
 FILE: tests/round3.test.js
 ----------------------------------------------------------------------------------------
@@ -11095,16 +11574,12 @@ function everyPointQuoteIsVerified(analysis) {
   }
 }
 
-test('Round 3 intake: named chat speakers keep only the first unlabelled client turn', () => {
-  const text = 'Rahul: need a website\nPriya: I will build 5 pages for 60k';
-  const result = analyse(text);
+test('Round 3 intake: unlabelled named speakers are never guessed', () => {
+  const result = analyse('Rahul: need a website\nPriya: I will build 5 pages for 60k');
   assert.equal(result.chat.isChatLog, true);
-  assert.equal(result.chat.clientTurnCount, 1);
-  assert.equal(result.chat.unassignedTurnCount, 1);
-  assert.equal(result.chat.hasAmbiguousSpeakers, true);
-  assert.ok(result.points.some((point) => point.category === 'deliverable' && /website/i.test(point.label)));
-  assert.equal(result.points.some((point) => /5 pages|60k/i.test(point.label)), false, 'unlabelled second speaker is not client-confirmed scope');
-  everyPointQuoteIsVerified(result);
+  assert.equal(result.chat.clientTurnCount, 0);
+  assert.equal(result.chat.unassignedTurnCount, 2);
+  assert.equal(result.points.length, 0);
 });
 
 test('Round 3 intake: explicit name-role and role-name labels exclude freelancer proposals', () => {
@@ -11132,7 +11607,7 @@ test('Round 3 intake: builder-only transcript produces no client-confirmed point
 });
 
 test('Round 3 intake: Slack-style name/timestamp blocks preserve client speaker and offsets', () => {
-  const text = 'Rahul\n10:15 AM\nNeed a 4-page website.\nPriya (freelancer)\n10:16 AM\nI will build 9 pages for 60k.';
+  const text = 'Rahul (client)\n10:15 AM\nNeed a 4-page website.\nPriya (freelancer)\n10:16 AM\nI will build 9 pages for 60k.';
   const result = analyse(text);
   assert.equal(result.chat.isChatLog, true);
   assert.equal(result.chat.format, 'slack');
@@ -11144,7 +11619,7 @@ test('Round 3 intake: Slack-style name/timestamp blocks preserve client speaker 
 
 test('Round 3 intake: email headers, quoted replies, and signatures are stripped without offset drift', () => {
   const text = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Website request',
     'Date: Tue, 10 Dec 2026 10:00:00 +0000',
@@ -11165,7 +11640,7 @@ test('Round 3 intake: email headers, quoted replies, and signatures are stripped
   assert.ok(result.points.some((point) => /\$500/.test(point.label)));
   everyPointQuoteIsVerified(result);
 
-  const signatureOnly = analyse('From: Rahul <rahul@example.test>\nTo: Priya <priya@example.test>\nSubject: Brief\n\nNeed a logo.\n\nRegards,\nRahul Sharma\n+91 90000 00000');
+  const signatureOnly = analyse('From: Rahul (client) <rahul@example.test>\nTo: Priya <priya@example.test>\nSubject: Brief\n\nNeed a logo.\n\nRegards,\nRahul Sharma\n+91 90000 00000');
   assert.ok(signatureOnly.chat.signatureLineCount >= 2);
   assert.equal(signatureOnly.points.some((point) => /90000|Rahul Sharma/i.test(point.label)), false);
 
@@ -11207,7 +11682,7 @@ test('Round 3 intake: email from an explicitly named freelancer cannot become cl
 
 test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, and base64 locally', () => {
   const quotedPrintable = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Website request',
     'Content-Type: text/plain; charset=UTF-8',
@@ -11222,7 +11697,7 @@ test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, an
   everyPointQuoteIsVerified(result);
 
   const multipartBase64 = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Request',
     'MIME-Version: 1.0',
@@ -11246,7 +11721,7 @@ test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, an
   everyPointQuoteIsVerified(analyse(plain));
 
   const htmlOnly = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: HTML request',
     'Content-Type: text/html; charset=UTF-8',
@@ -11450,7 +11925,7 @@ test('Change-order addendum: one-click content contains verified delta quotes an
   assert.ok(!buildChangeOrderAddendum(userPromoted, deltaAgainstUserEdit).text.includes('website — client quote'));
   assert.match(buildChangeOrderAddendum(userPromoted, deltaAgainstUserEdit).text, /No verified client-confirmed deliverable/);
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/sTierModules.test.js
 ----------------------------------------------------------------------------------------
@@ -11599,7 +12074,7 @@ test('Zero-Server Shareable URL Hash: both compressed (z1) and sync (u1) codecs 
   assert.equal(await decodeBriefHash('#brief=z1.not_valid_deflate_bytes!!!'), null);
   assert.equal(decodeBriefHashSync('#other=123'), null);
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/tones.test.js
 ----------------------------------------------------------------------------------------
@@ -11643,7 +12118,7 @@ test('unknown or empty tone falls back safely', () => {
   assert.ok(renderQuestionsText([], 'chat').length > 0);
   assert.ok(renderQuestionsText([], 'email').includes('[Client name]'));
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: tests/vagueTerms.test.js
 ----------------------------------------------------------------------------------------
@@ -11693,7 +12168,7 @@ test('overlap handling: longer phrase wins over inner words', () => {
   const inner = flags.filter((f) => f.start >= asap[0].start && f.end <= asap[0].end && f.canonical !== 'as soon as possible');
   assert.equal(inner.length, 0, 'no nested flags inside the phrase');
 });
-----------------------------------------------------------------------------------------
+
 
 FILE: vercel.json
 ----------------------------------------------------------------------------------------
@@ -11715,4 +12190,3 @@ FILE: vercel.json
     }
   ]
 }
-----------------------------------------------------------------------------------------
