@@ -2,7 +2,7 @@
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **Verification snapshot (2026-12-12):** `npm test` passes **141/141** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser end-to-end QA has not been performed. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
+> **Verification snapshot (2026-12-12):** `npm test` passes **142/142** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop and accessibility interactions remain unverified. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
 
 ---
 

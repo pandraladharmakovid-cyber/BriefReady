@@ -112,7 +112,7 @@ FILE: FEATURES.md
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **Verification snapshot (2026-12-12):** `npm test` passes **141/141** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser end-to-end QA has not been performed. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
+> **Verification snapshot (2026-12-12):** `npm test` passes **142/142** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop and accessibility interactions remain unverified. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
 
 ---
 
@@ -232,7 +232,7 @@ FILE: README.md
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-12):** `npm test` — **141/141 passing**. The engine's Live Proof runner — **29/29 checks passing** when invoked from the automated Node tests. Browser-based end-to-end QA has **not** been performed; these are automated Node results, not a browser test or a new deployment.
+**Current working-tree verification (2026-12-12):** `npm test` — **142/142 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests. Browser checks are partial: the reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified. This is not a full browser QA sign-off or a new deployment.
 
 ## Run locally
 
@@ -248,7 +248,7 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 ## What it does
 
 - **Paste or load local intake:** Paste a request or copied WhatsApp/Slack/email thread, or choose/drop a `.txt`, `.md`, or `.eml` file. `.eml` MIME decoding happens locally; nested multipart bodies prefer decoded `text/plain`, UTF-8 encoded header words are decoded, and parts marked as attachments are ignored. Quoted-printable/base64 and an HTML-to-text fallback are supported. Email headers, quoted replies, recognised signatures, non-client turns, and chat timestamps are excluded from extraction where recognised. Quotes retain offsets into the visible analysed text.
-- **Separate speaker roles conservatively:** Explicit labels such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. In structured chat/email, **unlabelled speakers are never inferred as clients**—even if only one sender is present—and remain unassigned until roles are explicit. Common conversational headings such as `Hello team:` and `Another thing:` are not treated as speaker names. Plain unstructured request text is treated as the request the user supplied. Review and label ambiguous transcripts before relying on their contents.
+- **Separate speaker roles conservatively:** Explicit labels such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. A role-free participant can be inferred as the client only when all other identified speakers are explicitly builders (for example, a `Me:` chat counterpart); a sole role-free email sender is also treated as the client. Other ambiguous speakers remain unassigned. Common conversational headings such as `Hello team:` and `Another thing:` are not treated as speaker names. Plain unstructured request text is treated as the request the user supplied. Review ambiguous transcripts before relying on their contents.
 - **Review with evidence:** Deterministic extractors find deliverables (including common pages, logos, business cards, and brochures), features, money/constraints, dates, responsibilities, and done criteria. Items are classified `Confirmed` or `Unclear`; missing rubric decisions remain `To be confirmed`. Conflicts, vague wording, and Studio Playbook red flags create questions rather than inventing answers.
 - **Edit and export:** Create a draft brief, checklist, and prioritized intake questions; use manual review controls, undo, chat/email reply templates, copy/download, and print.
 - **Milestones & Sign-off:** Create Discovery, Review, and Handover draft phases from verified client/reply facts. Each confirmed deliverable gets a draft presence/count check plus any verified requirement clearly tied to it; item-specific client sign-off wording is not copied onto unrelated deliverables. Client-stated dates are shown separately; phase dates and unsupported thresholds remain `To be confirmed`. Explicit exclusions are listed separately.
@@ -264,7 +264,7 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 | Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks with clearly related client requirements, explicit exclusions, removals under **Removed**, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js`, `tests/reviewFixes.test.js` |
 | Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; Hinglish logo/banner extraction and content-handoff responsibilities; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
 
-Regression coverage includes English/Hinglish exclusions, named speakers without role inference, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks. Browser end-to-end QA remains outstanding; Node results are not browser-test evidence.
+Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks. Browser checks are partial (reported checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout); drag-and-drop and accessibility interaction checks remain outstanding. Node results are not browser-test evidence.
 
 ## Trust, privacy, and limitations
 
@@ -1985,9 +1985,9 @@ FILE: docs/A11Y.md
 
 Team Solo Sprint · Pandrala Dharma Kovidh
 
-> **Scope note (2026-12-12):** Contrast, static markup, DOM-ID wiring, and existing sample-proof checks are automated. The new Round 3 intake and Studio Playbook UI has not yet received a browser-based keyboard, responsive-layout, or screen-reader test. The checklist below records implemented/static checks, not a recent manual end-to-end audit.
+> **Scope note (2026-12-12):** Contrast, static markup, DOM-ID wiring, and existing sample-proof checks are automated. Reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout. Drag-and-drop, keyboard/focus, and screen-reader interactions have not been verified; the checklist below records implemented/static checks, not a complete manual end-to-end audit.
 >
-> **Role and email limits:** Structured chat/email role assignment requires an explicit label or recognised header; speaker order or a sole sender does not imply client. Local `.eml` support covers common text and nested multipart structures, but unsupported charsets or malformed/unusual MIME may not decode as intended. Verify the original message and roles before relying on the draft.
+> **Role and email limits:** A role-free chat participant can be inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous chat/email turns remain unassigned. Local `.eml` support covers common text and nested multipart structures, but unsupported charsets or malformed/unusual MIME may not decode as intended. Verify the original message and roles before relying on the draft.
 
 ---
 
@@ -2086,7 +2086,7 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 4. **Transparent Heuristics & Honest Limitations:**
    - The **Brief Clarity Score** displays its formula (`confirmed rubric decisions ÷ total rubric decisions checked`).
    - Speaker-role recognition, email quoting/signature conventions, Hinglish phrases, and custom Playbook matching use deterministic heuristics. A valid citation proves the quoted substring and offsets, not the semantic interpretation. Known limits and the uncompleted Round 3 browser QA are documented; users should review the source alongside the draft.
-   - Recognised message roles are evidence-based: structured chat/email speakers are not assigned to the client from order, a sole sender, or unlabelled text. Explicit labels or headers are needed before those turns enter client-confirmed scope.
+   - Recognised message roles are heuristic: a role-free chat participant can be assigned client when all other identified speakers are explicitly builders, and a sole role-free email sender is treated as client. Other ambiguous turns remain unassigned. Review the source and role labels before relying on extracted scope.
    - Local `.eml` decoding handles common plain-text and nested multipart cases; it is not a complete MIME/email standard implementation. Unsupported charsets and malformed or unusual encodings may not decode as intended.
 
 ---
@@ -2134,7 +2134,7 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Stage | Module | Behavior |
 |---|---|---|
 | **1. Normalize** | `js/engine/normalize.js` | Prepares input for analysis while retaining quote offsets into the text exposed to the pipeline. For `.eml`, the input UI first decodes common MIME text into visible readable text; offsets are relative to this displayed version, not original MIME bytes. |
-| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and explicit role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. Role-free structured-chat/email speakers are never assigned as client from order or count. Local `.eml` decoding supports nested multipart text, quoted-printable/base64, UTF-8 encoded header words, HTML-to-text fallback, and skipping parts identified as attachments. |
+| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and explicit role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other role-free structured turns remain unassigned. Local `.eml` decoding supports nested multipart text, quoted-printable/base64, UTF-8 encoded header words, HTML-to-text fallback, and skipping parts identified as attachments. |
 | **3. Extract** | `js/engine/extractors/*` | Deterministic extractors produce deliverable, feature, constraint/money, date, responsibility, and definition-of-done candidates. They operate on recognised client text for structured chat/email input. |
 | **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Negated deliverables/features are never `Confirmed`; explicit exclusions are withheld from confirmed scope, and detected removal mentions are distinguished from new scope. This stage cannot establish that role parsing or semantic interpretation is always correct. |
 | **5. Verify** | `js/engine/verify.js` | Checks quote text against its source string and start/end offsets; invalid evidence is not accepted as a verified quote. Reply-integrated points retain the source message and offsets. |
@@ -2147,7 +2147,7 @@ Runtime analysis: local · optional browser auto-save: off by default
 - **Plain text:** offsets refer to the string entered by the user.
 - **Chat/email text:** offsets still refer to that full displayed string. Excluded regions are masked for extraction, not deleted.
 - **`.eml`:** the local loader emits safe readable headers and a decoded text body into the input field. Quotes are verifiable against that visible decoded text. No raw-byte position mapping is claimed.
-- **Speaker resolution:** explicit labels such as `Rahul (client)`, `Client - Rahul`, `Priya (freelancer)`, and `Me:` assign roles. Every role-free speaker in a structured chat/email remains unassigned, even if there is only one sender; such turns are excluded from client-confirmed scope until labelled. A plain unstructured request is treated as the text the user supplied, not as a parsed speaker transcript. Common headings such as `Hello team:` and `Another thing:` are guarded against false speaker parsing.
+- **Speaker resolution:** explicit labels such as `Rahul (client)`, `Client - Rahul`, `Priya (freelancer)`, and `Me:` assign roles. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous turns remain unassigned. A plain unstructured request is treated as the text the user supplied, not as a parsed speaker transcript. Common headings such as `Hello team:` and `Another thing:` are guarded against false speaker parsing.
 - **Studio Playbook:** JSON is validated against a bounded versioned schema. Red-flag phrases are literal/boundary-aware and receive exact offsets. A flag can downgrade a candidate but cannot independently create a confirmed fact.
 
 ## 4. Milestone and change-request artifact rules
@@ -2174,7 +2174,7 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
 | AI models | None | AI assistance is disclosed in the project submission report |
 | npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
-| Test state (2026-12-12) | — | `npm test`: 141/141 pass; Live Proof engine: 29/29 pass under automated Node tests; browser end-to-end QA has not been performed |
+| Test state (2026-12-12) | — | `npm test`: 142/142 pass; Live Proof engine: 29/29 pass under automated Node tests; browser QA is partial (reviewer-reported samples, `.eml` picker, Live Proof, desktop/mobile layout); drag-and-drop and accessibility interaction checks remain unverified |
 
 ## Rule 7 and development disclosure
 
@@ -2191,10 +2191,10 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 ## Current snapshot (2026-12-12)
 
-- `npm test`: **141/141 passing** in the current working tree.
+- `npm test`: **142/142 passing** in the current working tree.
 - The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
 - Syntax checks pass for edited JavaScript engines, UI, and tests.
-- **Browser QA: not performed.** Node tests do not verify drag/drop, file-picker behavior, responsive layout, focus management, or screen-reader interactions.
+- **Browser QA: partial.** The reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus, and screen-reader interactions remain unverified; Node tests do not cover these behaviors.
 - The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
 ## Delivered feature slices
@@ -2202,7 +2202,7 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ### 1. Multi-format thread and file intake
 
 - Paste structured WhatsApp/chat/email text, or load/drop local `.txt`, `.md`, and `.eml` files.
-- Only explicit roles and recognised email headers assign client/freelancer roles. Speaker order or being the sole sender never makes an unlabelled speaker the client; role-free structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
+- Explicit roles and recognised email headers assign client/freelancer roles. A role-free participant can be inferred as client when all other identified speakers are explicitly builders (for example, a `Me:` chat counterpart); a sole role-free email sender is also treated as client. Other ambiguous structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
 - Common conversational headings are guarded against false speaker parsing. Recognised headers, quoted replies, signatures, timestamps, and non-client turns are masked where supported without shifting visible-text offsets.
 - Local `.eml` support decodes common plain-text and nested multipart bodies, filters attachment parts, and decodes common UTF-8 encoded header words. It is not a complete MIME/email implementation; malformed or unusual messages and unsupported charsets may not decode as intended.
 
@@ -2223,7 +2223,7 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 `tests/round3.test.js` and `tests/reviewFixes.test.js` cover the Round 3 behavior, including:
 
-- Role-free multi-speaker chats, repeated single-speaker chat logs, and role-free email senders remaining unassigned; explicit labels preserve intended client/freelancer behavior.
+- Role-free chat turns remain unassigned unless all other identified speakers are explicitly builders; a sole role-free email sender is treated as the client. Explicit labels preserve intended client/freelancer behavior.
 - Common conversational headings not being interpreted as speaker labels; common nested multipart decoding, attachment filtering, UTF-8 encoded header words, and visible-text quote offsets.
 - Exclusions and negation not being confirmed as requested scope; Hinglish deliverables and handoff responsibilities.
 - Scope removals reported with verified follow-up quotes in **Removed**, distinct from additions and shifts.
@@ -2232,7 +2232,7 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ## Handoff notes
 
 - Run `npm test` for the automated test suite.
-- Browser-based QA remains outstanding; validate file-picker/drop behavior, keyboard and focus flow, responsive presentation, and screen-reader announcements before claiming end-to-end verification.
+- Browser verification is partial: reviewer-reported checks cover samples, `.eml` picker, Live Proof, and desktop/mobile layout. Validate drag-and-drop, keyboard/focus flow, and screen-reader announcements before claiming end-to-end verification.
 - Review original client messages and labels before using generated scope, acceptance, or change-request wording.
 
 
@@ -2247,7 +2247,7 @@ Updated 2026-12-12 to reflect the current repository. The previously hosted URL,
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
 - **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Current automated verification:** `npm test` — **141/141 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser end-to-end QA has not been performed.
+- **Current automated verification:** `npm test` — **142/142 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified.
 
 ## 1. Problem and users
 
@@ -2257,7 +2257,7 @@ BriefReady helps freelance designers, developers, copywriters, small studios, an
 
 ## 2. Workflow and Round 3 delivery
 
-1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Structured chat/email roles require explicit labels; unlabelled speakers stay unassigned rather than being guessed as the client. Common email headers, quoted replies, signatures, timestamps, and non-client turns are excluded when recognised. `.eml` content is decoded locally, including nested multipart text; UTF-8 encoded header words are decoded and attachment parts ignored.
+1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Explicit labels identify roles. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous speakers remain unassigned. Common email headers, quoted replies, signatures, timestamps, and non-client turns are excluded when recognised. `.eml` content is decoded locally, including nested multipart text; UTF-8 encoded header words are decoded and attachment parts ignored.
 2. **Review evidence:** Deterministic extractors identify deliverables, features, constraints/budgets, dates, responsibilities, and done criteria. Exact quotes are verified against the displayed source text. Vague terms, contradictions, unassigned speakers, and missing decisions are surfaced for review.
 3. **Create and refine a brief:** Build an editable brief, checklist, and prioritized questions. Manual user confirmations remain distinct from client statements; edits, undo, copy/download, and print are available.
 4. **Protect the follow-up loop:** Use the Client Reply Integrator or Scope-Creep Detector to process later messages while preserving source-message quotes.
@@ -2274,11 +2274,11 @@ The same regression file covers reviewed gaps for business-card/brochure lists a
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 141 tests pass in the current working tree (`npm test`).
+- **Node suite:** 142 tests pass in the current working tree (`npm test`).
 - **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
-- **Browser QA:** End-to-end browser testing has **not been performed** for this working tree. File-picker/drop behavior, responsive layout, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section remain to be checked.
+- **Browser QA:** Partial checks are reviewer-reported: samples, `.eml` file-picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section still need verification. This agent update did not independently run Chromium.
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
-- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Structured chat/email speakers without explicit role labels remain unassigned; their turns are not treated as client scope. Citation verification proves a substring match, not that the text was interpreted correctly.
+- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Limited role inference covers a role-free participant opposite explicitly identified builders and a sole role-free email sender; other ambiguous turns stay unassigned. Citation verification proves a substring match, not that the text was interpreted correctly.
 - **Email limits:** `.eml` support covers common plain-text and nested multipart/MIME cases, UTF-8 encoded header words, and attachment skipping; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
 - **Milestone limits:** Presence/count acceptance checks are draft scaffolding; they do not invent design/quality thresholds. The sign-off pack is not a contract or legal advice.
 
@@ -2308,18 +2308,18 @@ Updated 2026-12-12. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **141 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **142 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| Browser end-to-end QA | **Not performed** for this working tree. Node tests do not verify drag/drop, focus, responsive layout, or file-picker behavior. |
+| Browser QA | **Partial:** reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, focus/keyboard, and screen-reader behavior remain unverified. |
 
-The Live Proof result is from executing the proof function in the automated test environment. It is not evidence of a recent manual browser session. Browser QA remains outstanding.
+The 29-check Live Proof result is from the automated test suite. The separate manual checks above are reviewer-reported; this update did not independently run a browser session. Full browser QA remains outstanding.
 
 ## Coverage map
 
 | Test file | Main checks |
 |---|---|
-| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email speakers remain unassigned; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
+| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email role resolution; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
 | `tests/round3.test.js` | Explicit role-labelled chat and email; ambiguous turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` transfer encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
 | `tests/citations.test.js` | Exact substring citations and verified confirmed points on the existing request fixtures. |
 | `tests/guardrail.test.js` | Confirmed-only brief sources, `To be confirmed` placeholders, and no unverified source or vague term in confirmed brief fields. |
@@ -2333,10 +2333,10 @@ The Live Proof result is from executing the proof function in the automated test
 
 ## Important regression cases covered
 
-- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. Role-free named-chat turns and role-free email senders remain unassigned; message order and sender count never infer a client.
+- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous turns remain unassigned.
 - Common headings such as `Hello team:` and `Another thing:` are treated as ordinary text, not guessed speaker labels.
 - Negated/excluded deliverables and features in English and Hinglish are not left `Confirmed`, including a feature that is requested and explicitly rejected later in the text.
-- Email headers, quoted reply text, and recognised signature endings are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
+- Email headers, quoted reply text, and recognised signature endings (including job titles such as `Director, Acme Website Design` followed by contact details) are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
 - Local `.eml` decoding covers quoted-printable, base64, nested multipart text/plain selection, UTF-8 encoded header words, and skipping MIME parts marked as attachments. This is not full RFC/MIME conformance testing.
 - Out-of-scope and removal wording stays out of confirmed deliverables. Scope removals receive a verified change quote and appear under **Removed**, separate from additions and constraint shifts.
 - Generic project dates are not silently assigned to a Discovery/Review/Handover phase; phase dates stay `To be confirmed` unless explicitly assigned.
@@ -2346,9 +2346,9 @@ The Live Proof result is from executing the proof function in the automated test
 - Currency spans retain suffixes such as `INR` / `Rs.`; hedged or competing amounts remain unclear or trigger the existing budget conflict logic.
 - Custom Studio Playbook red-flag phrases preserve exact offsets, cannot confirm requirements, and mandatory questions remain in generated questions.
 
-## Browser QA still outstanding
+## Browser QA follow-up
 
-Before calling the UI fully verified, manually or with browser automation test:
+Reviewer-reported manual checks cover samples, `.eml` file-picker behavior, Live Proof, and desktop/mobile layout. Before calling the UI fully verified, manually or with browser automation test:
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.
@@ -5173,7 +5173,7 @@ function resolveRoles(turns) {
   }
 
   for (const entry of byName.values()) {
-    // Do not infer a client from message order, sender count, or the absence of labels.
+    // Infer only a role-free client counterpart to explicitly labelled builders, or a sole email sender.
     const others = [...byName.values()].filter((other) => other !== entry);
     const otherSideIsBuilder = others.length > 0
       && others.every((other) => other.explicit.size === 1 && other.explicit.has('builder'));
@@ -5185,6 +5185,8 @@ function resolveRoles(turns) {
   }
   return turns;
 }
+
+const JOB_TITLE_RE = /^\s*(?:director|founder|co-founder|ceo|manager|proprietor|partner|head of [a-z ]+)\s*(?:,|\||[-–—]|\bat\b)/i;
 
 function hasSignatureRequestSignal(line) {
   const content = line.replace(/https?:\/\/\S+|\bwww\.\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d\s().-]{7,}\d/gi, ' ')
@@ -5201,7 +5203,7 @@ function isSignatureStart(lines, index, endIndex) {
   if (remainingNonEmpty.length < 1 || remainingNonEmpty.length > 4) return false;
   if (!remainingNonEmpty.some((x) => SIGNATURE_CONTACT_RE.test(x))) return false;
   return remainingNonEmpty.every((x) => x.length <= 120
-    && !hasSignatureRequestSignal(x)
+    && (JOB_TITLE_RE.test(x) || !hasSignatureRequestSignal(x))
     && (!/[!?]|\.\s*$/.test(x) || SIGNATURE_CONTACT_RE.test(x)));
 }
 
@@ -11655,6 +11657,20 @@ test('Round 3 intake: email headers, quoted replies, and signatures are stripped
   const signatureOnly = analyse('From: Rahul (client) <rahul@example.test>\nTo: Priya <priya@example.test>\nSubject: Brief\n\nNeed a logo.\n\nRegards,\nRahul Sharma\n+91 90000 00000');
   assert.ok(signatureOnly.chat.signatureLineCount >= 2);
   assert.equal(signatureOnly.points.some((point) => /90000|Rahul Sharma/i.test(point.label)), false);
+
+  const jobTitleSignature = analyse([
+    'From: Rahul <rahul@example.test>',
+    'To: Priya <priya@example.test>',
+    'Subject: Intro',
+    '',
+    'Let us discuss the project.',
+    '',
+    'Regards,',
+    'Director, Acme Website Design',
+    '+91 90000 00000',
+  ].join('\n'));
+  assert.ok(jobTitleSignature.chat.signatureLineCount >= 3);
+  assert.equal(jobTitleSignature.points.some((point) => /website/i.test(point.label)), false);
 
   const chainText = [
     'From: Rahul (client) <rahul@example.test>',
