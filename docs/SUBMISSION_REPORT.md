@@ -1,99 +1,58 @@
-# BriefReady — Complete Submission Report & Judge Guide
+# BriefReady — Submission Report & Judge Guide
 
-- **Project Title:** BriefReady — Project Brief Review
-- **Team Name:** Solo Sprint (Team Size: 1)
-- **Team Leader & Sole Builder:** Pandrala Dharma Kovidh
-- **Live Deployed Application:** https://briefready-kappa.vercel.app/
-- **Public Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Automated Verification:** **115 / 115 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI) + **29 / 29 live in-browser proof checks**
+Updated 2026-12-12 to reflect the current repository. The previously hosted URL, if available, may not include these un-deployed working-tree changes.
 
----
+- **Project:** BriefReady — Project Brief Review
+- **Team:** Solo Sprint (team size 1)
+- **Team leader / sole builder:** Pandrala Dharma Kovidh
+- **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
+- **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
+- **Current automated verification:** `npm test` — **131/131 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run.
 
-## 1. Problem, Affected Users & Why Existing Tools Fail
+## 1. Problem and users
 
-### The Problem
-Freelancers and small teams regularly receive project requests as a 1–3 sentence WhatsApp chat, DM, or email — for example:
-> *"Build a modern website quickly."*
+Freelancers and small studios often receive informal requests through chat or email. Page counts, features, dates, budget, content ownership, and acceptance criteria can be left unstated. Guessing creates avoidable rework and scope disputes.
 
-That message omits page count, functional requirements, content ownership, budget, exact deadline, and definition of done. When a builder guesses those details (or uses a generative AI chatbot that fills gaps with plausible-sounding inventions), client and builder proceed with conflicting expectations — resulting in unpaid rework, scope disputes, and lost trust.
+BriefReady helps freelance designers, developers, copywriters, small studios, and early-career builders turn a request into a reviewable draft brief. It extracts candidate requirements, cites the exact text it used, distinguishes confirmed wording from uncertain or missing decisions, and generates follow-up questions. The app is designed to avoid presenting unsupported details as client-confirmed facts; parser role and meaning assignments remain heuristic and require human review.
 
-### Target Users & Organisational Setting
-1. **Solo freelance designers, developers & copywriters** — replying under time pressure on WhatsApp/email with no formal BA/PM tooling; need an honest draft brief + sharp questions in under 60 seconds.
-2. **Small agencies & studios (2–10 people)** — handing off informal leads from sales to delivery; need one shared, zero-account view showing what the client actually confirmed vs. what is still open or scope creep.
-3. **Student & early-career freelancers** — learning which core decisions (scope, features, content owner, deadline, budget, DoD, platform, design direction) must be settled before starting work.
+## 2. Workflow and Round 3 delivery
 
----
+1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Common email headers, quoted replies, signatures, timestamps, and non-client chat turns are excluded from extraction when recognised. `.eml` content is decoded locally to visible readable text before analysis.
+2. **Review evidence:** Deterministic extractors identify deliverables, features, constraints/budgets, dates, responsibilities, and done criteria. Exact quotes are verified against the displayed source text. Vague terms, contradictions, unassigned speakers, and missing decisions are surfaced for review.
+3. **Create and refine a brief:** Build an editable brief, checklist, and prioritized questions. Manual user confirmations remain distinct from client statements; edits, undo, copy/download, and print are available.
+4. **Protect the follow-up loop:** Use the Client Reply Integrator or Scope-Creep Detector to process later messages while preserving source-message quotes.
+5. **Create project artifacts:** The Milestones & Sign-off tab drafts Discovery, Review, and Handover phases; adds a testable presence/count check per verified deliverable; lists constraints, dates, responsibilities, explicit exclusions, and open decisions; and leaves unspecified phase dates/thresholds as `To be confirmed`. A detected delta can generate a proposed change-request addendum; costs, revised schedules, and approval remain for the parties to complete.
+6. **Customize studio review:** Import/export a local, versioned Studio Playbook JSON file with custom red-flag phrases and mandatory intake questions. Custom flags can cause a relevant candidate to be marked `Unclear`; they cannot confirm scope.
 
-## 2. Solution, Value Proposition & End-to-End Workflow
+| Round 3 improvement | Main files | Focused evidence |
+|---|---|---|
+| Multi-format intake and role-aware thread parsing | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js` covers explicit/ambiguous speaker roles, common email quote/signature handling, `.eml` transfer encodings, and quote offsets. |
+| Milestone, acceptance-criteria, and change-order pack | `js/engine/milestones.js`, `js/ui/powerSuite.js` | `tests/round3.test.js` checks verified source provenance, per-deliverable checks, client dates, exclusions, open values, and detector-backed addendum quotes. |
+| Hinglish support and Studio Playbooks | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `js/engine/classify.js`, `js/engine/questions.js` | `tests/round3.test.js` covers Hinglish/money phrases, versioned JSON validation/round-trip, custom phrase offsets, candidate downgrades, and mandatory questions. |
 
-**Value Proposition:** *BriefReady turns a vague client message into a citation-verified draft brief, checklist, and prioritised client questions — and is structurally incapable of presenting assumptions as facts.*
+The same regression file covers reviewed gaps for business-card/brochure lists and common named pages. The existing Power Suite also includes contradiction checks, client reply integration, scope detection, project-type templates, a shareable URL-fragment view, and an engine proof runner.
 
-### Complete End-to-End Workflow
-1. **Paste & Choose Optional Lens (Step 1):** Paste one client request or multi-speaker WhatsApp/DM chat log (or click any of **7 realistic presets**, including the official prompt `"Build a modern website quickly."` and **`Sample · WhatsApp / Hinglish`**). Speaker-split chat logs automatically isolate client turns from builder (`Me:`/`Freelancer:`) messages while preserving exact substring offsets.
-2. **Honest Review & Contradiction Radar (Step 2):**
-   - Every extracted requirement is classified **Confirmed**, **Unclear**, or **Missing** with a clean, exact substring quote (handling multi-count deliverables like `"3 logos and 2 banners"` + `"a website with 5 pages"`, decimal budgets like `"1.5 lakh"` / `"2.5k"`, and Hinglish phrases like `"kal tak"`, `"jaldi"`, `"shayad"`).
-   - **53 curated vague terms** (`modern`, `simple`, `quickly`, `ASAP`, `kal tak`, `jaldi`, `sasta`, etc.) show a one-line risk explanation + clarifying question.
-   - **Contradiction Radar** catches internal conflicts (`"due 15 March"` + `"needed next week"`, competing budgets `"$500"` vs `"up to $700"`, responsibility conflicts, `"WordPress"` + `"no WordPress"`, `"simple ... like Amazon"`) with dual clickable quotes and holds back contradicted brief sections as `To be confirmed`.
-3. **Edit, Ask & Export (Step 3):**
-   - Auto-generated **Draft Brief** (including **Definition of Done**) and **Deliverables Checklist** contain verified `Confirmed` items only; all unresolved sections display **`To be confirmed`**.
-   - Every field, checklist item, status (`✎ Confirmed by you`), and question is editable, tone-selectable (*Concise chat* vs *Formal email*), undoable (10 snapshots), copyable, downloadable (`.md` / `.txt`), and printable to PDF.
-4. **Follow-Up Protection, Reply Loop & Live Proof (Step 4 Power Suite):**
-   - **🔬 Live Proof & Self-Test:** Re-verifies every active citation & guardrail rule mathematically on screen and runs 25 benchmark assertions across all 15 sample fixtures live in the browser.
-   - **🛡️ Scope-Creep Detector:** Diffs any later client message against the agreed brief, quoting new unagreed asks & deadline/budget shifts, and drafts a polite scope-check reply.
-   - **💬 Client Reply Integrator:** Merges the client's answers to open questions, upgrading `Missing`/`Unclear` decisions to `Confirmed` with verified reply quotes, marking questions `✓ Answered`, and visibly raising the Clarity Score (`0% → 88%`).
-   - **🔗 Zero-Server Shareable Link:** Compresses the brief into `#brief=z1...` in the URL fragment (`CompressionStream('deflate-raw')`) so clients or teammates open a clean read-only view with zero server or database.
+## 3. Verification and boundaries
 
----
+- **Node suite:** 131 tests pass in the current working tree (`npm test`).
+- **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
+- **Browser QA:** The new file intake and Power Suite UI changes have not yet had end-to-end browser testing. File-picker/drop behavior, responsive layout, keyboard/focus behavior, and screen-reader announcements remain to be checked.
+- **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
+- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. If roles are not explicit, it may treat the first named speaker as the client and exclude later unknown speakers. Citation verification proves a substring match, not that the text was interpreted correctly.
+- **Email limits:** `.eml` support covers common plain-text/MIME cases; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
+- **Milestone limits:** Presence/count acceptance checks are draft scaffolding; they do not invent design/quality thresholds. The sign-off pack is not a contract or legal advice.
 
-## 3. Alignment With Official Judging Criteria (Round 2 & Round 3)
+See [TESTING.md](TESTING.md) for the full current coverage map and browser QA checklist, [PRIVACY.md](PRIVACY.md) for local-data handling, [A11Y.md](A11Y.md) for the existing static accessibility audit, and [ROUND3_ROADMAP.md](ROUND3_ROADMAP.md) for limits and possible future work.
 
-| Criterion | How BriefReady Delivers Full Marks |
-|---|---|
-| **Core Workflow End-to-End / Completeness** | All 6 official capabilities + **40/40 planned Round-1 features** + **6 S-Tier & Round-3 modules** work seamlessly with zero API keys, zero login, and zero network calls. |
-| **Technical Depth & Reliability** | 7-stage deterministic offset-preserving pipeline (`normalize → segment → extract → classify → verify → contradictions → guardrail`), **115/115 Node tests** in CI (Node 20 & 22), plus an interactive **29-check Live Proof runner** inside the UI. |
-| **The Three Named Improvements (A, B, C)** | **A:** 100% verified substring citations + click-to-locate across points, vague flags, rubric decisions, contradictions, chat turns, and replies. **B:** 53-term vague dictionary (English + Hinglish) with reasons & questions. **C:** Human-review controls (`✎ Edited by you`, `✎ Confirmed by you`, 10-step `↩ Undo`). |
-| **Usability & Real-World Fit** | Two-pane desktop / responsive mobile layout, semantic question deduplication, Chat vs Email tone templates, Scope-Creep protection, Reply Integration, WCAG 2.1 AA contrast (`5.19:1`–`16.46:1`), full keyboard shortcuts. |
-| **Documentation, Privacy & Roadmap** | Complete architecture, testing/defect log, CI-enforced privacy/security proof, WCAG AA audit, honest limitations, and post-event roadmap (`docs/*`). |
+## 4. Quick demo guide
 
----
+1. Paste or choose a sample request. Use a chat transcript with `Rahul (client):` and `Priya (freelancer):` to show role isolation; inspect the original text beside its citations.
+2. Drop a small `.eml` containing a plain-text body and a quoted reply; confirm the visible decoded text and that the old quoted proposal is not extracted as current client scope.
+3. Open **Milestones & Sign-off**. Show each verified deliverable's draft check, the separate client-stated date list, explicit out-of-scope wording, and `To be confirmed` phase dates.
+4. Open **Scope-Creep Detector**, analyse a follow-up with a new ask, and generate the proposed change-request addendum. Point out that fee and schedule impact are not inferred.
+5. Open **Studio Playbook**, add/export or import a JSON file with a red-flag phrase and mandatory question, then verify that the flag downgrades a candidate and the question appears in the intake list.
+6. Run `npm test`; report the live result rather than assuming browser behavior has also been verified.
 
-## 4. Known Limitations & Realistic Future Roadmap
+## 5. Contribution and tooling disclosure
 
-### Honest Known Limitations
-1. **English-first rule-based extraction:** Unusual idiomatic phrasing or non-English requests can cause an item to be missed (`Missing`) or conservatively marked `Unclear`. By architectural design, a parser miss can **never** fabricate a false `Confirmed` fact in the brief, and users are reminded to read the highlighted original beside the draft.
-2. **Heuristic Clarity Score:** Measures the proportion of rubric decisions settled with verified quotes (`confirmed ÷ total rubric decisions`); displayed transparently with its formula rather than presented as a black-box AI confidence score.
-3. **URL `#hash` size ceiling for huge threads:** Very long briefs stay well under ~2 KB compressed, though unusually large edited essays would approach browser URL length limits (mitigated by `.md`/`.txt`/PDF export).
-
-### Future Roadmap (Post-Event)
-- Browser extension analysing messages directly inside Gmail, WhatsApp Web, and Slack with the same local zero-network engine.
-- Regional/code-switched lexicons (Hinglish, Hindi, Telugu, Spanish) mapped onto the offset-verified pipeline.
-- Custom local studio playbooks for agency-specific vague terms and mandatory intake questions.
-- Optional clearly labelled local-model (WebGPU) question assistant whose outputs still pass through `verify.js` and `guardrail.js`.
-
----
-
-## 5. Individual Contribution Statement (Rule 14) & Tool Disclosure (Rule 7)
-
-### Participant & Contribution Details
-| Field | Details |
-|---|---|
-| **Team Name** | Solo Sprint |
-| **Team Size** | 1 (single-member team) |
-| **Participant / Team Leader** | **Pandrala Dharma Kovidh** |
-| **Role & Personal Contribution** | **100% sole contributor and owner** across problem research, Round 1 plan, system architecture, 7-stage deterministic parser & guardrail logic, 44-term vague lexicon, contradiction/scope-creep/reply-integration engines, responsive accessible UI, 100-test automated verification suite, documentation, and deployment. |
-
-### External Services, Libraries, Templates & AI Assistance Disclosure (Rule 7 & Submission Integrity)
-- **Runtime APIs / AI Models / Third-Party Libraries / Starter Templates:** **None.** All shipped HTML, CSS, JavaScript, lexicons, and test suites are custom-built with zero external dependencies and zero network requests.
-- **Static Hosting & CI:** GitHub Repository, GitHub Actions (`ci.yml`, `deploy-pages.yml`), and GitHub Pages / Vercel static hosting.
-- **AI & Development Tooling Disclosure:** In line with General Rule 7 and Submission Integrity, Google Gemini and Anthropic Claude were used during Round 1 planning/proofreading (disclosed in Round 1), and AI coding/documentation assistance (including Arena.ai Agent Mode) was used during the official build window to accelerate implementation, edge-case testing, and documentation. Every architectural choice, rule, guardrail invariant, and test case was directed, reviewed, verified, and owned by **Pandrala Dharma Kovidh**.
-
----
-
-## 6. Quick 90-Second Live Demo Script for Judges
-
-1. **Click `Sample · Official prompt`** (*"Build a modern website quickly."*) → Point out that **only `website`** enters the Draft Brief; `modern` and `quickly` are flagged with risk reasons, 5 brief fields stay `To be confirmed`, and clicking any quote flashes it in the original request (**Named Improvements A & B**).
-2. **Click `Sample · Contradictions`** → Show the **Contradiction Radar** catching `"15 March 2027"` vs `"next week"` and `"WordPress"` vs `"no WordPress"`, holding back Timeline & Constraints as `To be confirmed`.
-3. **Click `✓ Confirm by you` on any unclear item, then click `↩ Undo`** → Show human provenance badges (`✎ Confirmed by you`) kept separate from client words (**Named Improvement C**).
-4. **In Step 4, click `💬 Client Reply Integrator` → `Load & apply sample client reply`** → Watch open questions turn **`✓ Answered`** with cited reply quotes and Brief Clarity jump from low to high!
-5. **Click `🛡️ Scope-Creep Detector` → `Load sample follow-up`** → Watch BriefReady catch unagreed follow-up asks (`online store`, `blog`, `booking system`) with verified quotes and generate a polite scope-check reply.
-6. **Click `🔬 Live Proof & Tests` in the header** → Watch all **29/29 engine & tamper-proof checks** pass live on screen in milliseconds, then click **`🔗 Share link`** to preview the zero-server `#brief=z1...` read-only client view!
+The repository's existing project disclosure identifies Pandrala Dharma Kovidh as the sole contributor. Runtime code has no external API or AI-model dependency. AI coding/documentation assistance, including Arena.ai Agent Mode, was used during development; product decisions, rules, and test review remain the contributor's responsibility. Static hosting, GitHub, GitHub Actions, Node.js, and browser-local APIs are development/deployment tools rather than analysis services.

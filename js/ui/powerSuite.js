@@ -1,15 +1,20 @@
 /**
  * Tier S Power Suite UI (`#pane-power`) + Shared Read-Only Brief Banner:
- *   Tab 1 (`proof`) — Live Citation Substring Verifier + 28-Check In-Browser Benchmark Suite
+ *   Tab 1 (`proof`) — Live Citation Substring Verifier + 29-Check Engine Benchmark Suite
  *   Tab 2 (`scope`) — Scope-Creep & Follow-Up Delta Detector + Polite Scope-Check Reply Copy
  *   Tab 3 (`reply`) — Client Reply Integrator & Multi-Message Thread Tracker
  *   Tab 4 (`share`) — Zero-Server Shareable Brief Link (`#brief=...` URL fragment)
+ *   Tab 5 (`milestones`) — Verified phases, draft acceptance checks, out-of-scope list, change order
+ *   Tab 6 (`playbook`) — Local Studio Playbook editor + JSON import/export
  */
 import { el, clear, h, span, btn } from '../utils/dom.js';
 import { getState, set, applyClientReply } from '../state.js';
 import { verifyAnalysisLive, runLiveSelfTestSuite } from '../engine/proof.js';
 import { detectScopeCreep, buildScopeCreepReply } from '../engine/scopeCreep.js';
+import { buildMilestonePack, renderMilestonePackMarkdown, buildChangeOrderAddendum } from '../engine/milestones.js';
 import { encodeBriefHash, encodeBriefHashSync, decodeBriefHash } from '../utils/shareHash.js';
+import { validateStudioPlaybook, createStudioPlaybookJson, EMPTY_STUDIO_PLAYBOOK } from '../data/playbooks.js';
+import { downloadFile } from '../utils/download.js';
 import { SAMPLE_FOLLOW_UP, SAMPLE_CLIENT_REPLY } from '../data/samples.js';
 import { copyText } from '../utils/clipboard.js';
 import { showToast } from './toast.js';
@@ -19,8 +24,11 @@ let latestSelfTestReport = null;
 let followUpDraft = '';
 let replyDraft = '';
 let lastReplySummary = null;
+let changeOrderDraft = '';
+let changeOrderBaseText = '';
+let changeOrderFollowUp = '';
 
-export function mountPowerSuite({ onPersist }) {
+export function mountPowerSuite({ onPersist, onPlaybookChange }) {
   const tabsHost = el('power-tabs');
   if (tabsHost) {
     const tabButtons = Array.from(tabsHost.querySelectorAll('.power-tab'));
@@ -86,8 +94,9 @@ export function mountPowerSuite({ onPersist }) {
   checkIncomingHash();
   window.addEventListener('hashchange', checkIncomingHash);
 
-  // Store persistence callback for client replies
+  // Store callbacks for the reply and local Studio Playbook panels
   mountPowerSuite.onPersist = onPersist;
+  mountPowerSuite.onPlaybookChange = onPlaybookChange;
 }
 
 export function switchPowerTab(tabId) {
@@ -123,6 +132,8 @@ export function renderPowerSuite(state) {
   else if (tab === 'scope') renderScopeTab(host, state);
   else if (tab === 'reply') renderReplyTab(host, state);
   else if (tab === 'share') renderShareTab(host, state);
+  else if (tab === 'milestones') renderMilestonesTab(host, state);
+  else if (tab === 'playbook') renderPlaybookTab(host, state);
 }
 
 /* ---------------- TAB 1: LIVE PROOF & SELF-TEST ---------------- */
@@ -314,6 +325,23 @@ function renderScopeTab(host, state) {
     const ok = await copyText(replyPreview.value);
     showToast(ok ? '✓ Scope-check reply copied!' : 'Copy failed — select text manually.');
   }));
+  if (delta.totalDeltaCount > 0) {
+    copyRow.appendChild(btn('🧾 Create change-request addendum', 'btn btn-small', async () => {
+      const addendum = buildChangeOrderAddendum(state.analysis, delta);
+      if (!addendum.ok) {
+        showToast('No verified scope changes are available for an addendum.');
+        return;
+      }
+      changeOrderDraft = addendum.text;
+      changeOrderBaseText = state.analysis.text;
+      changeOrderFollowUp = delta.followUpText;
+      switchPowerTab('milestones');
+      const copied = await copyText(changeOrderDraft);
+      showToast(copied
+        ? 'Change-request addendum generated and copied. Review the draft before sending.'
+        : 'Change-request addendum generated below — select and copy it manually.');
+    }));
+  }
   matchBox.appendChild(copyRow);
 
   grid.appendChild(matchBox);
@@ -538,4 +566,352 @@ function renderSharedBanner(state) {
 
   grid.appendChild(qaCol);
   banner.appendChild(grid);
+}
+
+/* ---------------- TAB 5: MILESTONES, SIGN-OFF & CHANGE ORDERS ---------------- */
+
+function renderMilestonesTab(host, state) {
+  host.appendChild(h('p', 'list-lead', '🧭 Milestone and sign-off pack — Discovery, Review, and Handover phases built from exact client/reply citations. Phase dates stay To be confirmed; client-stated project dates are listed separately without guessing a phase assignment.'));
+  if (!state.analysis) {
+    host.appendChild(h('p', 'pane-hint', 'Analyse a request first. This pack uses only verified client/reply facts; user-promoted assumptions are kept out of client-confirmed scope.'));
+    return;
+  }
+
+  const pack = buildMilestonePack(state.analysis);
+  const disclaimer = h('div', 'milestone-disclaimer');
+  disclaimer.setAttribute('role', 'note');
+  disclaimer.textContent = pack.disclaimer;
+  host.appendChild(disclaimer);
+
+  const actions = h('div', 'copy-row');
+  actions.appendChild(btn('📋 Copy sign-off pack', 'btn btn-primary btn-small', async () => {
+    const ok = await copyText(renderMilestonePackMarkdown(pack));
+    showToast(ok ? 'Draft sign-off pack copied.' : 'Copy failed — select the generated text below.');
+  }));
+  actions.appendChild(btn('⬇ Download sign-off pack (.md)', 'btn btn-small', () => {
+    const ok = downloadFile('briefready-milestone-signoff-draft.md', renderMilestonePackMarkdown(pack), 'text/markdown;charset=utf-8');
+    showToast(ok ? 'Draft sign-off pack downloaded.' : 'Could not download the pack.');
+  }));
+  host.appendChild(actions);
+
+  const milestones = h('div', 'milestone-grid');
+  for (const milestone of pack.milestones) {
+    const card = h('section', 'proof-box milestone-card');
+    card.appendChild(h('h3', '', milestone.name));
+    card.appendChild(h('p', 'milestone-date', `Date / target: ${milestone.date}`));
+    card.appendChild(h('p', '', milestone.purpose));
+    card.appendChild(h('p', 'milestone-acceptance', `Phase acceptance: ${milestone.acceptance}`));
+
+    if (milestone.deliverables.length) {
+      const itemList = h('div', 'milestone-deliverables');
+      for (const { deliverable, acceptance } of milestone.deliverables) {
+        const item = h('article', 'milestone-item');
+        item.appendChild(h('strong', '', deliverable.label));
+        item.appendChild(h('p', 'quote', `Client wording (${deliverable.sourceLabel}): “${deliverable.quote.text}”`));
+        item.appendChild(h('p', '', acceptance.text));
+        item.appendChild(h('p', 'settings-hint', acceptance.clientApprovalThreshold));
+        itemList.appendChild(item);
+      }
+      card.appendChild(itemList);
+    } else if (milestone.id === 'review') {
+      card.appendChild(h('p', 'pane-hint', 'No verified client-confirmed deliverables yet — To be confirmed.'));
+    }
+    milestones.appendChild(card);
+  }
+  host.appendChild(milestones);
+
+  appendPackItems(host, 'Verified constraints & budget', pack.constraints, 'No verified constraint is available; To be confirmed.');
+  appendPackItems(host, 'Client-stated deadlines', pack.deadlines, 'No verified calendar deadline is available; phase dates remain To be confirmed.');
+  appendPackItems(host, 'Verified responsibilities', pack.responsibilities, 'No verified responsibility owner is available; To be confirmed.');
+
+  const outBox = h('section', 'proof-box milestone-list-box');
+  outBox.appendChild(h('h3', '', 'Explicit out-of-scope list'));
+  if (pack.outOfScope.length) {
+    const list = h('ul', 'proof-list');
+    for (const quote of pack.outOfScope) {
+      const li = h('li', 'proof-row');
+      li.appendChild(span('', `Client wording: “${quote.text}”`));
+      list.appendChild(li);
+    }
+    outBox.appendChild(list);
+  } else {
+    outBox.appendChild(h('p', 'pane-hint', 'No explicit client exclusion was detected. Confirm exclusions with the client; missing items are not silently treated as out of scope.'));
+  }
+  host.appendChild(outBox);
+
+  const openBox = h('section', 'proof-box milestone-list-box');
+  openBox.appendChild(h('h3', '', 'Open decisions — To be confirmed'));
+  const open = pack.openItems.filter((item) => item.status !== 'confirmed');
+  if (open.length) {
+    const list = h('ul', 'proof-list');
+    for (const item of open) {
+      const li = h('li', 'proof-row');
+      li.appendChild(span('', `${item.label}: ${item.question}`));
+      if (item.quote) li.appendChild(span('mono-tag', `“${item.quote.text}”`));
+      list.appendChild(li);
+    }
+    openBox.appendChild(list);
+  } else {
+    openBox.appendChild(h('p', 'pane-hint', 'No open rubric decisions were detected. Review the source before approval.'));
+  }
+  host.appendChild(openBox);
+
+  if (changeOrderDraft && (!state.scopeDelta
+    || state.scopeDelta.totalDeltaCount === 0
+    || state.analysis.text !== changeOrderBaseText
+    || state.scopeDelta.followUpText !== changeOrderFollowUp)) {
+    changeOrderDraft = '';
+    changeOrderBaseText = '';
+    changeOrderFollowUp = '';
+  }
+  const changeBox = h('section', 'proof-box milestone-list-box');
+  changeBox.appendChild(h('h3', '', 'Change-request addendum'));
+  changeBox.appendChild(h('p', 'settings-hint', 'When Scope-Creep Detection finds a verified new ask or shift, its one-click addendum appears here. It remains a draft for human review; no cost or date is inferred.'));
+  const addendumText = document.createElement('textarea');
+  addendumText.className = 'change-order-text';
+  addendumText.rows = 14;
+  addendumText.readOnly = true;
+  addendumText.setAttribute('aria-label', 'Generated draft change-request addendum');
+  addendumText.value = changeOrderDraft || 'No change request generated yet. Open the Scope-Creep Detector, paste a follow-up, and run detection first.';
+  changeBox.appendChild(addendumText);
+  if (changeOrderDraft) {
+    const changeActions = h('div', 'copy-row');
+    changeActions.appendChild(btn('📋 Copy addendum', 'btn btn-primary btn-small', async () => {
+      const ok = await copyText(changeOrderDraft);
+      showToast(ok ? 'Draft change-request addendum copied.' : 'Copy failed — select the text above.');
+    }));
+    changeActions.appendChild(btn('⬇ Download addendum (.md)', 'btn btn-small', () => {
+      const ok = downloadFile('briefready-change-request-draft.md', changeOrderDraft, 'text/markdown;charset=utf-8');
+      showToast(ok ? 'Draft change-request addendum downloaded.' : 'Could not download the addendum.');
+    }));
+    changeBox.appendChild(changeActions);
+  }
+  host.appendChild(changeBox);
+}
+
+function appendPackItems(host, title, items, emptyText) {
+  const box = h('section', 'proof-box milestone-list-box');
+  box.appendChild(h('h3', '', title));
+  if (!items.length) {
+    box.appendChild(h('p', 'pane-hint', emptyText));
+  } else {
+    const list = h('ul', 'proof-list');
+    for (const item of items) {
+      const li = h('li', 'proof-row');
+      li.appendChild(span('', `${item.label} — ${item.sourceLabel}`));
+      li.appendChild(span('mono-tag', `“${item.quote.text}”`));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+  }
+  host.appendChild(box);
+}
+
+/* ---------------- TAB 6: STUDIO PLAYBOOK ---------------- */
+
+function renderPlaybookTab(host, state) {
+  host.appendChild(h('p', 'list-lead', '🧩 Studio Playbook — add local red-flag phrases and mandatory intake questions, then export or import them as a versioned .json file. Custom flags are citation-verified and can downgrade a related candidate to Unclear; they never confirm facts.'));
+  host.appendChild(h('p', 'milestone-disclaimer', 'Private by design: the Playbook stays in this page session unless you explicitly turn on the existing opt-in auto-save. Import/export is a local file operation; nothing is uploaded.'));
+
+  const playbook = state.playbook || { ...EMPTY_STUDIO_PLAYBOOK, redFlagWords: [], mandatoryQuestions: [] };
+  const actions = h('div', 'copy-row');
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.accept = '.json,application/json';
+  importInput.hidden = true;
+  importInput.setAttribute('aria-label', 'Choose a Studio Playbook JSON file to import');
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 256 * 1024) throw new Error('Playbook JSON must be 256 KB or smaller.');
+      const parsed = JSON.parse(await file.text());
+      const result = validateStudioPlaybook(parsed);
+      if (!result.ok) throw new Error(result.errors[0] || 'Invalid Studio Playbook.');
+      applyStudioPlaybook(result.playbook);
+      showToast(`Imported “${result.playbook.name}” — ${result.playbook.redFlagWords.length} red flags and ${result.playbook.mandatoryQuestions.length} mandatory questions.`);
+    } catch (error) {
+      showToast(error instanceof SyntaxError ? 'That file is not valid JSON.' : (error.message || 'Could not import the Playbook.'));
+    } finally {
+      importInput.value = '';
+    }
+  });
+  actions.appendChild(btn('📥 Import .json', 'btn btn-small', () => importInput.click()));
+  actions.appendChild(btn('⬇ Export .json', 'btn btn-small', () => {
+    try {
+      const json = createStudioPlaybookJson(playbook);
+      const filename = `${playbook.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio-playbook'}.json`;
+      const ok = downloadFile(filename, json, 'application/json;charset=utf-8');
+      showToast(ok ? 'Studio Playbook exported as a local JSON file.' : 'Could not export the Playbook.');
+    } catch (error) {
+      showToast(error.message || 'Could not export the Playbook.');
+    }
+  }));
+  actions.appendChild(btn('↺ Reset Playbook', 'btn btn-small', () => {
+    applyStudioPlaybook({ ...EMPTY_STUDIO_PLAYBOOK, redFlagWords: [], mandatoryQuestions: [] });
+    showToast('Studio Playbook reset.');
+  }));
+  actions.appendChild(importInput);
+  host.appendChild(actions);
+
+  const metaForm = h('form', 'playbook-form');
+  metaForm.appendChild(h('h3', '', 'Playbook name'));
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.maxLength = 80;
+  nameInput.value = playbook.name || 'My Studio Playbook';
+  nameInput.setAttribute('aria-label', 'Studio Playbook name');
+  metaForm.appendChild(nameInput);
+  metaForm.appendChild(btn('Save name', 'btn btn-small', () => {
+    const result = validateStudioPlaybook({ ...playbook, name: nameInput.value });
+    if (!result.ok) return showToast(result.errors[0]);
+    applyStudioPlaybook(result.playbook);
+  }));
+  metaForm.addEventListener('submit', (event) => event.preventDefault());
+  host.appendChild(metaForm);
+
+  const flagBox = h('section', 'proof-box playbook-box');
+  flagBox.appendChild(h('h3', '', `Red-flag words (${playbook.redFlagWords.length}/50)`));
+  const flagForm = h('form', 'playbook-form');
+  flagForm.appendChild(h('p', 'settings-hint', 'A matching phrase is shown with your reason and question. Use literal text, not a regular expression.'));
+  const term = createPlaybookInput('Red-flag phrase', 'e.g. rush fee later', 'Phrase to flag');
+  const reason = createPlaybookInput('Why it is risky', 'Why should the studio review this wording?', 'Risk explanation');
+  const question = createPlaybookInput('Clarifying question', 'What should the client confirm?', 'Question for the client');
+  const priority = createPrioritySelect('Red-flag priority');
+  flagForm.append(term.label, reason.label, question.label, priority.label);
+  const addFlag = document.createElement('button');
+  addFlag.type = 'submit';
+  addFlag.className = 'btn btn-primary btn-small';
+  addFlag.textContent = 'Add red flag';
+  addFlag.disabled = playbook.redFlagWords.length >= 50;
+  flagForm.appendChild(addFlag);
+  flagForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const candidate = {
+      ...playbook,
+      redFlagWords: [...playbook.redFlagWords, {
+        term: term.input.value,
+        reason: reason.input.value,
+        question: question.input.value,
+        priority: priority.select.value,
+      }],
+    };
+    const result = validateStudioPlaybook(candidate);
+    if (!result.ok) return showToast(result.errors[0]);
+    applyStudioPlaybook(result.playbook);
+  });
+  flagBox.appendChild(flagForm);
+
+  if (playbook.redFlagWords.length) {
+    const list = h('div', 'playbook-list');
+    playbook.redFlagWords.forEach((entry, index) => {
+      const row = h('article', 'playbook-entry');
+      const head = h('div', 'card-head');
+      head.appendChild(h('strong', '', entry.term));
+      head.appendChild(span(`badge badge--prio-${entry.priority}`, entry.priority.toUpperCase()));
+      head.appendChild(btn('Remove', 'btn btn-small btn-icon', () => {
+        const result = validateStudioPlaybook({
+          ...playbook,
+          redFlagWords: playbook.redFlagWords.filter((_, i) => i !== index),
+        });
+        if (result.ok) applyStudioPlaybook(result.playbook);
+      }));
+      row.appendChild(head);
+      row.appendChild(h('p', '', entry.reason));
+      row.appendChild(h('p', 'settings-hint', `Ask: ${entry.question}`));
+      list.appendChild(row);
+    });
+    flagBox.appendChild(list);
+  } else {
+    flagBox.appendChild(h('p', 'pane-hint', 'No custom red flags yet. Built-in English and Hinglish terms still run as usual.'));
+  }
+  host.appendChild(flagBox);
+
+  const questionBox = h('section', 'proof-box playbook-box');
+  questionBox.appendChild(h('h3', '', `Mandatory intake questions (${playbook.mandatoryQuestions.length}/10)`));
+  const questionForm = h('form', 'playbook-form');
+  const mandatory = createPlaybookInput('Mandatory question', 'e.g. Who gives final approval?', 'Mandatory intake question');
+  const mandatoryPriority = createPrioritySelect('Question priority');
+  questionForm.append(mandatory.label, mandatoryPriority.label);
+  const addQuestion = document.createElement('button');
+  addQuestion.type = 'submit';
+  addQuestion.className = 'btn btn-primary btn-small';
+  addQuestion.textContent = 'Add mandatory question';
+  addQuestion.disabled = playbook.mandatoryQuestions.length >= 10;
+  questionForm.appendChild(addQuestion);
+  questionForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const candidate = {
+      ...playbook,
+      mandatoryQuestions: [...playbook.mandatoryQuestions, {
+        question: mandatory.input.value,
+        priority: mandatoryPriority.select.value,
+      }],
+    };
+    const result = validateStudioPlaybook(candidate);
+    if (!result.ok) return showToast(result.errors[0]);
+    applyStudioPlaybook(result.playbook);
+  });
+  questionBox.appendChild(questionForm);
+
+  if (playbook.mandatoryQuestions.length) {
+    const list = h('ol', 'playbook-question-list');
+    playbook.mandatoryQuestions.forEach((item, index) => {
+      const li = h('li', 'playbook-entry');
+      li.appendChild(span(`badge badge--prio-${item.priority}`, item.priority.toUpperCase()));
+      li.appendChild(span('', item.question));
+      li.appendChild(btn('Remove', 'btn btn-small btn-icon', () => {
+        const result = validateStudioPlaybook({
+          ...playbook,
+          mandatoryQuestions: playbook.mandatoryQuestions.filter((_, i) => i !== index),
+        });
+        if (result.ok) applyStudioPlaybook(result.playbook);
+      }));
+      list.appendChild(li);
+    });
+    questionBox.appendChild(list);
+  } else {
+    questionBox.appendChild(h('p', 'pane-hint', 'No Studio questions are required yet.'));
+  }
+  host.appendChild(questionBox);
+
+  const applied = state.analysis?.playbook;
+  const appliedLabel = applied
+    ? `Active for current analysis: ${applied.redFlagWords.length} custom red flag(s) and ${applied.mandatoryQuestions.length} mandatory question(s).`
+    : 'Your Playbook will be applied the next time you analyse a request.';
+  host.appendChild(h('p', 'milestone-disclaimer', appliedLabel));
+}
+
+function createPlaybookInput(labelText, placeholder, ariaLabel) {
+  const label = document.createElement('label');
+  label.className = 'playbook-field';
+  label.appendChild(h('span', '', labelText));
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 240;
+  input.placeholder = placeholder;
+  input.setAttribute('aria-label', ariaLabel);
+  label.appendChild(input);
+  return { label, input };
+}
+
+function createPrioritySelect(labelText) {
+  const label = document.createElement('label');
+  label.className = 'playbook-field playbook-priority';
+  label.appendChild(h('span', '', labelText));
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', labelText);
+  for (const value of ['high', 'medium', 'low']) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value[0].toUpperCase() + value.slice(1);
+    select.appendChild(option);
+  }
+  label.appendChild(select);
+  return { label, select };
+}
+
+function applyStudioPlaybook(playbook) {
+  if (mountPowerSuite.onPlaybookChange) mountPowerSuite.onPlaybookChange(playbook);
+  else set({ playbook });
 }

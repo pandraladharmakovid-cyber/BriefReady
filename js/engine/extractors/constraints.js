@@ -49,13 +49,24 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
       if (om[0].length === 0) openRe.lastIndex += 1;
     }
 
-    moneyHits.sort((a, b) => b.text.length - a.text.length || a.index - b.index);
-    const covered = [];
+    moneyHits.sort((a, b) => a.index - b.index || (b.index + b.text.length) - (a.index + a.text.length));
+    const mergedMoneyHits = [];
     for (const hit of moneyHits) {
+      const prev = mergedMoneyHits[mergedMoneyHits.length - 1];
       const hitEnd = hit.index + hit.text.length;
-      if (covered.some(([s, e]) => hit.index < e && hitEnd > s)) continue;
-      covered.push([hit.index, hitEnd]);
+      const prevEnd = prev ? prev.index + prev.text.length : -1;
+      if (prev && hit.index < prevEnd) {
+        // Complementary patterns can overlap: keep the union so currency suffixes
+        // such as “INR” are not lost after an amount (`Budget 50k INR`).
+        if (hitEnd > prevEnd) prev.text = st.slice(prev.index, hitEnd).trim();
+        prev.isOpen ||= hit.isOpen;
+        continue;
+      }
+      mergedMoneyHits.push({ ...hit });
+    }
 
+    for (const hit of mergedMoneyHits) {
+      const hitEnd = hit.index + hit.text.length;
       const label = hit.text.replace(/\s+/g, ' ');
       const localWindow = st.slice(Math.max(0, hit.index - 24), Math.min(st.length, hitEnd + 28));
       const isHedged = hit.isOpen

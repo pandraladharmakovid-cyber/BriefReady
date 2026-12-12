@@ -1,123 +1,50 @@
 # BriefReady — Project Brief Review
 
-> **Know what the client actually said.**
-> Paste one vague client request → get an honest, editable draft brief that separates **Confirmed · Unclear · Missing**, cites exact verified phrases from the client's message, flags vague terms and contradictions, tracks client replies, catches scope creep, and produces a deliverables checklist + prioritised questions.
-> **Zero guessing. Zero server. Zero runtime AI. 100% in your browser.**
+> **Know what the client actually said.** BriefReady turns a request, chat, or email into a cautious draft brief with exact quotes, uncertainty labels, open questions, and scope-change support.
 
-- **Live Deployed App (Vercel):** https://briefready-kappa.vercel.app/
-- **Team:** Solo Sprint (Team Size: 1) — **Pandrala Dharma Kovidh** (Team Leader & Sole Builder)
-- **Automated Verification:** **115 / 115 tests passing** (`npm test`, zero dependencies, Node 20 & 22 CI + **29-check** Live In-Browser Proof Runner)
-- **Master Judge Report:** [docs/SUBMISSION_REPORT.md](docs/SUBMISSION_REPORT.md)
+BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
----
+**Current working-tree verification (2026-12-12):** `npm test` — **131/131 passing**. The engine's Live Proof runner — **29/29 checks passing** when invoked from the automated Node tests. These figures describe the current repository test run, not a browser QA or a new deployment.
 
-## Quick Start (Zero Dependencies)
+## Run locally
+
+No package installation is required for tests or the static app.
 
 ```bash
-npm test     # runs all 115 automated tests using Node's built-in node:test runner
-npm start    # serves the static app locally at http://localhost:8080
+npm test
+python3 -m http.server 8080
 ```
 
-No `npm install`, no API keys, no `.env`, and no build step required (Node.js 18+). You can also open the deployed link directly on any phone or laptop.
+Then open `http://localhost:8080`. The optional `npm start` script uses `npx http-server` and may fetch that development server package if it is not already cached; the application itself has no runtime dependencies.
 
----
+## What it does
 
-## Why BriefReady Exists (Problem & Core Guarantee)
+- **Paste or load local intake:** Paste a request or copied WhatsApp/Slack/email thread, or choose/drop a `.txt`, `.md`, or `.eml` file. `.eml` MIME decoding happens locally; plain-text parts are preferred, with quoted-printable/base64 support and an HTML-to-text fallback. Email headers, quoted replies, signatures, non-client turns, and chat timestamps are excluded from extraction where recognised. Quotes retain offsets into the visible analysed text.
+- **Separate speaker roles conservatively:** Explicit labels such as `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. When names have no explicit role, the first speaker can be treated as the client and later unassigned speakers are excluded rather than confirmed. Ambiguous transcripts should be checked manually.
+- **Review with evidence:** Deterministic extractors find deliverables (including common pages, logos, business cards, and brochures), features, money/constraints, dates, responsibilities, and done criteria. Items are classified `Confirmed` or `Unclear`; missing rubric decisions remain `To be confirmed`. Conflicts, vague wording, and Studio Playbook red flags create questions rather than inventing answers.
+- **Edit and export:** Create a draft brief, checklist, and prioritized intake questions; use manual review controls, undo, chat/email reply templates, copy/download, and print.
+- **Milestones & Sign-off:** Create Discovery, Review, and Handover draft phases from verified client/reply facts. Each confirmed deliverable gets a testable draft presence/count check. Client-stated dates are shown separately; phase dates, unsupported thresholds, and absent details remain `To be confirmed` rather than assigning a project date to a phase. Explicit out-of-scope wording is listed separately.
+- **Change-request addendum:** After the existing Scope-Creep Detector finds a verified new ask or shift, create/copy/download a proposed addendum with exact follow-up quotes. Price, revised timing, and added-work acceptance terms are left `To be confirmed`; the draft is not an approval or contract.
+- **Studio Playbooks:** Add custom literal red-flag phrases and mandatory questions. Import/export a versioned local `.json` file. Custom flags are offset-verified and can downgrade related candidates to `Unclear`; they do not confirm facts. No upload occurs. Session state is temporary unless the existing opt-in browser auto-save is enabled.
+- **Existing Power Suite:** Client Reply Integrator, Scope-Creep Detector, contradiction checks, project-type templates, shareable brief link, and Live Proof/self-tests.
 
-Freelancers and small teams routinely receive informal chat or email requests such as *"Build a modern website quickly."* General AI chat tools fill the missing gaps with plausible-sounding inventions, causing unpaid rework and scope disputes when the client expected something else.
+## Round 3 implementation and regression coverage
 
-**BriefReady's architectural guarantee — structurally incapable of guessing:**
-1. **Only stated facts enter the brief:** Every `Confirmed` or `Unclear` item must carry an exact `[start, end)` character-offset slice verified by code (`text.slice(start, end) === quote.text`).
-2. **Conservative classification:** Conditional, subjective, or relative wording (`modern`, `simple`, `quickly`, `ASAP`, `next week`, `maybe`) is downgraded to `Unclear` — never `Confirmed`.
-3. **Separate Guardrail Gate:** `enforceGuardrail()` independently re-verifies every brief section; anything unverified or directly contradicted defaults to **`To be confirmed`**.
-4. **Human Oversight Kept Distinct:** User edits and manual promotions carry visible **`✎ Edited by you`** / **`✎ Confirmed by you`** badges so builder assumptions are never confused with the client's words.
-
----
-
-## Complete Feature Set Delivered
-
-### 1. All 40 Planned Core Features + Round-3 Parser Upgrades (100% Built)
-- **Step 1 — Paste & Inspect (`F1–F6`, `F37`, `F38`):** Single-paste box, **7 one-click realistic presets** (starting with the official prompt `"Build a modern website quickly."` plus **`Sample · WhatsApp / Hinglish`**), **speaker-aware WhatsApp/Slack/DM chat-log splitting** (isolates client turns, attaches `🗣 Speaker` badges, and ignores builder `Me:` questions & chat timestamps), live word/character counter, side-by-side highlighted original view, undoable workspace reset, opt-in local-only auto-save (off by default) with one-click data wipe.
-- **Step 2 — Honest Review (`F7–F20`, `F26`):** Deterministic extractors for singular/plural & multi-count deliverables (`"3 logos and 2 banners"`, `"a website with 5 pages"`), tidy verb-trimmed citations, decimal & Indian currency budgets (`"1.5 lakh"`, `"2.5k"`, `"Rs. 50,000"`), **Hinglish code-switched phrases** (`kal tak`, `parso tak`, `agle hafte`, `jaldi`, `fatafat`, `sasta`, `lagbhag`, `shayad`, `baad mein`), features, constraints, dates, and responsibilities; 3-status badges (`✓ Confirmed`, `? Unclear`, `✗ Missing`); click-to-locate citations; **53-entry vague-term risk dictionary** with reasons & questions; 8-decision core rubric; heuristic Brief Clarity meter with visible formula; status filters; manual reclassification (`Confirmed by user`).
-- **Step 3 — Editable Draft Brief & Export (`F21–F25`, `F27–F36`, `F39`, `F40`):** Confirmed-only draft brief with `To be confirmed` placeholders and full-clause Definition of Done, checkable deliverables checklist with add/remove, semantically deduplicated High/Medium/Low client questions with inline edit/reorder/delete, **Concise Chat** vs **Formal Email** tone templates, 10-state **Undo**, one-click copy, `.md`/`.txt` client-side download, print-to-PDF stylesheet, full keyboard/ARIA accessibility, and WCAG 2.1 AA verified contrast.
-
-### 2. The Three Named Improvements (Verified by Automated Tests & Live Demo)
-| # | Named Improvement | Implementation & Proof |
+| Improvement | Delivered behavior | Main code/tests |
 |---|---|---|
-| **A** | **Verified citations with click-to-locate** (`F6, F13, F14`) | 100% of cited quotes across points, vague flags, rubric decisions, contradictions, chat turns, and client replies are verified substrings at exact character offsets and highlight/scroll in the original text on click. |
-| **B** | **Vague-term risk explanations** (`F15, F16`) | Curated dictionary of **53 vague terms** (`>= 30` target, English + Hinglish), each showing a concrete one-line risk explanation and a specific clarifying question. |
-| **C** | **Human-review controls & provenance** (`F23, F26, F28`) | Inline editing (`✎ Edited by you`), reversible status reclassification (`✎ Confirmed by you`), and 10-snapshot Undo history (`↩ Undo`). |
+| Multi-format thread/file intake | Pasted chat/email, local `.txt`/`.md`/`.eml`, named role formats, quote/signature/header filtering, exact offsets, conservative handling of unknown speakers. | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `tests/round3.test.js` |
+| Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks, verified constraints/dates, explicit exclusions, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/ui/powerSuite.js`, `tests/round3.test.js` |
+| Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js` |
 
-### 3. S-Tier & Round-3 Differentiator Modules (Step 4 Power Suite)
-| Module | What It Solves | Key Files |
-|---|---|---|
-| **🔬 Live Proof & Self-Test Runner** | Click **Live Proof & Tests** in the header to mathematically verify every active citation & guardrail rule on screen and run a **29-check benchmark suite** across all 15 test fixtures + Round-3 checks live in the browser. | `js/engine/proof.js`, `js/ui/powerSuite.js` |
-| **💬 Speaker-Aware Chat Log & Hinglish Parser** | Splits pasted WhatsApp/DM logs by speaker (`[10:15 AM] Rahul:` vs `Me:`), ignores builder turns & chat header dates, and understands Hinglish timing/hedges (`kal tak`, `jaldi`, `sasta`, `lagbhag`, `shayad`, `baad mein`) as `Unclear` with verified quotes. | `js/engine/segment.js`, `js/data/lexicons.js`, `js/data/vagueTerms.js` |
-| **🛡️ Scope-Creep Detector** | Paste a follow-up client message → diffs it against your agreed brief, quoting **New Unagreed Asks** and **Timeline/Budget Shifts**, and generates a polite scope-check reply. | `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` |
-| **💬 Client Reply Integrator & Thread Tracker** | Paste the client's answers to your questions → settles open decisions with verified reply quotes, marks questions **✓ Answered**, preserves manual user edits, and climbs the Clarity Score. | `js/engine/replyIntegrator.js`, `js/ui/powerSuite.js` |
-| **🔗 Zero-Server Shareable Brief Link** | Compresses the brief into a `#brief=z1...` URL fragment (`CompressionStream('deflate-raw')`) with an explicit client-confidentiality notice. Opens a read-only client/team brief view with **zero backend**. | `js/utils/shareHash.js`, `js/ui/powerSuite.js` |
-| **⚠ Contradiction & Conflict Radar** | Catches conflicting deadlines (`15 March` + `next week`), competing budgets (`$500` vs `up to $700`), conflicting responsibility handoffs, self-contradictory constraints (`WordPress` + `no WordPress`), scope-vs-budget clashes, and `"simple ... like Amazon"` with dual clickable quotes — holding back contradicted sections as `To be confirmed`. | `js/engine/contradictions.js`, `js/ui/conflictsPanel.js` |
-| **🧭 Project-Type Brief Templates** | Optional rubric lenses (*General, Website, Web/Mobile App, Branding, Content*) that add domain-specific open checks & questions without ever inventing facts. | `js/data/templates.js`, `js/ui/templatePicker.js` |
+The regression suite also covers the issues raised in the supplied review: named freelancer turns must not become client scope; email quote/signature handling; list extraction for business cards, brochures, and common page names; currency-span boundaries; and stale documentation claims.
 
-### 4. Round-2 Known Limits Resolved in Round 3
-| Round-2 Known Limit | Round-3 Status |
-|---|---|
-| Chat logs not split by speaker & Hinglish (`'kal tak'`) not understood *(Planned in Round 3)* | ✅ **Resolved:** Multi-speaker WhatsApp/DM logs split by speaker (`Me:`/`Freelancer:` turns & chat timestamps masked out); Hinglish timing/hedges (`kal tak`, `jaldi`, `sasta`, `lagbhag`, `shayad`, `baad mein`) extracted as `Unclear` + vague flags. |
-| Missed plural/secondary deliverables (`"I need 3 logos and 2 banners"`, `"a website with 5 pages"`) | ✅ **Resolved:** Both `"3 logos"` and `"2 banners"` + secondary counted deliverables (`"5 pages"`) are extracted with exact quotes. |
-| Untidy verb prefixes or stray spaces in quotes (`"I need 3 logos"`, `" pages"`) | ✅ **Resolved:** Quotes are whitespace-trimmed and strip leading request verbs (`"I need "`) while keeping exact `[start, end)` offsets. |
-| Business conditional openers (`"Subject to approval, ..."`) | ✅ **Resolved:** Clause- & sentence-scoped conditional detection covers `"If possible,"`, `"Subject to approval,"`, `"Depending on ...,"`, `"Pending ...,"`, `"Perhaps ... later"`, and `"Shayad ..."`. |
+## Trust, privacy, and limitations
 
----
+- Runtime analysis is local and deterministic; no brief content is sent to a server by the app.
+- Exact quote verification proves a substring and offset, **not** that the parser understood speaker intent or context correctly. Human confirmation and review remain necessary.
+- Role labels, copied chat layouts, signatures, quote markers, and informal Hinglish have heuristic coverage, not universal format/language support. Unrecognised turns may be excluded or missed.
+- `.eml` support is a lightweight local decoder for common text/plain, multipart text/plain, quoted-printable, and base64 cases—not a full RFC-compliant mail client. Citations refer to the decoded readable text shown in the input, not byte offsets in the original MIME file.
+- Milestone checks are scaffolding unless the client supplied a verified acceptance phrase. This pack is a draft, not legal advice or a contract.
+- The browser share link contains brief data in its URL fragment; treat it as shareable information.
 
-## Repository Structure
-
-```text
-BriefReady/
-├── index.html                              # App shell: 3-step core layout + Step 4 Power Suite
-├── package.json · vercel.json · LICENSE    # Zero-dependency config (MIT License)
-├── README.md · FEATURES.md                 # Overview + full 40-feature & S-Tier file map
-├── css/
-│   ├── base.css · layout.css               # WCAG AA tokens, two-pane desktop → mobile stack
-│   ├── components.css · print.css          # UI cards, conflict dual-quotes, tabs, PDF print view
-├── js/
-│   ├── main.js · state.js                  # Bootstrap, single store, 10-step undo, reply state
-│   ├── engine/
-│   │   ├── pipeline.js · normalize.js · segment.js
-│   │   ├── extractors/ (deliverables, features, constraints, dates, responsibilities)
-│   │   ├── classify.js · verify.js · contradictions.js · guardrail.js
-│   │   ├── brief.js · questions.js
-│   │   ├── proof.js · scopeCreep.js · replyIntegrator.js
-│   ├── data/
-│   │   ├── vagueTerms.js · lexicons.js · coreDecisions.js
-│   │   ├── templates.js · samples.js · tones.js · benchmarkFixtures.js
-│   ├── ui/
-│   │   ├── inputPane.js · templatePicker.js · originalView.js · reviewList.js
-│   │   ├── conflictsPanel.js · vagueTerms.js · missingChecklist.js · clarityScore.js
-│   │   ├── briefEditor.js · deliverables.js · questionsPanel.js · copyExport.js
-│   │   ├── powerSuite.js · toast.js · a11y.js
-│   └── utils/
-│       ├── dom.js · clipboard.js · download.js · storage.js · shareHash.js
-├── tests/                                  # 115 automated tests (node --test)
-│   ├── citations.test.js · guardrail.test.js · extractors.test.js
-│   ├── vagueTerms.test.js · reclassify.test.js · tones.test.js · privacy.test.js
-│   ├── contradictionsAndTemplates.test.js · sTierModules.test.js · a11y.test.js
-│   └── fixtures/requests.json              # 15 varied client request benchmarks
-├── docs/
-│   ├── SUBMISSION_REPORT.md                # Concise end-to-end report, rubric map & demo script
-│   ├── ROUND2_ARCHITECTURE.md              # Pipeline architecture & technical decisions
-│   ├── ROUND3_ROADMAP.md                   # Delivered Round-3 modules & future scope
-│   ├── TESTING.md                          # 115-test evidence + real bugs caught & fixed
-│   ├── PRIVACY.md                          # Privacy, security & responsible-design documentation
-│   └── A11Y.md                             # Accessibility audit & verified WCAG AA contrast table
-└── .github/workflows/
-    ├── ci.yml                              # Runs npm test on Node 20 & Node 22 on every push/PR
-    └── deploy-pages.yml                    # Deploys verified static bundle to GitHub Pages
-```
-
----
-
-## Team Contribution & Rule 7 / Submission Integrity Disclosure
-
-- **Team & Individual Contribution (Rule 14):** Team **Solo Sprint** has **1 member** — **Pandrala Dharma Kovidh** (Team Leader & Sole Builder), responsible for 100% of problem analysis, product design, rule-based parser & guardrail architecture, dictionaries, UI/UX, automated test suite, documentation, deployment, and submissions.
-- **Runtime Dependencies, APIs & AI Models:** **None.** BriefReady ships zero npm dependencies, calls zero external APIs, and uses zero AI/LLM models at runtime.
-- **Development Tooling & AI Assistance Disclosure (Rule 7):** Developed during the official build window using VS Code, Git/GitHub, GitHub Actions, Vercel, Node.js (`node:test`), and AI coding/documentation assistants (including Arena.ai Agent Mode and the planning/proofreading tools disclosed in Round 1). All product decisions, rule-based algorithms, guardrail constraints, and test assertions were directed, reviewed, verified, and owned by Pandrala Dharma Kovidh.
+See [FEATURES.md](FEATURES.md), [docs/ROUND3_ROADMAP.md](docs/ROUND3_ROADMAP.md), [docs/TESTING.md](docs/TESTING.md), [docs/PRIVACY.md](docs/PRIVACY.md), and [docs/A11Y.md](docs/A11Y.md) for details. A UTF-8 text bundle of the project files is also provided as [`BriefReady_All_Project_Files.txt`](BriefReady_All_Project_Files.txt) (excluding Git metadata and the bundle itself).

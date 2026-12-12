@@ -8,6 +8,7 @@ import {
   DEFERRED_SCOPE_REGEX,
   SENTENCE_CONDITIONAL_PREFIX_RE,
   HEDGED_COUNT_REGEX,
+  OUT_OF_SCOPE_REGEX,
 } from '../data/lexicons.js';
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
 
@@ -30,17 +31,35 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       if (coveredBySpecific) continue;
     }
 
+    const spanText = text.slice(c.start, c.end);
+    const spanVague = vagueFlags.filter((v) => v.start < c.end && v.end > c.start);
+    const enclosingClause = clauses.find((cl) => c.start >= cl.start && c.end <= cl.end);
+    const enclosingSent = sentences.find((s) => c.start >= s.start && c.end <= s.end);
+    const clauseText = enclosingClause ? enclosingClause.text : spanText;
+    const sentenceText = enclosingSent ? enclosingSent.text : clauseText;
+    const vagueScope = enclosingClause || enclosingSent || { start: c.start, end: c.end };
+    const exclusionMarker = OUT_OF_SCOPE_REGEX.exec(sentenceText);
+    const sentenceStart = enclosingSent ? enclosingSent.start : (enclosingClause ? enclosingClause.start : c.start);
+    const exclusionBodyStart = exclusionMarker
+      ? exclusionMarker.index + exclusionMarker[0].length
+      : -1;
+    const exclusionTail = exclusionMarker ? sentenceText.slice(exclusionBodyStart) : '';
+    const contrast = exclusionTail.match(/\b(?:but|however|yet|except|though|although|whereas)\b/i);
+    const exclusionBodyEnd = contrast ? exclusionBodyStart + contrast.index : sentenceText.length;
+    const candidateSentenceOffset = c.start - sentenceStart;
+    const explicitlyExcluded = Boolean(exclusionMarker
+      && candidateSentenceOffset >= exclusionBodyStart
+      && candidateSentenceOffset < exclusionBodyEnd);
+    if (explicitlyExcluded) continue;
+
     // Dedupe by label across categories (deliverables extractor runs first),
     // so "contact form" is not listed twice as both a deliverable and a feature.
     const key = c.label.trim().toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const spanText = text.slice(c.start, c.end);
-    const spanVague = vagueFlags.filter((v) => v.start < c.end && v.end > c.start);
-    const enclosingClause = clauses.find((cl) => c.start >= cl.start && c.end <= cl.end);
-    const enclosingSent = sentences.find((s) => c.start >= s.start && c.end <= s.end);
-    const clauseText = enclosingClause ? enclosingClause.text : spanText;
+    const playbookClauseFlag = vagueFlags.find((v) => v.source === 'playbook'
+      && v.start < vagueScope.end && v.end > vagueScope.start);
     const sentConditionalPrefix = enclosingSent
       ? SENTENCE_CONDITIONAL_PREFIX_RE.test(enclosingSent.text)
       : false;
@@ -53,7 +72,12 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       reason = c.reason || 'Rough or tentative wording.';
     } else if (spanVague.length) {
       status = 'unclear';
-      reason = `Vague wording: “${spanVague[0].term}”`;
+      reason = spanVague[0].source === 'playbook'
+        ? `Studio Playbook red flag: “${spanVague[0].term}”`
+        : `Vague wording: “${spanVague[0].term}”`;
+    } else if (playbookClauseFlag) {
+      status = 'unclear';
+      reason = `Studio Playbook red flag in this clause: “${playbookClauseFlag.term}”`;
     } else if (
       CONDITIONAL_REGEX.test(spanText)
       || CONDITIONAL_REGEX.test(clauseText)

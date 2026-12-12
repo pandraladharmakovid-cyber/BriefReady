@@ -8,9 +8,9 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 Informal client requests frequently contain unreleased product ideas, pricing caps, client names, and internal deadlines. BriefReady protects this data structurally rather than through policy promises:
 
-- **100% In-Browser Execution (`F38`):** Every stage of text segmentation, extraction, vague-term detection, contradiction checking, scope-creep diffing, and client-reply integration runs locally inside the user's browser tab.
+- **Browser-local Runtime:** Text segmentation, extraction, vague-term detection, contradiction checking, scope-creep diffing, client-reply integration, `.eml` decoding, and Studio Playbook processing run locally in the user's browser tab. The development server used to serve static files is separate from runtime analysis.
 - **CI-Enforced Zero Network Guarantee:** `tests/privacy.test.js` scans every shipped JavaScript file and `index.html` on every test run and fails the build if any network primitive (`fetch`, `XMLHttpRequest`, `navigator.sendBeacon`, `WebSocket`) or external `http://` / `https://` URL is introduced.
-- **Strict Opt-In Local Storage (`F37`):** By default, **nothing is written to disk or browser storage** — closing the tab leaves zero trace. Only if the user explicitly ticks *"Auto-save this draft on this device"* does `js/utils/storage.js` store the draft in `localStorage`, paired with a one-click **"Clear saved data"** button. `tests/privacy.test.js` enforces that no other module in the codebase can access `localStorage`, `sessionStorage`, or `indexedDB`.
+- **Strict Opt-In Local Storage (`F37`):** By default, BriefReady does not write draft data to browser storage. The user can explicitly enable *"Auto-save this draft on this device"*; `js/utils/storage.js` then stores the draft (including the active Playbook through the analysis state) in `localStorage`, with a one-click **"Clear saved data"** button. `tests/privacy.test.js` enforces that no other module in the codebase can access `localStorage`, `sessionStorage`, or `indexedDB`. File selection, MIME decoding, and Playbook import/export are local file operations.
 - **Zero-Server Link Sharing (`#brief=...`):** When a user generates a shareable read-only brief link (`js/utils/shareHash.js`), the compressed payload is placed strictly inside the **URL fragment (`#...`)**. Per HTTP/browser standards (RFC 3986 Section 3.5), URL fragments are processed exclusively by the client browser and are **never transmitted to static hosting servers** in HTTP requests or server access logs.
 
 ---
@@ -26,8 +26,8 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 
 ## 3. Responsible Design & Human Oversight
 
-1. **Refusal to Guess (No-Assumption Guardrail):**
-   - Generative AI assistants often extrapolate missing requirements into confident-sounding specs. BriefReady's separate `verify.js` and `guardrail.js` stages make hallucination impossible: if a point lacks an exact verified substring quote or faces an unresolved hard contradiction, the brief section is forced to **`To be confirmed`**.
+1. **Evidence Gate and Uncertainty:**
+   - BriefReady requires verified quote evidence for facts included in a generated brief and holds unresolved hard contradictions back as **`To be confirmed`**. This prevents unsupported facts from being added by the normal pipeline, but it does not make the heuristic parser immune to misreading speaker roles or meaning; the original must still be reviewed.
 2. **Clear Provenance Between Client Words and User Edits:**
    - Output is explicitly labelled a **Draft**.
    - Items confirmed by the initial message, settled by a **Client Reply (`💬 Client reply #1`)**, or manually promoted/edited by the builder (**`✎ Confirmed by you` / `✎ Edited by you`**) carry distinct visual and text badges so human overrides can never be misrepresented as the client's original words.
@@ -35,8 +35,8 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 3. **No Autonomous Client Contact:**
    - BriefReady never sends emails or messages automatically. The human builder reviews, edits, chooses the tone (*Concise chat* vs *Formal email*), and copies/sends the questions themselves.
 4. **Transparent Heuristics & Honest Limitations:**
-   - The **Brief Clarity Score** displays its exact formula right on screen (`confirmed rubric decisions ÷ total rubric decisions checked`).
-   - Known boundaries of a deterministic English rule-based parser are stated openly in the product footer and documentation so users always read the highlighted original alongside the draft.
+   - The **Brief Clarity Score** displays its formula (`confirmed rubric decisions ÷ total rubric decisions checked`).
+   - Speaker-role recognition, email quoting/signature conventions, Hinglish phrases, and custom Playbook matching use deterministic heuristics. A valid citation proves the quoted substring and offsets, not the semantic interpretation. Known limits and the uncompleted Round 3 browser QA are documented; users should review the source alongside the draft.
 
 ---
 
@@ -44,4 +44,4 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 
 - **WCAG 2.1 Level AA Verified Contrast:** All 17 foreground/background UI token pairs pass `>= 4.5:1` normal-text contrast (`5.19:1` up to `16.46:1`), verified automatically on every `npm test` run (`tests/a11y.test.js`).
 - **Status Never Shown by Colour Alone:** Every badge pairs colour with explicit symbols and text (`✓ Confirmed`, `? Unclear`, `✗ Missing`, `⚠ Contradiction`, `✎ Edited by you`, `💬 Client reply`).
-- **Full Keyboard & Screen-Reader Support:** Skip link, semantic HTML5 landmarks, `Ctrl/Cmd + Enter` shortcut, Left/Right arrow navigation on Power Suite tabs (`role="tablist"`), clickable `<button>` citations with descriptive `aria-label`s, polite `aria-live` announcements, and `prefers-reduced-motion: reduce` support. See [docs/A11Y.md](A11Y.md) for the full contrast table.
+- **Accessibility checks:** Existing UI uses a skip link, semantic landmarks, `Ctrl/Cmd + Enter`, tablist arrow-key handling, button citations, polite live regions, and reduced-motion CSS. Static markup/contrast/ID checks run in `tests/a11y.test.js`; the new file-intake and Playbook controls have not yet had browser-based keyboard or screen-reader QA. See [docs/A11Y.md](A11Y.md) for the contrast table.

@@ -56,7 +56,7 @@ export function renderOriginal(state) {
   wrap.hidden = false;
   editBtn.hidden = false;
 
-  const { text, points, vagueFlags, decisions, contradictions = [], thread = [] } = state.analysis;
+  const { text, points, vagueFlags, decisions, contradictions = [], thread = [], chat = {} } = state.analysis;
   const initialIntervals = [];
 
   for (const p of points) {
@@ -123,7 +123,24 @@ export function renderOriginal(state) {
     bodyHtml += `<div>${buildHighlightedHtml(rep.text, repIntervals, repNum)}</div>`;
   }
 
+  const intakeNotes = [];
+  const clientNames = [...new Set((chat.turns || []).filter((t) => t.speakerRole === 'client').map((t) => t.speaker))];
+  const builderNames = [...new Set((chat.turns || []).filter((t) => t.speakerRole === 'builder').map((t) => t.speaker))];
+  if (chat.isEmail) {
+    intakeNotes.push(`Email intake: ${chat.emailHeaderLineCount || 0} header lines, ${chat.quotedLineCount || 0} quoted-reply lines, and ${chat.signatureLineCount || 0} signature lines excluded.`);
+  }
+  if (chat.isChatLog) {
+    const who = clientNames.length ? ` (${clientNames.map(escapeHtml).join(', ')})` : '';
+    intakeNotes.push(`${chat.clientTurnCount || 0} client turn(s) included${who}; ${chat.builderTurnCount || 0} freelancer/builder turn(s) and ${chat.unassignedTurnCount || 0} unassigned turn(s) excluded from client-confirmed scope.`);
+    if (chat.hasAmbiguousSpeakers) intakeNotes.push('Some named speakers had no role label; only the first unlabelled speaker was treated as the client. Add “(client)” / “(freelancer)” labels to remove ambiguity.');
+    if (builderNames.length) intakeNotes.push(`Excluded speaker(s): ${builderNames.map(escapeHtml).join(', ')}.`);
+  }
+  const intakeSummary = intakeNotes.length
+    ? `<p class="intake-summary" role="note">${intakeNotes.join(' ')}</p>`
+    : '';
+
   wrap.innerHTML = `
+    ${intakeSummary}
     <div class="orig-doc" tabindex="0" role="region" aria-label="Original request with highlighted citations">
       ${bodyHtml}
     </div>

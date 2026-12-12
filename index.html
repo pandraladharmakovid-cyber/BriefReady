@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BriefReady — paste a vague client request and get an honest draft brief: confirmed requirements, unclear wording, missing decisions, contradiction radar, scope-creep detector, client reply integrator, and questions for the client. Runs entirely in your browser.">
+  <meta name="description" content="BriefReady — review chat, email, or local text files; cite scope, separate uncertain facts, draft milestones, and create a change request locally in your browser.">
   <title>BriefReady — Project Brief Review</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -49,6 +49,12 @@
         <label class="sr-only" for="request-input">Paste one client request</label>
         <textarea id="request-input" rows="12" spellcheck="true"
           placeholder="Paste the client's message here — email, chat, whatever they sent.&#10;&#10;Example: “Build a modern website quickly.”"></textarea>
+        <div id="intake-dropzone" class="intake-dropzone" role="group" aria-label="Load a client text file">
+          <span>Or drop a <code>.txt</code>, <code>.md</code>, or <code>.eml</code> file here</span>
+          <label class="file-picker-label" for="source-file-input">Choose file</label>
+          <input id="source-file-input" type="file" accept=".txt,.md,.eml,text/plain,text/markdown,message/rfc822" aria-label="Choose a text, Markdown, or email file">
+          <span id="intake-file-note" class="file-intake-note" aria-live="polite"></span>
+        </div>
         <div class="input-meta">
           <span id="word-count" class="word-count" aria-hidden="true">0 words · 0 characters</span>
         </div>
@@ -182,6 +188,12 @@
         <button class="power-tab" type="button" role="tab" id="tab-btn-share" aria-controls="power-panel" aria-selected="false" data-tab="share">
           🔗 Zero-Server Share Link
         </button>
+        <button class="power-tab" type="button" role="tab" id="tab-btn-milestones" aria-controls="power-panel" aria-selected="false" data-tab="milestones">
+          🧭 Milestones &amp; Sign-off
+        </button>
+        <button class="power-tab" type="button" role="tab" id="tab-btn-playbook" aria-controls="power-panel" aria-selected="false" data-tab="playbook">
+          🧩 Studio Playbook
+        </button>
       </div>
 
       <div id="power-panel" class="power-panel" role="tabpanel" aria-labelledby="tab-btn-proof"></div>
@@ -190,7 +202,7 @@
 
   <footer class="site-footer">
     <p>BriefReady · Team Solo Sprint — Pandrala Dharma Kovidh · Deterministic Browser-Only Engine</p>
-    <p class="footer-note">Known limit: a rule-based parser handles English best and can miss unusual wording — always read the original beside the draft.</p>
+    <p class="footer-note">Known limit: speaker and language parsing is heuristic (including Hinglish); unusual wording or ambiguous roles may be missed or misread — always review the original beside the draft.</p>
   </footer>
 
   <div id="toast-host"></div>

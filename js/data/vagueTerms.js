@@ -2,7 +2,7 @@
  * F15 + F16 — Vague-term dictionary (Improvement B).
  * Every entry carries: the term, a one-line reason why it is risky,
  * a clarifying question for the client, and a question priority.
- * Target from Round 1 plan: at least 30 terms. This dictionary has 42.
+ * Target from Round 1 plan: at least 30 terms. Built-in dictionary size is kept in sync with the tests.
  */
 export const VAGUE_TERMS = [
   // --- timing (high priority — these cause rework) ---
@@ -20,8 +20,16 @@ export const VAGUE_TERMS = [
   { term: 'affordable', reason: '"Affordable" has no number attached to it.', question: 'What budget range should this project stay within?', priority: 'high' },
   { term: 'cheap', reason: '"Cheap" means different amounts to different people.', question: 'What is the maximum budget for this project?', priority: 'high' },
   { term: 'budget-friendly', reason: 'A mood, not a budget — no figure to plan against.', question: 'What is the budget range for this project?', priority: 'high' },
+  { term: 'kam budget', reason: '“Kam budget” (a low budget) has no agreed amount or cap.', question: 'What exact amount or maximum cap should the budget stay within?', priority: 'high' },
+  { term: 'budget kam hai', reason: '“Budget kam hai” signals a low budget without a number or agreed cap.', question: 'What exact amount or maximum cap should the budget stay within?', priority: 'high' },
+  { term: 'low budget', reason: '“Low budget” is relative and does not state a usable amount.', question: 'What exact amount or maximum cap should the budget stay within?', priority: 'high' },
+  { term: 'lagbhag', reason: '“Lagbhag” means approximately; confirm the exact amount or scope.', question: 'What exact amount or fixed count should we use instead of an approximation?', priority: 'high' },
+  { term: 'takreeban', reason: '“Takreeban” means approximately; confirm the exact amount or scope.', question: 'What exact amount or fixed count should we use instead of an approximation?', priority: 'high' },
+  { term: 'aas paas', reason: '“Aas paas” means around; it does not set a fixed amount or limit.', question: 'What exact amount or fixed cap do you mean?', priority: 'high' },
 
   // --- quality / style (medium) ---
+  { term: 'thoda modern', reason: '“Thoda modern” is a subjective style direction without a testable reference.', question: 'Which 2–3 examples show the exact modern style you want?', priority: 'medium' },
+  { term: 'thoda simple', reason: '“Thoda simple” does not specify which features or visual choices should be simpler.', question: 'What should be simplified — the visual design, the user steps, or the feature list?', priority: 'medium' },
   { term: 'modern', reason: '"Modern" has no shared definition — minimalist? trendy? tech-styled?', question: 'Can you share 2–3 websites whose look you consider "modern"?', priority: 'medium' },
   { term: 'simple', reason: '"Simple" could mean fewer features or plainer visuals.', question: 'What should feel simple — the number of steps, or the visual style?', priority: 'medium' },
   { term: 'professional', reason: '"Professional" looks different in every industry.', question: 'Which brand or competitor looks "professional" to you?', priority: 'medium' },
@@ -67,9 +75,15 @@ export const VAGUE_TERMS = [
   { term: 'sasta', reason: '"Sasta" ("cheap / low-cost") has no budget figure attached.', question: 'What is the exact budget or maximum cap for this project?', priority: 'high' },
   { term: 'thoda', reason: '"Thoda" ("a bit / somewhat") leaves the exact quantity or change undefined.', question: 'Can you specify the exact scope or limit you mean by "thoda"?', priority: 'medium' },
   { term: 'shayad', reason: '"Shayad" ("maybe") is tentative — unclear whether this belongs in v1 scope.', question: 'Is this item required in v1 scope, or out of scope for now?', priority: 'low' },
+  { term: 'baad mein', reason: '“Baad mein” means later and does not confirm inclusion in the current release.', question: 'Is this required in the current release, or should it be listed as future scope?', priority: 'medium' },
+  { term: 'dekh lenge', reason: '“Dekh lenge” postpones a decision; the scope or owner is not settled.', question: 'Can we decide now whether this is included and who owns the decision?', priority: 'medium' },
+  { term: 'jaldi se', reason: '“Jaldi se” is urgency wording without a calendar deadline.', question: 'What exact calendar date and time is the delivery deadline?', priority: 'high' },
+  { term: 'foran', reason: '“Foran” means immediately but does not provide a schedulable deadline.', question: 'What exact calendar date and time is the delivery deadline?', priority: 'high' },
+  { term: 'aage chalke', reason: '“Aage chalke” means later on and does not confirm current-release scope.', question: 'Is this in the current release, or should it be scheduled for later?', priority: 'medium' },
 ];
 
 const CACHE = new Map();
+const CUSTOM_CACHE = new Map();
 
 function termRegex(term) {
   if (!CACHE.has(term)) {
@@ -79,12 +93,38 @@ function termRegex(term) {
   return CACHE.get(term);
 }
 
+function customTermRegex(term) {
+  if (!CUSTOM_CACHE.has(term)) {
+    const body = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    CUSTOM_CACHE.set(term, new RegExp(body, 'giu'));
+  }
+  return CUSTOM_CACHE.get(term);
+}
+
+function previousCodePoint(text, index) {
+  if (index <= 0) return '';
+  let start = index - 1;
+  const code = text.charCodeAt(start);
+  if (code >= 0xDC00 && code <= 0xDFFF && start > 0) start--;
+  return text.slice(start, index);
+}
+
+function nextCodePoint(text, index) {
+  if (index >= text.length) return '';
+  const code = text.codePointAt(index);
+  return String.fromCodePoint(code);
+}
+
+function isLetterNumberOrUnderscore(value) {
+  return Boolean(value) && /^[\p{L}\p{N}_]$/u.test(value);
+}
+
 /**
  * F15 — flag every vague term occurrence in the text.
  * Returns [{ term, reason, question, priority, start, end, quote }].
  * Offsets are exact positions in the input string (verified later like any quote).
  */
-export function findVague(text) {
+export function findVague(text, customTerms = []) {
   const flags = [];
   const taken = [];
   for (const entry of VAGUE_TERMS) {
@@ -108,6 +148,39 @@ export function findVague(text) {
       });
     }
   }
+
+  // Studio-authored literal terms use Unicode-aware word boundaries and never
+  // become executable regular expressions. Built-in terms win on overlaps.
+  if (Array.isArray(customTerms)) {
+    for (const entry of customTerms) {
+      const term = typeof entry?.term === 'string' ? entry.term.trim().replace(/\s+/g, ' ') : '';
+      if (!term || term.length > 48) continue;
+      const re = customTermRegex(term);
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const start = m.index;
+        const end = start + m[0].length;
+        if (isLetterNumberOrUnderscore(previousCodePoint(text, start))
+          || isLetterNumberOrUnderscore(nextCodePoint(text, end))) continue;
+        if (taken.some(([s, e]) => start < e && end > s)) continue;
+        taken.push([start, end]);
+        flags.push({
+          term: m[0],
+          canonical: term.toLocaleLowerCase(),
+          reason: entry.reason,
+          question: entry.question,
+          priority: entry.priority || 'high',
+          source: 'playbook',
+          start,
+          end,
+          quote: text.slice(start, end),
+        });
+        if (m[0].length === 0) re.lastIndex++;
+      }
+    }
+  }
+
   flags.sort((a, b) => a.start - b.start);
   return flags;
 }

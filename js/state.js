@@ -9,10 +9,12 @@ import { buildBrief } from './engine/brief.js';
 import { enforceGuardrail } from './engine/guardrail.js';
 import { computeClarity } from './engine/pipeline.js';
 import { integrateClientReply } from './engine/replyIntegrator.js';
+import { EMPTY_STUDIO_PLAYBOOK } from './data/playbooks.js';
 
 const initial = {
   raw: '',
   templateId: 'general',
+  playbook: { ...EMPTY_STUDIO_PLAYBOOK, redFlagWords: [], mandatoryQuestions: [] },
   analysis: null,    // result of pipeline.analyse()
   filter: 'all',     // F20: all | confirmed | unclear | missing
   tone: 'chat',      // F33: chat | email
@@ -64,7 +66,12 @@ export function historyLength() {
 export function undo() {
   const snap = history.pop();
   if (!snap) return false;
-  state = { ...state, analysis: snap, scopeDelta: null };
+  state = {
+    ...state,
+    analysis: snap,
+    playbook: snap.playbook || state.playbook,
+    scopeDelta: null,
+  };
   subscribers.forEach((fn) => fn(state));
   return true;
 }

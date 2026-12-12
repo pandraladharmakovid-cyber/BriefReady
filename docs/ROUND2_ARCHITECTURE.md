@@ -1,81 +1,79 @@
 # BriefReady — Product Architecture & Technical Decisions
 
-Team Solo Sprint · Pandrala Dharma Kovidh
+Updated 2026-12-12. The original 7-stage analysis pipeline remains in place; Round 3 adds local intake decoding, role-aware segmentation, Studio Playbooks, and a milestone/change-request artifact layer.
 
-## 1. Architectural Overview
+## 1. Architecture overview
 
-BriefReady is a **100% browser-local static web application** built with zero runtime dependencies. A user pastes an informal project request; a deterministic 7-stage rule-based engine produces a verified review (`Confirmed` / `Unclear` / `Missing` with exact substring citations), flags vague terms and internal contradictions, generates an editable draft brief + deliverables checklist + prioritised questions, and supports follow-up **Scope-Creep Detection**, **Client Reply Integration**, **Live Mathematical Proof**, and **Zero-Server `#brief=...` URL Sharing**.
+BriefReady is a static, browser-local application with no runtime package or model dependency. Its rule-based pipeline extracts candidate facts, verifies quote offsets, checks supported contradictions, and builds a draft brief. The parser is heuristic: quote verification checks that a string is at the stated offset, not that the inferred speaker or meaning is correct.
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────┐
-│  index.html + css/*                       UI Layer (js/ui/*)             │
-│  ┌───────────────┐  ┌─────────────────┐  ┌─────────────────────────────┐ │
-│  │ 1. Input +    │  │ 2. Review +     │  │ 3. Draft Brief · Checklist  │ │
-│  │ Original View │◄─┤ Contradictions  │◄─┤ · Questions · Copy/Export   │ │
-│  │ + Templates   │  │ + Vague/Rubric  │  │                             │ │
-│  └───────┬───────┘  └────────┬────────┘  └──────────────┬──────────────┘ │
-│          └───────────────────┼──────────────────────────┘                │
-│                              ▼                                           │
-│  ┌─────────────────────────────────────────────────────────────────────┐ │
-│  │ 4. Power Suite: Live Proof · Scope-Creep · Reply Integrator · Share │ │
-│  └───────────────────────────┬─────────────────────────────────────────┘ │
-│                              ▼                                           │
-│         js/state.js — Single Store + 10-State Undo + Provenance          │
-│                              ▼                                           │
-│  js/engine/pipeline.js — Pure Deterministic Pipeline (DOM-free)          │
-│  1.normalize → 2.segment → 3.extract → 4.classify → 5.verify             │
-│             → 5.5.contradictions → 6.guardrail + questions               │
-│                              ▲                                           │
-│         js/data/* — 44 Vague Terms, Lexicons, Rubric, 5 Templates        │
-│                                                                          │
-│  tests/* — 100 Automated Tests (node:test) · Node 20 & 22 GitHub CI      │
-└──────────────────────────────────────────────────────────────────────────┘
-   Storage: NONE by default · Opt-in localStorage isolated in js/utils/storage.js
-   Sharing: Deflate-compressed URL #hash fragment (never transmitted over HTTP)
+index.html + css/*
+  ├─ Input: paste/chat/email + local .txt/.md/.eml
+  ├─ Review: citations, uncertainty, vague flags, contradictions
+  ├─ Draft brief, checklist, questions, copy/export/print
+  └─ Power Suite: reply integration, scope delta, proof, milestones, Studio Playbook
+                         │
+                         ▼
+js/engine/intake.js → segment.js → extractors/* → classify.js
+        → verify.js → contradictions.js → guardrail.js → questions.js
+                         │
+                         ▼
+js/state.js — application state and undo history
+
+js/data/* — extraction lexicons, questions, templates, Playbook schema
+js/engine/milestones.js — verified facts → draft sign-off/change-request text
+tests/* — Node built-in test runner
+
+Runtime analysis: local · optional browser auto-save: off by default
 ```
 
----
+## 2. Analysis pipeline
 
-## 2. The 7-Stage Honest Pipeline
-
-| Stage | Module | Role & Honesty Guarantee |
+| Stage | Module | Behavior |
 |---|---|---|
-| **1. Normalise** | `js/engine/normalize.js` | Validates non-empty input while performing **zero character substitution**, preserving exact `[start, end)` indices into the pasted string. |
-| **2. Segment** | `js/engine/segment.js` | Splits text into sentences and clauses with exact character offsets. |
-| **3. Extract** | `js/engine/extractors/*` | Five deterministic extractors: deliverables (`F7`), features (`F8`), constraints/budget (`F9`), dates vs relative/urgency (`F10`), responsibilities (`F11`). Style adjectives are excluded from confirmed labels so vague words cannot sneak into facts. |
-| **4. Classify** | `js/engine/classify.js` | Conservative rules: any candidate overlapping a vague flag, matching conditional phrasing (`if`, `maybe`, `might`), or carrying relative/urgency timing becomes **`Unclear`**. Checks the 8 core decisions + optional project-type template rubric. |
-| **5. Verify** | `js/engine/verify.js` | **Hard substring gate (`Improvement A`):** checks `sourceText.slice(start, end) === quote.text`. Any failure strips the quote and downgrades `Confirmed → Unclear`. |
-| **5.5. Contradictions** | `js/engine/contradictions.js` | Pairwise conflict detector catching competing deadlines, explicit-date + relative-window clashes, direct platform negations (`WordPress` + `no WordPress`), scope-vs-micro-budget tension, and `"simple ... like Amazon"`, citing **both** verified quotes. |
-| **6. Guardrail** | `js/engine/guardrail.js` | **Final honesty gate (`F18`):** builds the brief strictly from verified `Confirmed` items; any unresolved or directly contradicted (`blocksBrief: true`) section is forced to `status: 'tbc', value: null` (**To be confirmed**). |
+| **1. Normalize** | `js/engine/normalize.js` | Prepares input for analysis while retaining quote offsets into the text exposed to the pipeline. For `.eml`, the input UI first decodes common MIME text into visible readable text; offsets are relative to this displayed version, not original MIME bytes. |
+| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. `.eml` decoding is local and supports common text/plain, quoted-printable, base64, and HTML-to-text fallback cases. |
+| **3. Extract** | `js/engine/extractors/*` | Deterministic extractors produce deliverable, feature, constraint/money, date, responsibility, and definition-of-done candidates. They operate on recognised client text for structured chat/email input. |
+| **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Explicitly excluded items are omitted from confirmed scope. This stage cannot establish that the role parser or semantic interpretation is always correct. |
+| **5. Verify** | `js/engine/verify.js` | Checks quote text against its source string and start/end offsets; invalid evidence is not accepted as a verified quote. Reply-integrated points retain the source message and offsets. |
+| **5.5. Contradictions** | `js/engine/contradictions.js` | Detects supported conflict patterns (for example, competing dates/budgets, responsibility handoffs, and platform negations) and holds affected brief fields back when the conflict blocks a decision. |
+| **6. Brief guardrail** | `js/engine/brief.js`, `js/engine/guardrail.js` | Builds brief fields from eligible verified facts, keeps unresolved/conflicted fields `To be confirmed`, and visibly distinguishes user edits/promotions from client wording. This is a product safeguard, not a proof that extraction is infallible. |
+| **Questions & artifacts** | `js/engine/questions.js`, `js/engine/milestones.js` | Adds regular and mandatory Playbook questions. The milestone pack uses only eligible verified client/reply points; draft presence/count checks and phase names are labelled scaffolding. Change-request text uses verified scope-delta quotes and leaves unknown commercial terms open. |
 
-Because **Verify**, **Contradictions**, and **Guardrail** are separate stages from **Extraction**, an extractor mistake can leave an item `Unclear` or `Missing`, **but can never invent a false fact in the brief**.
+## 3. Input roles and citation coordinates
 
----
+- **Plain text:** offsets refer to the string entered by the user.
+- **Chat/email text:** offsets still refer to that full displayed string. Excluded regions are masked for extraction, not deleted.
+- **`.eml`:** the local loader emits safe readable headers and a decoded text body into the input field. Quotes are verifiable against that visible decoded text. No raw-byte position mapping is claimed.
+- **Speaker resolution:** explicit roles are preferred. In a role-free named transcript, the first speaker may be treated as the client and later unknown speakers are excluded; users should label roles when that assumption is unsuitable.
+- **Studio Playbook:** JSON is validated against a bounded versioned schema. Red-flag phrases are literal/boundary-aware and receive exact offsets. A flag can downgrade a candidate but cannot independently create a confirmed fact.
 
-## 3. Key Technical Decisions & Justifications
+## 4. Milestone and change-request artifact rules
 
-| Decision | Why We Chose It |
+`buildMilestonePack()` selects client/reply items with verified source quotes and excludes user-promoted items. Contradicted fields are held back. Discovery, Review, and Handover are suggested phases; no date is assigned to a phase unless the source explicitly does so. A generic project deadline appears in a separate client-stated dates list. Each named deliverable gets a draft presence/count check; unsupported design/quality thresholds remain `To be confirmed`. Explicit exclusion quotes are listed separately and are not treated as requested deliverables.
+
+`buildChangeOrderAddendum()` requires a detected scope delta and filters new asks/shifts by their verified follow-up quotes. It labels the document as proposed/not agreed and leaves price, schedule, acceptance, and approval fields open. It is a draft, not a contract or legal advice.
+
+## 5. Technical decisions
+
+| Decision | Rationale / boundary |
 |---|---|
-| **Zero-dependency Vanilla ES Modules** | Eliminates bundler breakage, supply-chain risk, and licence ambiguity; every line in `js/` runs identically in modern browsers and Node's native test runner. |
-| **Rule-based deterministic parser (zero runtime AI)** | LLMs hallucinate plausible scope details — violating the core problem statement. Deterministic parsing guarantees `analyse(x) === analyse(x)` and exact character-offset citation verification. |
-| **Semantic question topic deduplication** | Early testing on `"Build a modern website quickly."` showed overlapping deadline/design questions from decisions, vague terms, and date points. Topic tagging (`deadline`, `budget`, `design-refs`) ensures the user copies **one sharp question per open topic**. |
-| **Multi-message citation provenance (`sourceText`)** | When `replyIntegrator.js` merges client answers, each upgraded point/decision stores `replyIndex` + `sourceText`, allowing `verify.js`, `proof.js`, and `originalView.js` to verify and highlight quotes in the **exact message** where the client wrote them. |
-| **URL `#hash` compression (`CompressionStream`)** | Allows small studio teams and freelancers to share read-only briefs (`#brief=z1...`) with **zero backend**; per RFC 3986, URL fragments are never sent to servers in HTTP requests. |
-| **CI-enforced privacy & WCAG AA contrast tests** | `tests/privacy.test.js` fails the build if any shipped file touches network APIs, external URLs, or storage outside `storage.js`; `tests/a11y.test.js` verifies WCAG 2.1 AA (`>= 4.5:1`) across all 17 colour pairs. |
+| Vanilla ES modules | No build step or product runtime dependency; shared modules can be run in Node tests and modern browsers. |
+| Deterministic rule-based extraction | Keeps output reproducible and makes citation evidence inspectable; does not eliminate false negatives or semantic/role errors. |
+| Same-length input masking | Allows structured-turn filtering without shifting offsets in the visible text. This applies after `.eml` has been decoded into displayed text. |
+| Separate client facts from user edits | Human assumptions can be useful but must not be presented as client statements. |
+| Studio Playbook JSON | Provides local portability for custom intake rules without network sync; session state is temporary unless opt-in auto-save is enabled. |
+| Shareable URL fragment | Convenient read-only sharing; the fragment contains brief data and must be treated as shareable information. |
 
----
+## 6. Runtime services, dependencies, and current tests
 
-## 4. APIs, AI Models, Datasets, Libraries, Templates & Services Used
-
-| Category | Runtime (Inside Shipped Product) | Development / Hosting |
+| Category | Shipped runtime | Development / verification |
 |---|---|---|
-| **APIs & External Services** | **None** (`0` network calls; enforced by `tests/privacy.test.js`) | GitHub (source repository & Actions CI) · GitHub Pages / Vercel (static file hosting) |
-| **AI Models** | **None** (100% deterministic JavaScript rules & regexes) | AI assistants disclosed below under Rule 7 |
-| **Runtime Libraries / npm Packages** | **None** (`package.json` has `0` dependencies & `0` devDependencies) | Node.js built-in `node:test` & `node:assert` |
-| **Datasets** | **None** external — only team-authored lexicons (`vagueTerms.js`, `lexicons.js`, `coreDecisions.js`, `templates.js`) and 15 fictional test fixtures (`requests.json`) | N/A |
-| **Starter Templates / Boilerplate** | **None** — all HTML, CSS, JS, tests, and docs authored specifically for BriefReady | N/A |
+| Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
+| AI models | None | AI assistance is disclosed in the project submission report |
+| npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
+| Test state (2026-12-12) | — | `npm test`: 131/131 pass; Live Proof engine: 29/29 pass under automated Node tests; new Round 3 UI has not been browser-tested end to end |
 
-### Rule 7 & Submission Integrity Disclosure
-In accordance with General Rule 7, Submission Integrity, and Section 13 of our Round 1 Plan:
-- **Product runtime:** Uses **no AI model and no external API**.
-- **Planning & development assistance:** Google Gemini and Anthropic Claude were used during Round 1 planning/proofreading (disclosed in Round 1), and AI coding/documentation assistance (including Arena.ai Agent Mode) was used during the official build window to accelerate implementation, edge-case testing, and documentation under the direction, code review, verification, and sole ownership of **Pandrala Dharma Kovidh**.
+## Rule 7 and development disclosure
+
+The project disclosure identifies Pandrala Dharma Kovidh as sole builder and reports use of AI assistance during planning/development, including Arena.ai Agent Mode. Product runtime code does not call an AI model or external API. See `docs/SUBMISSION_REPORT.md` for the project's full disclosure.

@@ -19,7 +19,10 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
   if (!currentAnalysis || !currentAnalysis.ok) {
     return { ok: false, error: 'no-analysis' };
   }
-  const replyRes = analyse(replyRaw, { templateId: currentAnalysis.templateId || 'general' });
+  const replyRes = analyse(replyRaw, {
+    templateId: currentAnalysis.templateId || 'general',
+    playbook: currentAnalysis.playbook,
+  });
   if (!replyRes.ok) {
     return { ok: false, error: 'empty-reply' };
   }

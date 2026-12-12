@@ -23,7 +23,7 @@ const DESIGN_REF_VAGUE = new Set([
   'modern', 'clean', 'fresh', 'sleek', 'beautiful', 'stunning', 'professional', 'intuitive',
 ]);
 
-export function generateQuestions({ vagueFlags = [], decisions = [], points = [], contradictions = [] }) {
+export function generateQuestions({ vagueFlags = [], decisions = [], points = [], contradictions = [], mandatoryQuestions = [] }) {
   const out = [];
   const seenText = new Set();
   const coveredTopics = new Set();
@@ -42,10 +42,23 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
       source: meta.source || 'generated',
       topic: meta.topic || null,
       decisionId: meta.decisionId || null,
+      mandatory: Boolean(meta.mandatory),
       answered: false,
       answerQuote: null,
     });
   };
+
+  // Studio Playbook prompts are explicitly mandatory and survive topic deduplication.
+  // They are questions only: they never create or confirm a brief fact.
+  for (const [index, item] of mandatoryQuestions.entries()) {
+    const question = typeof item === 'string' ? item : item?.question;
+    const priority = typeof item === 'object' ? item.priority : 'high';
+    add(question, priority || 'high', {
+      source: 'playbook',
+      topic: `playbook:${index}:${String(question || '').toLowerCase()}`,
+      mandatory: true,
+    });
+  }
 
   // 0. Contradictions first — if two dates, budgets, or content owners conflict, ask the conflict question instead of a generic duplicate
   for (const c of contradictions) {
@@ -107,6 +120,6 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
     }
   }
 
-  out.sort((a, b) => RANK[a.priority] - RANK[b.priority]);
+  out.sort((a, b) => Number(b.mandatory) - Number(a.mandatory) || RANK[a.priority] - RANK[b.priority]);
   return out.slice(0, 15).map((q, idx) => ({ ...q, id: `q${idx + 1}` }));
 }

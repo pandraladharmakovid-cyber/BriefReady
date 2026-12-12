@@ -7,6 +7,7 @@ import { SAMPLES } from '../data/samples.js';
 import { getState, resetAll, set, pushHistory } from '../state.js';
 import { isEnabled, setEnabled, saveDraft, clearAll } from '../utils/storage.js';
 import { showToast } from './toast.js';
+import { decodeEmlForAnalysis } from '../engine/intake.js';
 
 let onAnalyse = null;
 
@@ -15,6 +16,9 @@ export function mountInputPane({ analyse }) {
   const ta = el('request-input');
   const btn = el('btn-analyse');
   const bar = el('sample-bar');
+  const fileInput = el('source-file-input');
+  const dropzone = el('intake-dropzone');
+  const fileNote = el('intake-file-note');
 
   // F3 — sample chips (one click loads AND runs the full workflow)
   SAMPLES.forEach((s) => {
@@ -38,6 +42,54 @@ export function mountInputPane({ analyse }) {
     btn.disabled = v.trim().length === 0;
     const words = v.trim() ? v.trim().split(/\s+/).length : 0;
     counter.textContent = `${words} word${words === 1 ? '' : 's'} · ${v.length} character${v.length === 1 ? '' : 's'}`;
+  }
+
+  async function loadIntakeFile(file) {
+    if (!file) return;
+    const name = String(file.name || 'client-request.txt');
+    const extension = name.toLowerCase().split('.').pop();
+    if (!['txt', 'md', 'eml'].includes(extension)) {
+      showToast('Choose a .txt, .md, or .eml file.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('File is too large — the local intake limit is 2 MB.');
+      return;
+    }
+    try {
+      const fileText = await file.text();
+      const contents = extension === 'eml' ? decodeEmlForAnalysis(fileText) : fileText;
+      if (!contents.trim()) {
+        showToast('That file is empty or has no readable text body.');
+        return;
+      }
+      ta.value = contents;
+      update();
+      if (fileNote) fileNote.textContent = extension === 'eml'
+        ? `Loaded ${name} — email MIME was decoded locally; citations point into this readable text.`
+        : `Loaded ${name} — review the text, then analyse.`;
+      if (onAnalyse) onAnalyse(contents);
+    } catch {
+      showToast('Could not read that file. Try UTF-8 plain text or paste the message.');
+    } finally {
+      if (fileInput) fileInput.value = '';
+    }
+  }
+
+  if (fileInput) fileInput.addEventListener('change', () => loadIntakeFile(fileInput.files?.[0]));
+  if (dropzone) {
+    dropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      dropzone.classList.add('is-dragging');
+    });
+    dropzone.addEventListener('dragleave', (event) => {
+      if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove('is-dragging');
+    });
+    dropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dropzone.classList.remove('is-dragging');
+      loadIntakeFile(event.dataTransfer?.files?.[0]);
+    });
   }
 
   ta.addEventListener('input', update);
