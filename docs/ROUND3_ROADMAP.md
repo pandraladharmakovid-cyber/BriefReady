@@ -6,10 +6,10 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 ## Current snapshot (2026-12-12)
 
-- `npm test`: **141/141 passing** in the current working tree.
+- `npm test`: **142/142 passing** in the current working tree.
 - The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
 - Syntax checks pass for edited JavaScript engines, UI, and tests.
-- **Browser QA: not performed.** Node tests do not verify drag/drop, file-picker behavior, responsive layout, focus management, or screen-reader interactions.
+- **Browser QA: partial.** The reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus, and screen-reader interactions remain unverified; Node tests do not cover these behaviors.
 - The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
 ## Delivered feature slices
@@ -17,7 +17,7 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ### 1. Multi-format thread and file intake
 
 - Paste structured WhatsApp/chat/email text, or load/drop local `.txt`, `.md`, and `.eml` files.
-- Only explicit roles and recognised email headers assign client/freelancer roles. Speaker order or being the sole sender never makes an unlabelled speaker the client; role-free structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
+- Explicit roles and recognised email headers assign client/freelancer roles. A role-free participant can be inferred as client when all other identified speakers are explicitly builders (for example, a `Me:` chat counterpart); a sole role-free email sender is also treated as client. Other ambiguous structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
 - Common conversational headings are guarded against false speaker parsing. Recognised headers, quoted replies, signatures, timestamps, and non-client turns are masked where supported without shifting visible-text offsets.
 - Local `.eml` support decodes common plain-text and nested multipart bodies, filters attachment parts, and decodes common UTF-8 encoded header words. It is not a complete MIME/email implementation; malformed or unusual messages and unsupported charsets may not decode as intended.
 
@@ -38,7 +38,7 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 `tests/round3.test.js` and `tests/reviewFixes.test.js` cover the Round 3 behavior, including:
 
-- Role-free multi-speaker chats, repeated single-speaker chat logs, and role-free email senders remaining unassigned; explicit labels preserve intended client/freelancer behavior.
+- Role-free chat turns remain unassigned unless all other identified speakers are explicitly builders; a sole role-free email sender is treated as the client. Explicit labels preserve intended client/freelancer behavior.
 - Common conversational headings not being interpreted as speaker labels; common nested multipart decoding, attachment filtering, UTF-8 encoded header words, and visible-text quote offsets.
 - Exclusions and negation not being confirmed as requested scope; Hinglish deliverables and handoff responsibilities.
 - Scope removals reported with verified follow-up quotes in **Removed**, distinct from additions and shifts.
@@ -47,5 +47,5 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ## Handoff notes
 
 - Run `npm test` for the automated test suite.
-- Browser-based QA remains outstanding; validate file-picker/drop behavior, keyboard and focus flow, responsive presentation, and screen-reader announcements before claiming end-to-end verification.
+- Browser verification is partial: reviewer-reported checks cover samples, `.eml` picker, Live Proof, and desktop/mobile layout. Validate drag-and-drop, keyboard/focus flow, and screen-reader announcements before claiming end-to-end verification.
 - Review original client messages and labels before using generated scope, acceptance, or change-request wording.

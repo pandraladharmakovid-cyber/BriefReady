@@ -203,7 +203,7 @@ function resolveRoles(turns) {
   }
 
   for (const entry of byName.values()) {
-    // Do not infer a client from message order, sender count, or the absence of labels.
+    // Infer only a role-free client counterpart to explicitly labelled builders, or a sole email sender.
     const others = [...byName.values()].filter((other) => other !== entry);
     const otherSideIsBuilder = others.length > 0
       && others.every((other) => other.explicit.size === 1 && other.explicit.has('builder'));
@@ -215,6 +215,8 @@ function resolveRoles(turns) {
   }
   return turns;
 }
+
+const JOB_TITLE_RE = /^\s*(?:director|founder|co-founder|ceo|manager|proprietor|partner|head of [a-z ]+)\s*(?:,|\||[-–—]|\bat\b)/i;
 
 function hasSignatureRequestSignal(line) {
   const content = line.replace(/https?:\/\/\S+|\bwww\.\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d[\d\s().-]{7,}\d/gi, ' ')
@@ -231,7 +233,7 @@ function isSignatureStart(lines, index, endIndex) {
   if (remainingNonEmpty.length < 1 || remainingNonEmpty.length > 4) return false;
   if (!remainingNonEmpty.some((x) => SIGNATURE_CONTACT_RE.test(x))) return false;
   return remainingNonEmpty.every((x) => x.length <= 120
-    && !hasSignatureRequestSignal(x)
+    && (JOB_TITLE_RE.test(x) || !hasSignatureRequestSignal(x))
     && (!/[!?]|\.\s*$/.test(x) || SIGNATURE_CONTACT_RE.test(x)));
 }
 

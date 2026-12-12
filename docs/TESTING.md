@@ -6,18 +6,18 @@ Updated 2026-12-12. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **141 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **142 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| Browser end-to-end QA | **Not performed** for this working tree. Node tests do not verify drag/drop, focus, responsive layout, or file-picker behavior. |
+| Browser QA | **Partial:** reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, focus/keyboard, and screen-reader behavior remain unverified. |
 
-The Live Proof result is from executing the proof function in the automated test environment. It is not evidence of a recent manual browser session. Browser QA remains outstanding.
+The 29-check Live Proof result is from the automated test suite. The separate manual checks above are reviewer-reported; this update did not independently run a browser session. Full browser QA remains outstanding.
 
 ## Coverage map
 
 | Test file | Main checks |
 |---|---|
-| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email speakers remain unassigned; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
+| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email role resolution; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
 | `tests/round3.test.js` | Explicit role-labelled chat and email; ambiguous turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` transfer encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
 | `tests/citations.test.js` | Exact substring citations and verified confirmed points on the existing request fixtures. |
 | `tests/guardrail.test.js` | Confirmed-only brief sources, `To be confirmed` placeholders, and no unverified source or vague term in confirmed brief fields. |
@@ -31,10 +31,10 @@ The Live Proof result is from executing the proof function in the automated test
 
 ## Important regression cases covered
 
-- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. Role-free named-chat turns and role-free email senders remain unassigned; message order and sender count never infer a client.
+- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous turns remain unassigned.
 - Common headings such as `Hello team:` and `Another thing:` are treated as ordinary text, not guessed speaker labels.
 - Negated/excluded deliverables and features in English and Hinglish are not left `Confirmed`, including a feature that is requested and explicitly rejected later in the text.
-- Email headers, quoted reply text, and recognised signature endings are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
+- Email headers, quoted reply text, and recognised signature endings (including job titles such as `Director, Acme Website Design` followed by contact details) are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
 - Local `.eml` decoding covers quoted-printable, base64, nested multipart text/plain selection, UTF-8 encoded header words, and skipping MIME parts marked as attachments. This is not full RFC/MIME conformance testing.
 - Out-of-scope and removal wording stays out of confirmed deliverables. Scope removals receive a verified change quote and appear under **Removed**, separate from additions and constraint shifts.
 - Generic project dates are not silently assigned to a Discovery/Review/Handover phase; phase dates stay `To be confirmed` unless explicitly assigned.
@@ -44,9 +44,9 @@ The Live Proof result is from executing the proof function in the automated test
 - Currency spans retain suffixes such as `INR` / `Rs.`; hedged or competing amounts remain unclear or trigger the existing budget conflict logic.
 - Custom Studio Playbook red-flag phrases preserve exact offsets, cannot confirm requirements, and mandatory questions remain in generated questions.
 
-## Browser QA still outstanding
+## Browser QA follow-up
 
-Before calling the UI fully verified, manually or with browser automation test:
+Reviewer-reported manual checks cover samples, `.eml` file-picker behavior, Live Proof, and desktop/mobile layout. Before calling the UI fully verified, manually or with browser automation test:
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.

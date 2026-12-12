@@ -93,6 +93,20 @@ test('Round 3 intake: email headers, quoted replies, and signatures are stripped
   assert.ok(signatureOnly.chat.signatureLineCount >= 2);
   assert.equal(signatureOnly.points.some((point) => /90000|Rahul Sharma/i.test(point.label)), false);
 
+  const jobTitleSignature = analyse([
+    'From: Rahul <rahul@example.test>',
+    'To: Priya <priya@example.test>',
+    'Subject: Intro',
+    '',
+    'Let us discuss the project.',
+    '',
+    'Regards,',
+    'Director, Acme Website Design',
+    '+91 90000 00000',
+  ].join('\n'));
+  assert.ok(jobTitleSignature.chat.signatureLineCount >= 3);
+  assert.equal(jobTitleSignature.points.some((point) => /website/i.test(point.label)), false);
+
   const chainText = [
     'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',

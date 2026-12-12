@@ -7,7 +7,7 @@ Updated 2026-12-12 to reflect the current repository. The previously hosted URL,
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
 - **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Current automated verification:** `npm test` — **141/141 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser end-to-end QA has not been performed.
+- **Current automated verification:** `npm test` — **142/142 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified.
 
 ## 1. Problem and users
 
@@ -17,7 +17,7 @@ BriefReady helps freelance designers, developers, copywriters, small studios, an
 
 ## 2. Workflow and Round 3 delivery
 
-1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Structured chat/email roles require explicit labels; unlabelled speakers stay unassigned rather than being guessed as the client. Common email headers, quoted replies, signatures, timestamps, and non-client turns are excluded when recognised. `.eml` content is decoded locally, including nested multipart text; UTF-8 encoded header words are decoded and attachment parts ignored.
+1. **Paste or load intake:** Paste plain text or copied WhatsApp/Slack/email threads, or choose/drop `.txt`, `.md`, and `.eml` files. Explicit labels identify roles. A role-free chat participant is inferred as client only when all other identified speakers are explicitly builders; a sole role-free email sender is treated as client. Other ambiguous speakers remain unassigned. Common email headers, quoted replies, signatures, timestamps, and non-client turns are excluded when recognised. `.eml` content is decoded locally, including nested multipart text; UTF-8 encoded header words are decoded and attachment parts ignored.
 2. **Review evidence:** Deterministic extractors identify deliverables, features, constraints/budgets, dates, responsibilities, and done criteria. Exact quotes are verified against the displayed source text. Vague terms, contradictions, unassigned speakers, and missing decisions are surfaced for review.
 3. **Create and refine a brief:** Build an editable brief, checklist, and prioritized questions. Manual user confirmations remain distinct from client statements; edits, undo, copy/download, and print are available.
 4. **Protect the follow-up loop:** Use the Client Reply Integrator or Scope-Creep Detector to process later messages while preserving source-message quotes.
@@ -34,11 +34,11 @@ The same regression file covers reviewed gaps for business-card/brochure lists a
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 141 tests pass in the current working tree (`npm test`).
+- **Node suite:** 142 tests pass in the current working tree (`npm test`).
 - **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
-- **Browser QA:** End-to-end browser testing has **not been performed** for this working tree. File-picker/drop behavior, responsive layout, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section remain to be checked.
+- **Browser QA:** Partial checks are reviewer-reported: samples, `.eml` file-picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section still need verification. This agent update did not independently run Chromium.
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
-- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Structured chat/email speakers without explicit role labels remain unassigned; their turns are not treated as client scope. Citation verification proves a substring match, not that the text was interpreted correctly.
+- **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Limited role inference covers a role-free participant opposite explicitly identified builders and a sole role-free email sender; other ambiguous turns stay unassigned. Citation verification proves a substring match, not that the text was interpreted correctly.
 - **Email limits:** `.eml` support covers common plain-text and nested multipart/MIME cases, UTF-8 encoded header words, and attachment skipping; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
 - **Milestone limits:** Presence/count acceptance checks are draft scaffolding; they do not invent design/quality thresholds. The sign-off pack is not a contract or legal advice.
 
