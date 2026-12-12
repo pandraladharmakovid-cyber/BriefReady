@@ -37,6 +37,8 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 4. **Transparent Heuristics & Honest Limitations:**
    - The **Brief Clarity Score** displays its formula (`confirmed rubric decisions ÷ total rubric decisions checked`).
    - Speaker-role recognition, email quoting/signature conventions, Hinglish phrases, and custom Playbook matching use deterministic heuristics. A valid citation proves the quoted substring and offsets, not the semantic interpretation. Known limits and the uncompleted Round 3 browser QA are documented; users should review the source alongside the draft.
+   - Recognised message roles are evidence-based: structured chat/email speakers are not assigned to the client from order, a sole sender, or unlabelled text. Explicit labels or headers are needed before those turns enter client-confirmed scope.
+   - Local `.eml` decoding handles common plain-text and nested multipart cases; it is not a complete MIME/email standard implementation. Unsupported charsets and malformed or unusual encodings may not decode as intended.
 
 ---
 

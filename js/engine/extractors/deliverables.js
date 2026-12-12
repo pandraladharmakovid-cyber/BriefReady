@@ -24,6 +24,7 @@ import {
   URGENCY_REGEX,
   MONEY_PATTERNS,
   DONE_REGEX,
+  HINGLISH_CONTENT_HANDOFF_RE,
   longestPhraseMatch,
 } from '../../data/lexicons.js';
 
@@ -35,6 +36,8 @@ const RESPONSIBILITY_HANDOFF_CLAUSE_RE =
 
 const PRONOUN_OBJECT_RE =
   /\b(?:build|create|design|develop|make|need|want|require|keep)\s+(?:it|this|that|them|everything|something)\b/i;
+const NEGATED_GENERIC_ACTION_RE =
+  /^\s*(?:(?:i|we|you|they|client|customer)\s+)?(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer|cannot|can['’]?t)\s+(?:need|want|require|add|include|build|make|create|use|choose)\b/i;
 
 const GENERIC_UNIT_NOUN_RE = /^(?:pages?|screens?|slides?)$/i;
 
@@ -69,7 +72,7 @@ export function extractDeliverables({ clauses, sentences = [] }) {
   for (const cl of clauses) {
     const t = cl.text;
 
-    if (RESPONSIBILITY_HANDOFF_CLAUSE_RE.test(t)) continue;
+    if (RESPONSIBILITY_HANDOFF_CLAUSE_RE.test(t) || HINGLISH_CONTENT_HANDOFF_RE.test(t)) continue;
     if (DONE_REGEX.test(t)) continue;
 
     const enclosingSent = sentences.find((s) => cl.start >= s.start && cl.end <= s.end);
@@ -124,7 +127,11 @@ export function extractDeliverables({ clauses, sentences = [] }) {
         qStart = cl.start + primaryRelStart;
         qEnd = cl.start + primaryRelEnd;
       }
-    } else if (ACTION_VERBS.test(t) && !hasTimingOrMoneySignal(t)) {
+    } else if (
+      ACTION_VERBS.test(t)
+      && !hasTimingOrMoneySignal(t)
+      && !NEGATED_GENERIC_ACTION_RE.test(t)
+    ) {
       const trimmed = trimClauseOffsets(cl);
       const trimmedText = t.slice(trimmed.start - cl.start, trimmed.end - cl.start);
       qStart = trimmed.start;

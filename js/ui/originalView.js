@@ -132,7 +132,7 @@ export function renderOriginal(state) {
   if (chat.isChatLog) {
     const who = clientNames.length ? ` (${clientNames.map(escapeHtml).join(', ')})` : '';
     intakeNotes.push(`${chat.clientTurnCount || 0} client turn(s) included${who}; ${chat.builderTurnCount || 0} freelancer/builder turn(s) and ${chat.unassignedTurnCount || 0} unassigned turn(s) excluded from client-confirmed scope.`);
-    if (chat.hasAmbiguousSpeakers) intakeNotes.push('Some named speakers had no role label; only the first unlabelled speaker was treated as the client. Add “(client)” / “(freelancer)” labels to remove ambiguity.');
+    if (chat.hasAmbiguousSpeakers) intakeNotes.push('Some speakers have no role label, so their lines are not confirmed. Add “(client)” or “(freelancer)” after each name, then analyse again.');
     if (builderNames.length) intakeNotes.push(`Excluded speaker(s): ${builderNames.map(escapeHtml).join(', ')}.`);
   }
   const intakeSummary = intakeNotes.length

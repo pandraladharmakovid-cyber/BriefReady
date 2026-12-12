@@ -88,7 +88,7 @@ function splitClauses(sent) {
   while ((m = re.exec(sent.text)) !== null) {
     const absStart = sent.start + last;
     const absEnd = sent.start + m.index;
-    if (absEnd - absStart >= 6) {
+    if (absEnd - absStart >= 4) {
       const clObj = { text: sent.text.slice(last, m.index), start: absStart, end: absEnd };
       if (sent.speaker) clObj.speaker = sent.speaker;
       out.push(clObj);
@@ -96,7 +96,7 @@ function splitClauses(sent) {
     last = m.index + m[0].length;
   }
   const tailStart = sent.start + last;
-  if (sent.end - tailStart >= 6) {
+  if (sent.end - tailStart >= 4) {
     const clObj = { text: sent.text.slice(last), start: tailStart, end: sent.end };
     if (sent.speaker) clObj.speaker = sent.speaker;
     out.push(clObj);

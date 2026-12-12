@@ -32,27 +32,27 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Stage | Module | Behavior |
 |---|---|---|
 | **1. Normalize** | `js/engine/normalize.js` | Prepares input for analysis while retaining quote offsets into the text exposed to the pipeline. For `.eml`, the input UI first decodes common MIME text into visible readable text; offsets are relative to this displayed version, not original MIME bytes. |
-| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. `.eml` decoding is local and supports common text/plain, quoted-printable, base64, and HTML-to-text fallback cases. |
+| **2. Intake & segment** | `js/engine/intake.js`, `js/engine/segment.js` | Detects common chat/email structures, speaker labels and explicit role declarations. It masks recognised email headers, timestamps, quoted replies, signatures, and non-client/unknown turns with same-length spaces before extraction, preserving offsets into the displayed text. Role-free structured-chat/email speakers are never assigned as client from order or count. Local `.eml` decoding supports nested multipart text, quoted-printable/base64, UTF-8 encoded header words, HTML-to-text fallback, and skipping parts identified as attachments. |
 | **3. Extract** | `js/engine/extractors/*` | Deterministic extractors produce deliverable, feature, constraint/money, date, responsibility, and definition-of-done candidates. They operate on recognised client text for structured chat/email input. |
-| **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Explicitly excluded items are omitted from confirmed scope. This stage cannot establish that the role parser or semantic interpretation is always correct. |
+| **4. Classify** | `js/engine/classify.js` | Marks candidates `Confirmed` or `Unclear` based on the supported vague, conditional, deferred, Studio Playbook, and exclusion rules. Negated deliverables/features are never `Confirmed`; explicit exclusions are withheld from confirmed scope, and detected removal mentions are distinguished from new scope. This stage cannot establish that role parsing or semantic interpretation is always correct. |
 | **5. Verify** | `js/engine/verify.js` | Checks quote text against its source string and start/end offsets; invalid evidence is not accepted as a verified quote. Reply-integrated points retain the source message and offsets. |
 | **5.5. Contradictions** | `js/engine/contradictions.js` | Detects supported conflict patterns (for example, competing dates/budgets, responsibility handoffs, and platform negations) and holds affected brief fields back when the conflict blocks a decision. |
 | **6. Brief guardrail** | `js/engine/brief.js`, `js/engine/guardrail.js` | Builds brief fields from eligible verified facts, keeps unresolved/conflicted fields `To be confirmed`, and visibly distinguishes user edits/promotions from client wording. This is a product safeguard, not a proof that extraction is infallible. |
-| **Questions & artifacts** | `js/engine/questions.js`, `js/engine/milestones.js` | Adds regular and mandatory Playbook questions. The milestone pack uses only eligible verified client/reply points; draft presence/count checks and phase names are labelled scaffolding. Change-request text uses verified scope-delta quotes and leaves unknown commercial terms open. |
+| **Questions & artifacts** | `js/engine/questions.js`, `js/engine/milestones.js` | Adds regular and mandatory Playbook questions. The milestone pack uses only eligible verified client/reply points; draft presence/count checks and phase names are labelled scaffolding. Clearly related client requirements and item-specific sign-off wording can refine a deliverable check; ambiguous requirements remain unassigned. Change-request text uses verified scope-delta quotes, lists removals under **Removed**, and leaves unknown commercial terms open. |
 
 ## 3. Input roles and citation coordinates
 
 - **Plain text:** offsets refer to the string entered by the user.
 - **Chat/email text:** offsets still refer to that full displayed string. Excluded regions are masked for extraction, not deleted.
 - **`.eml`:** the local loader emits safe readable headers and a decoded text body into the input field. Quotes are verifiable against that visible decoded text. No raw-byte position mapping is claimed.
-- **Speaker resolution:** explicit roles are preferred. In a role-free named transcript, the first speaker may be treated as the client and later unknown speakers are excluded; users should label roles when that assumption is unsuitable.
+- **Speaker resolution:** explicit labels such as `Rahul (client)`, `Client - Rahul`, `Priya (freelancer)`, and `Me:` assign roles. Every role-free speaker in a structured chat/email remains unassigned, even if there is only one sender; such turns are excluded from client-confirmed scope until labelled. A plain unstructured request is treated as the text the user supplied, not as a parsed speaker transcript. Common headings such as `Hello team:` and `Another thing:` are guarded against false speaker parsing.
 - **Studio Playbook:** JSON is validated against a bounded versioned schema. Red-flag phrases are literal/boundary-aware and receive exact offsets. A flag can downgrade a candidate but cannot independently create a confirmed fact.
 
 ## 4. Milestone and change-request artifact rules
 
-`buildMilestonePack()` selects client/reply items with verified source quotes and excludes user-promoted items. Contradicted fields are held back. Discovery, Review, and Handover are suggested phases; no date is assigned to a phase unless the source explicitly does so. A generic project deadline appears in a separate client-stated dates list. Each named deliverable gets a draft presence/count check; unsupported design/quality thresholds remain `To be confirmed`. Explicit exclusion quotes are listed separately and are not treated as requested deliverables.
+`buildMilestonePack()` selects client/reply items with verified source quotes and excludes user-promoted items. Contradicted fields are held back. Discovery, Review, and Handover are suggested phases; no date is assigned to a phase unless the source explicitly does so. A generic project deadline appears in a separate client-stated dates list. Each named deliverable gets a draft presence/count check; clearly related client requirements or item-specific sign-off wording can make that check more specific, while ambiguous ties and unsupported design/quality thresholds remain `To be confirmed`. Explicit exclusion quotes are listed separately and are not treated as requested deliverables.
 
-`buildChangeOrderAddendum()` requires a detected scope delta and filters new asks/shifts by their verified follow-up quotes. It labels the document as proposed/not agreed and leaves price, schedule, acceptance, and approval fields open. It is a draft, not a contract or legal advice.
+`buildChangeOrderAddendum()` requires a detected scope delta and filters new asks, removals, and shifts by their verified follow-up quotes. Removals are reported under a dedicated **Removed** heading, not as constraints. The addendum is labelled proposed/not agreed and leaves price, schedule, acceptance, and approval fields open. It is a draft, not a contract or legal advice.
 
 ## 5. Technical decisions
 
@@ -72,7 +72,7 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
 | AI models | None | AI assistance is disclosed in the project submission report |
 | npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
-| Test state (2026-12-12) | — | `npm test`: 131/131 pass; Live Proof engine: 29/29 pass under automated Node tests; new Round 3 UI has not been browser-tested end to end |
+| Test state (2026-12-12) | — | `npm test`: 141/141 pass; Live Proof engine: 29/29 pass under automated Node tests; browser end-to-end QA has not been performed |
 
 ## Rule 7 and development disclosure
 

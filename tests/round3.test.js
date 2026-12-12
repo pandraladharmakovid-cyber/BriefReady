@@ -23,16 +23,12 @@ function everyPointQuoteIsVerified(analysis) {
   }
 }
 
-test('Round 3 intake: named chat speakers keep only the first unlabelled client turn', () => {
-  const text = 'Rahul: need a website\nPriya: I will build 5 pages for 60k';
-  const result = analyse(text);
+test('Round 3 intake: unlabelled named speakers are never guessed', () => {
+  const result = analyse('Rahul: need a website\nPriya: I will build 5 pages for 60k');
   assert.equal(result.chat.isChatLog, true);
-  assert.equal(result.chat.clientTurnCount, 1);
-  assert.equal(result.chat.unassignedTurnCount, 1);
-  assert.equal(result.chat.hasAmbiguousSpeakers, true);
-  assert.ok(result.points.some((point) => point.category === 'deliverable' && /website/i.test(point.label)));
-  assert.equal(result.points.some((point) => /5 pages|60k/i.test(point.label)), false, 'unlabelled second speaker is not client-confirmed scope');
-  everyPointQuoteIsVerified(result);
+  assert.equal(result.chat.clientTurnCount, 0);
+  assert.equal(result.chat.unassignedTurnCount, 2);
+  assert.equal(result.points.length, 0);
 });
 
 test('Round 3 intake: explicit name-role and role-name labels exclude freelancer proposals', () => {
@@ -60,7 +56,7 @@ test('Round 3 intake: builder-only transcript produces no client-confirmed point
 });
 
 test('Round 3 intake: Slack-style name/timestamp blocks preserve client speaker and offsets', () => {
-  const text = 'Rahul\n10:15 AM\nNeed a 4-page website.\nPriya (freelancer)\n10:16 AM\nI will build 9 pages for 60k.';
+  const text = 'Rahul (client)\n10:15 AM\nNeed a 4-page website.\nPriya (freelancer)\n10:16 AM\nI will build 9 pages for 60k.';
   const result = analyse(text);
   assert.equal(result.chat.isChatLog, true);
   assert.equal(result.chat.format, 'slack');
@@ -72,7 +68,7 @@ test('Round 3 intake: Slack-style name/timestamp blocks preserve client speaker 
 
 test('Round 3 intake: email headers, quoted replies, and signatures are stripped without offset drift', () => {
   const text = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Website request',
     'Date: Tue, 10 Dec 2026 10:00:00 +0000',
@@ -93,7 +89,7 @@ test('Round 3 intake: email headers, quoted replies, and signatures are stripped
   assert.ok(result.points.some((point) => /\$500/.test(point.label)));
   everyPointQuoteIsVerified(result);
 
-  const signatureOnly = analyse('From: Rahul <rahul@example.test>\nTo: Priya <priya@example.test>\nSubject: Brief\n\nNeed a logo.\n\nRegards,\nRahul Sharma\n+91 90000 00000');
+  const signatureOnly = analyse('From: Rahul (client) <rahul@example.test>\nTo: Priya <priya@example.test>\nSubject: Brief\n\nNeed a logo.\n\nRegards,\nRahul Sharma\n+91 90000 00000');
   assert.ok(signatureOnly.chat.signatureLineCount >= 2);
   assert.equal(signatureOnly.points.some((point) => /90000|Rahul Sharma/i.test(point.label)), false);
 
@@ -135,7 +131,7 @@ test('Round 3 intake: email from an explicitly named freelancer cannot become cl
 
 test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, and base64 locally', () => {
   const quotedPrintable = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Website request',
     'Content-Type: text/plain; charset=UTF-8',
@@ -150,7 +146,7 @@ test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, an
   everyPointQuoteIsVerified(result);
 
   const multipartBase64 = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: Request',
     'MIME-Version: 1.0',
@@ -174,7 +170,7 @@ test('Round 3 intake: .eml decoder handles quoted-printable, MIME text/plain, an
   everyPointQuoteIsVerified(analyse(plain));
 
   const htmlOnly = [
-    'From: Rahul <rahul@example.test>',
+    'From: Rahul (client) <rahul@example.test>',
     'To: Priya <priya@example.test>',
     'Subject: HTML request',
     'Content-Type: text/html; charset=UTF-8',

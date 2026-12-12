@@ -6,21 +6,22 @@ Updated 2026-12-12. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **131 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **141 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| New Round 3 UI in a browser | **Not yet browser-tested end to end**; Node tests do not prove drag/drop, focus, responsive layout, or file-picker behavior |
+| Browser end-to-end QA | **Not performed** for this working tree. Node tests do not verify drag/drop, focus, responsive layout, or file-picker behavior. |
 
-The Live Proof figure is the result of executing the proof function in the test environment. It should not be described as a recent manual browser session.
+The Live Proof result is from executing the proof function in the automated test environment. It is not evidence of a recent manual browser session. Browser QA remains outstanding.
 
 ## Coverage map
 
 | Test file | Main checks |
 |---|---|
-| `tests/round3.test.js` | Role-labelled and ambiguous chat turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` plain/multipart encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
+| `tests/reviewFixes.test.js` | English/Hinglish exclusions for deliverables and features; role-free chat/email speakers remain unassigned; conversational headings do not become false chat logs; request lines after “Thanks”; nested multipart `.eml`, attachment filtering, UTF-8 encoded headers; Hinglish deliverables/responsibilities; negated WordPress; removal reporting; item-specific acceptance checks. |
+| `tests/round3.test.js` | Explicit role-labelled chat and email; ambiguous turns; Slack-style blocks; email headers, quoted replies, signatures, and `.eml` transfer encodings; exact quote offsets; list extraction for logos/business cards/brochures/pages; Hinglish and Indian currency cases; Studio Playbook validation/import-export and classifier/question wiring; milestone provenance, acceptance checks, dates, exclusions; proposed change-request content. |
 | `tests/citations.test.js` | Exact substring citations and verified confirmed points on the existing request fixtures. |
 | `tests/guardrail.test.js` | Confirmed-only brief sources, `To be confirmed` placeholders, and no unverified source or vague term in confirmed brief fields. |
-| `tests/contradictionsAndTemplates.test.js` | Budget/date/platform/responsibility conflict cases, sequential milestone false-positive checks, templates, and budget hedge regressions. |
+| `tests/contradictionsAndTemplates.test.js` | Budget/date/platform/responsibility conflict cases, sequential milestone false-positive checks, templates, budget hedge regressions, and role-labelled Hinglish chat. |
 | `tests/extractors.test.js` | Deliverables, constraints, dates, responsibilities, question generation, and deterministic output over fixture cases. |
 | `tests/vagueTerms.test.js` | Exact offsets, word boundaries, phrase matching, overlap handling, and dictionary completeness. |
 | `tests/sTierModules.test.js` | Scope-Creep Detector, client reply integration, live proof verifier, share-hash round trips, and 29-check engine suite. |
@@ -30,14 +31,16 @@ The Live Proof figure is the result of executing the proof function in the test 
 
 ## Important regression cases covered
 
-- `Rahul: ...` followed by an unlabelled `Priya: ...` does not treat the second speaker's proposal as client-confirmed scope.
-- Explicit role variants such as `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Freelancer:` are covered.
-- Builder-only transcripts do not create client-confirmed points.
-- Email headers, quoted reply text, and signature endings are excluded from extraction while exact quotes remain valid against the displayed input.
-- Local `.eml` decoding is covered for quoted-printable and base64 text, including a multipart/alternative message. This is not full RFC/MIME conformance testing.
-- Out-of-scope wording is kept out of confirmed deliverables and displayed separately in the milestone pack.
+- Explicit role variants such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, and `Client:` / `Me:` identify speakers. Role-free named-chat turns and role-free email senders remain unassigned; message order and sender count never infer a client.
+- Common headings such as `Hello team:` and `Another thing:` are treated as ordinary text, not guessed speaker labels.
+- Negated/excluded deliverables and features in English and Hinglish are not left `Confirmed`, including a feature that is requested and explicitly rejected later in the text.
+- Email headers, quoted reply text, and recognised signature endings are excluded while request text following “Thanks” is retained and exact quotes stay valid against the displayed input.
+- Local `.eml` decoding covers quoted-printable, base64, nested multipart text/plain selection, UTF-8 encoded header words, and skipping MIME parts marked as attachments. This is not full RFC/MIME conformance testing.
+- Out-of-scope and removal wording stays out of confirmed deliverables. Scope removals receive a verified change quote and appear under **Removed**, separate from additions and constraint shifts.
 - Generic project dates are not silently assigned to a Discovery/Review/Handover phase; phase dates stay `To be confirmed` unless explicitly assigned.
-- Draft acceptance checks are tied to a verified deliverable quote. Unsupported quality thresholds, prices, and revised schedules remain `To be confirmed`.
+- Draft acceptance checks use verified requirements only when their relationship to a deliverable is clear. Item-specific sign-off wording is not copied to unrelated deliverables; unsupported quality thresholds, prices, and revised schedules remain `To be confirmed`.
+- Hinglish `logo aur banner banana hai` yields both items; `content hum denge` is classified as a responsibility, not a deliverable.
+- Negated WordPress preferences do not create a positive `Platform: WordPress`; an explicitly requested alternative platform remains eligible.
 - Currency spans retain suffixes such as `INR` / `Rs.`; hedged or competing amounts remain unclear or trigger the existing budget conflict logic.
 - Custom Studio Playbook red-flag phrases preserve exact offsets, cannot confirm requirements, and mandatory questions remain in generated questions.
 
@@ -47,9 +50,10 @@ Before calling the UI fully verified, manually or with browser automation test:
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.
-3. Exercise every new Power Suite tab at desktop and narrow mobile widths; verify no overflow or hidden controls.
+3. Exercise every Power Suite tab at desktop and narrow mobile widths; verify no overflow or hidden controls.
 4. Import/export a Studio Playbook, add/remove terms/questions, and confirm reanalysis and opt-in persistence behavior.
-5. Generate a scope delta and change-order addendum, then change the baseline/follow-up and confirm stale drafts are cleared.
-6. Check keyboard navigation, live announcements, and screen-reader labels for new forms/tabs.
+5. Generate a scope delta containing an addition, a removal, and a shift; verify the UI places the removal under **Removed** and the addendum keeps it separate from constraints.
+6. Change the baseline/follow-up and confirm stale drafts are cleared.
+7. Check keyboard navigation, live announcements, focus states, and screen-reader labels for forms/tabs.
 
-The implementation tests and current Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.
+The implementation tests and Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.

@@ -82,6 +82,10 @@ export const RESPONSIBILITY_OBJECTS = [
   'domain', 'domain name', 'budget', 'assets', 'brand', 'product photos',
 ];
 
+/** Common Hinglish supply handoffs; these are responsibilities, not deliverables. */
+export const HINGLISH_CONTENT_HANDOFF_RE =
+  /\b(?:(?:content|copy|text|images?|photos?|assets?)\s+(?:hum|ham)(?:\s+log)?\s+(?:denge|dunga|dungi|dega|degi|(?:provide|supply)\s+kar(?:enge|unga|ungi|ega|egi))|(?:hum|ham)(?:\s+log)?\s+(?:content|copy|text|images?|photos?|assets?)\s+(?:denge|dunga|dungi|dega|degi|(?:provide|supply)\s+kar(?:enge|unga|ungi|ega|egi)))\b/i;
+
 /** Full-clause Definition-of-Done / acceptance criteria matcher (F27). */
 export const DONE_SENTENCE_REGEX =
   /\b(?:(?:the\s+)?(?:project|site|website|app|work|system|build|design)\s+is\s+)?(?:done|finished|complete|completed|approved)\s+when\s+[^.!?\n;]{3,160}|\b(?:acceptance\s+criteria|definition\s+of\s+done|criteria\s+for\s+approval)\s*[:\-]\s*[^.!?\n;]{3,160}/gi;

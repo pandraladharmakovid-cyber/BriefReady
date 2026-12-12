@@ -247,7 +247,7 @@ function renderScopeTab(host, state) {
     }
     const delta = detectScopeCreep(state.analysis, ta.value);
     set({ scopeDelta: delta });
-    showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${delta.scopeShifts.length} shifts found.`);
+    showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${(delta.removedItems || []).length} removed · ${delta.scopeShifts.length} shifts found.`);
   }));
   actions.appendChild(btn('Load sample follow-up', 'btn btn-small', () => {
     followUpDraft = SAMPLE_FOLLOW_UP;
@@ -260,11 +260,12 @@ function renderScopeTab(host, state) {
 
   const delta = state.scopeDelta;
   if (!delta || !delta.ok) return;
+  const removedItems = delta.removedItems || [];
 
   const grid = h('div', 'delta-grid');
 
   const newBox = h('div', 'proof-box');
-  newBox.appendChild(h('h3', '', `🚨 Unagreed additions & shifts (${delta.totalDeltaCount})`));
+  newBox.appendChild(h('h3', '', `🚨 Unagreed scope changes (${delta.totalDeltaCount})`));
   newBox.firstChild.style.marginTop = '0';
 
   if (delta.totalDeltaCount === 0) {
@@ -280,6 +281,19 @@ function renderScopeTab(host, state) {
       c.appendChild(h('p', 'card-title', item.label));
       c.appendChild(h('p', 'quote', `“${item.quote.text.trim()}”`));
       list.appendChild(c);
+    }
+    if (removedItems.length) {
+      list.appendChild(h('h4', '', 'Removed'));
+      for (const item of removedItems) {
+        const quote = item.changeQuote || item.quote;
+        const c = h('div', 'card card--vague');
+        const ch = h('div', 'card-head');
+        ch.appendChild(span('badge badge--unclear', '− Removed from agreed scope'));
+        c.appendChild(ch);
+        c.appendChild(h('p', 'card-title', item.label));
+        c.appendChild(h('p', 'quote', `“${quote.text.trim()}”`));
+        list.appendChild(c);
+      }
     }
     for (const item of delta.scopeShifts) {
       const c = h('div', 'card card--vague');
@@ -309,7 +323,9 @@ function renderScopeTab(host, state) {
     }
     matchBox.appendChild(mList);
   } else {
-    matchBox.appendChild(h('p', 'pane-hint', 'None of the items in this follow-up were in your original brief.'));
+    matchBox.appendChild(h('p', 'pane-hint', delta.totalDeltaCount > 0
+      ? 'No unchanged items from this follow-up were already in your brief.'
+      : 'None of the items in this follow-up were in your original brief.'));
   }
 
   const replyPreview = document.createElement('textarea');

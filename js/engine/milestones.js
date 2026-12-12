@@ -107,14 +107,131 @@ function openItems(analysis) {
     }));
 }
 
-function acceptanceFor(item, doneQuote) {
+function sentenceQuoteAt(text, quote) {
+  if (typeof text !== 'string' || !quote) return null;
+  const offset = Math.max(0, Math.min(text.length, quote.start));
+  let start = 0;
+  for (let i = offset - 1; i >= 0; i--) {
+    if ('.!?;\n'.includes(text[i])) {
+      start = i + 1;
+      break;
+    }
+  }
+  while (start < offset && /\s/.test(text[start])) start++;
+
+  let end = text.length;
+  for (let i = Math.max(offset, quote.end); i < text.length; i++) {
+    if ('.!?;\n'.includes(text[i])) {
+      end = i + 1;
+      break;
+    }
+  }
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  if (end <= start) return null;
+  return { start, end, text: text.slice(start, end) };
+}
+
+function comparableItemLabel(label) {
+  return String(label || '')
+    .toLowerCase()
+    .replace(/^platform\s*:\s*/i, '')
+    .replace(/\b(?:a|an|the)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function itemMentionedIn(text, item) {
+  const itemWords = comparableItemLabel(item.label).split(' ')
+    .filter((word) => word && !/^\d+$/.test(word) && !/^(?:page|pages|screen|screens|slide|slides)$/.test(word));
+  const phrase = itemWords.length ? itemWords.join(' ') : comparableItemLabel(item.label);
+  if (!phrase) return false;
+  const context = comparableItemLabel(text);
+  return ` ${context} `.includes(` ${phrase} `);
+}
+
+function relatedRequirementQuotes(item, requirements, deliverables) {
+  const itemSentence = sentenceQuoteAt(item.sourceText, item.quote);
+  if (!itemSentence) return [];
+  const sourceItems = deliverables.filter((candidate) =>
+    candidate.sourceText === item.sourceText && candidate.sourceLabel === item.sourceLabel
+  );
+  const uniqueSourceItems = new Map(sourceItems.map((candidate) => [comparableItemLabel(candidate.label), candidate]));
+  const result = [];
+  const seen = new Set();
+
+  for (const requirement of requirements) {
+    if (comparableItemLabel(requirement.label) === comparableItemLabel(item.label)) continue;
+    const context = sentenceQuoteAt(requirement.sourceText, requirement.quote);
+    if (!context) continue;
+
+    const sameSource = requirement.sourceText === item.sourceText
+      && requirement.sourceLabel === item.sourceLabel;
+    const sameSentence = sameSource
+      && context.start === itemSentence.start && context.end === itemSentence.end;
+    const sentenceItems = sameSource ? sourceItems.filter((candidate) => {
+      const candidateSentence = sentenceQuoteAt(candidate.sourceText, candidate.quote);
+      return candidateSentence?.start === context.start && candidateSentence?.end === context.end;
+    }) : [];
+    const uniqueSentenceItems = new Set(sentenceItems.map((candidate) => comparableItemLabel(candidate.label)));
+    const explicitlyNamesItem = itemMentionedIn(context.text, item);
+    const hasSingleDeliverableInSentence = uniqueSentenceItems.size === 1;
+    const hasSingleDeliverableInSource = sameSource && uniqueSourceItems.size === 1;
+    const usesSingleItemReference = hasSingleDeliverableInSource
+      && /^(?:\s*(?:it|its|this|that|they|these|those)\b|\s*(?:must|should|needs?\s+to|has\s+to)\b)/i.test(context.text);
+    const refersToItem = explicitlyNamesItem
+      || (sameSentence && hasSingleDeliverableInSentence)
+      || usesSingleItemReference;
+    if (!refersToItem) continue;
+
+    const key = `${context.start}:${context.end}`;
+    if (seen.has(key) || !verifyQuote(context, requirement.sourceText)) continue;
+    seen.add(key);
+    result.push({
+      ...context,
+      sourceText: requirement.sourceText,
+      sourceLabel: requirement.sourceLabel,
+    });
+  }
+  return result;
+}
+
+function doneQuoteForItem(item, doneQuote, deliverables) {
+  if (!doneQuote?.sourceText) return null;
+  const context = sentenceQuoteAt(doneQuote.sourceText, doneQuote);
+  if (!context) return null;
+  if (itemMentionedIn(context.text, item)) return doneQuote;
+
+  const sameSource = item.sourceText === doneQuote.sourceText
+    && item.sourceLabel === doneQuote.sourceLabel;
+  if (!sameSource) return null;
+  if (/\b(?:all|each|every|everything|project|work|sign[ -]?off)\b/i.test(context.text)) return doneQuote;
+  if (/\bpages?\b/i.test(item.label) && /\bpages?\b/i.test(context.text)) return doneQuote;
+
+  const sourceItems = deliverables.filter((candidate) =>
+    candidate.sourceText === item.sourceText && candidate.sourceLabel === item.sourceLabel
+  );
+  const uniqueSourceItems = new Set(sourceItems.map((candidate) => comparableItemLabel(candidate.label)));
+  return uniqueSourceItems.size === 1 ? doneQuote : null;
+}
+
+function acceptanceFor(item, doneQuote, requirementQuotes = []) {
+  const specificQuotes = [...(doneQuote ? [doneQuote] : []), ...requirementQuotes];
+  const uniqueQuotes = specificQuotes.filter((quote, index, all) =>
+    all.findIndex((other) => other.sourceText === quote.sourceText
+      && other.start === quote.start && other.end === quote.end) === index
+  );
+  const requirementText = uniqueQuotes.map((quote) =>
+    `Client-stated check: verify this item satisfies “${quote.text}”.`
+  ).join(' ');
+
   return {
     kind: 'suggested-check',
-    text: `Presence/count check: verify that the review build contains the exact named item “${item.label}”${/\b\d+\b/.test(item.label) ? ' with the stated count' : ''}. This is a draft check, not a client-approved quality threshold.`,
+    text: `Presence/count check: verify that the review build contains the exact named item “${item.label}”${/\b\d+\b/.test(item.label) ? ' with the stated count' : ''}. This is a draft check, not a client-approved quality threshold.${requirementText ? ` ${requirementText}` : ''}`,
     clientApprovalThreshold: doneQuote
       ? `Client-stated sign-off wording: “${doneQuote.text}”`
       : 'Visual, functional, format, and revision acceptance thresholds: To be confirmed.',
     clientQuote: doneQuote,
+    clientRequirementQuotes: uniqueQuotes,
     sourceQuote: item.quote,
   };
 }
@@ -125,6 +242,9 @@ export function buildMilestonePack(analysis) {
 
   const deliverables = verifiedClientItems(analysis, ['deliverable']);
   const constraints = verifiedClientItems(analysis, ['constraint']);
+  const features = verifiedClientItems(analysis, ['feature']);
+  const platformRequirements = constraints.filter((item) => /^Platform:/i.test(item.label));
+  const requirements = [...features, ...platformRequirements];
   const deadlines = verifiedClientItems(analysis, ['date']);
   const responsibilities = verifiedClientItems(analysis, ['responsibility']);
   const confirmedDonePoint = verifiedClientItems(analysis, ['dod'])[0] || null;
@@ -137,7 +257,11 @@ export function buildMilestonePack(analysis) {
     : null;
   const criteria = deliverables.map((item) => ({
     deliverable: item,
-    acceptance: acceptanceFor(item, doneQuote),
+    acceptance: acceptanceFor(
+      item,
+      doneQuoteForItem(item, doneQuote, deliverables),
+      relatedRequirementQuotes(item, requirements, deliverables),
+    ),
   }));
 
   const milestones = [
@@ -233,8 +357,13 @@ export function buildChangeOrderAddendum(analysis, delta) {
   if (!delta?.ok) return { ok: false, error: 'no-scope-delta', text: '' };
 
   const additions = (delta.newAsks || []).filter((item) => verifyQuote(item.quote, delta.followUpText));
+  const removedItems = (delta.removedItems || [])
+    .map((item) => ({ ...item, changeQuote: item.changeQuote || item.quote }))
+    .filter((item) => verifyQuote(item.changeQuote, delta.followUpText));
   const shifts = (delta.scopeShifts || []).filter((item) => verifyQuote(item.quote, delta.followUpText));
-  if (!additions.length && !shifts.length) return { ok: false, error: 'no-change-detected', text: '' };
+  if (!additions.length && !removedItems.length && !shifts.length) {
+    return { ok: false, error: 'no-change-detected', text: '' };
+  }
 
   const pack = buildMilestonePack(analysis);
   const baseline = pack.deliverables.length
@@ -242,6 +371,9 @@ export function buildChangeOrderAddendum(analysis, delta) {
     : '- No verified client-confirmed deliverable is available in the current baseline; confirm the baseline scope before approval.';
   const additionsText = additions.length
     ? additions.map((item) => `- ${item.label} — follow-up quote: “${item.quote.text}”`).join('\n')
+    : '- None detected.';
+  const removedText = removedItems.length
+    ? removedItems.map((item) => `- ${item.label} — follow-up quote: “${item.changeQuote.text}”`).join('\n')
     : '- None detected.';
   const shiftsText = shifts.length
     ? shifts.map((item) => `- ${item.category}: ${item.label} — follow-up quote: “${item.quote.text}”`).join('\n')
@@ -257,6 +389,9 @@ export function buildChangeOrderAddendum(analysis, delta) {
     'New asks in the client follow-up',
     additionsText,
     '',
+    'Removed',
+    removedText,
+    '',
     'Timeline, budget, or other constraint changes',
     shiftsText,
     '',
@@ -266,13 +401,13 @@ export function buildChangeOrderAddendum(analysis, delta) {
     '- Acceptance criteria for added work: To be confirmed before work begins.',
     '',
     'Client decision',
-    '[ ] Approve the additions and the revised terms above.',
-    '[ ] Decline the additions and keep the current baseline scope.',
+    '[ ] Approve the proposed scope changes and the revised terms above.',
+    '[ ] Decline the proposed scope changes and keep the current baseline scope.',
     'Client name: ____________________    Date: ____________________',
     'Freelancer: _____________________    Date: ____________________',
     '',
     'Draft generated from exact verified quotes. Review and complete all To be confirmed fields before sending or signing.',
   ].join('\n');
 
-  return { ok: true, text, additions, shifts, baselineCount: pack.deliverables.length };
+  return { ok: true, text, additions, removedItems, shifts, baselineCount: pack.deliverables.length };
 }

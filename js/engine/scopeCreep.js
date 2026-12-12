@@ -2,6 +2,7 @@
  * Tier S #1 — Scope-Creep & Follow-Up Delta Detector.
  * Compares a follow-up client message against the current agreed draft brief:
  *   - newAsks: deliverables or features NOT in the current brief (with verified quotes)
+ *   - removedItems: baseline deliverables/features the client explicitly removes
  *   - scopeShifts: new/changed deadlines, urgency, budgets, or restrictions (quoted)
  *   - alreadyCovered: items that match agreed scope in the current brief (quoted)
  *   - vagueFlags: vague terms introduced in the follow-up
@@ -28,6 +29,11 @@ function labelsMatch(a, b) {
   if (ca.length >= 4 && cb.includes(ca)) return true;
   if (cb.length >= 4 && ca.includes(cb)) return true;
   return false;
+}
+
+function isRemovalConstraint(point) {
+  return point.category === 'constraint'
+    && /\b(?:no\s+longer\s+(?:need|want|require)|(?:do\s+not|don['’]?t)\s+(?:need|want|require)|(?:nahi|nahin)\s+chahiye)\b/i.test(point.quote?.text || '');
 }
 
 export function detectScopeCreep(currentAnalysis, followUpRaw) {
@@ -64,11 +70,23 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
   };
 
   const newAsks = [];
+  const removedItems = [];
   const scopeShifts = [];
   const alreadyCovered = [];
 
   for (const p of follow.points) {
     if (!verifyQuote(p.quote, follow.text)) continue;
+
+    if (p.scopeAction === 'remove') {
+      if (isCoveredInBaseline(p)) {
+        const changeQuote = p.scopeChangeQuote && verifyQuote(p.scopeChangeQuote, follow.text)
+          ? p.scopeChangeQuote
+          : p.quote;
+        removedItems.push({ ...p, changeQuote });
+      }
+      continue;
+    }
+    if (isRemovalConstraint(p)) continue;
 
     if (isCoveredInBaseline(p)) {
       alreadyCovered.push(p);
@@ -86,11 +104,12 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
     ok: true,
     followUpText: follow.text,
     newAsks,
+    removedItems,
     scopeShifts,
     alreadyCovered,
     vagueFlags: follow.vagueFlags,
     contradictions: follow.contradictions || [],
-    totalDeltaCount: newAsks.length + scopeShifts.length,
+    totalDeltaCount: newAsks.length + removedItems.length + scopeShifts.length,
   };
 }
 
@@ -100,7 +119,8 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
  */
 export function buildScopeCreepReply(delta, tone = 'chat') {
   if (!delta || !delta.ok) return '';
-  const items = [...delta.newAsks, ...delta.scopeShifts];
+  const removedItems = delta.removedItems || [];
+  const items = [...delta.newAsks, ...removedItems, ...delta.scopeShifts];
   if (!items.length) {
     return tone === 'email'
       ? 'Hi [Client name],\n\nThanks for the update — everything in your message aligns with our current draft brief, so no scope changes are needed.\n\nBest regards,\n[Your name]'
@@ -111,8 +131,12 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   delta.newAsks.forEach((p, idx) => {
     lines.push(`${idx + 1}. New scope item: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
   });
+  removedItems.forEach((p, idx) => {
+    const quote = p.changeQuote || p.quote;
+    lines.push(`${delta.newAsks.length + idx + 1}. Removed from agreed scope: ${p.label} (from your message: “${quote.text.trim()}”)`);
+  });
   delta.scopeShifts.forEach((p, idx) => {
-    lines.push(`${delta.newAsks.length + idx + 1}. Timeline / constraint change: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
+    lines.push(`${delta.newAsks.length + removedItems.length + idx + 1}. Timeline / constraint change: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
   });
 
   if (tone === 'email') {
@@ -121,7 +145,7 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
       '',
       'Hi [Client name],',
       '',
-      'Thanks for sending those details over. Compared with our current draft brief, your latest message introduces the following additions or changes:',
+      'Thanks for sending those details over. Compared with our current draft brief, your latest message proposes the following scope changes:',
       '',
       ...lines,
       '',
@@ -135,7 +159,7 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   }
 
   return [
-    'Quick scope check — your latest message adds a few items not in our current brief:',
+    'Quick scope check — your latest message proposes changes to our current brief:',
     '',
     ...lines,
     '',

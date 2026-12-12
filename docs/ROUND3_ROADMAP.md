@@ -1,52 +1,51 @@
-# Round 3 — Delivered Work, Verification, and Known Limits
+# Round 3 Feature Roadmap
 
-Updated 2026-12-12. This document describes the current repository state; it does not claim a new deployment or browser end-to-end run.
+Team Solo Sprint · Pandrala Dharma Kovidh
 
-## Verification snapshot
+> This document records current implementation and verification honestly. It is not a claim of browser-verified completion or an external deployment.
 
-- `npm test`: **131/131 passing** in the current working tree.
-- `runLiveSelfTestSuite()`: **29/29 passing** when invoked by the automated Node tests.
-- `node --check` and focused probes were used during implementation. No browser-based end-to-end QA has been completed for the new Round 3 UI.
+## Current snapshot (2026-12-12)
 
-## The three Round 3 improvements
+- `npm test`: **141/141 passing** in the current working tree.
+- The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
+- Syntax checks pass for edited JavaScript engines, UI, and tests.
+- **Browser QA: not performed.** Node tests do not verify drag/drop, file-picker behavior, responsive layout, focus management, or screen-reader interactions.
+- The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
-| Improvement | Implementation | Evidence / safety behavior |
-|---|---|---|
-| **1. Multi-format thread and file intake** | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `js/ui/originalView.js` | Paste WhatsApp/chat, Slack-like, or email text; load/drop local `.txt`, `.md`, and `.eml`. Recognised speaker roles include `Priya (freelancer)`, `Freelancer - Priya`, and explicit Client/Freelancer labels. Unlabelled second speakers are excluded rather than treated as confirmed client scope. Common email header blocks, quoted replies, signatures, and timestamps are masked without shifting offsets. `.eml` text is decoded locally before being shown and analysed. Focused regression tests verify role isolation and quotes against the visible source text. |
-| **2. Milestone, acceptance, and change-order pack** | `js/engine/milestones.js`, `js/ui/powerSuite.js`, `index.html`, `css/components.css` | The Milestones & Sign-off tab generates Discovery, Review, and Handover phases; includes verified client/reply deliverables, constraints, dates, responsibilities, explicit out-of-scope statements, and open decisions. Each verified deliverable receives a testable draft presence/count check. Project-level dates are shown separately and are not mapped to a phase; phase dates and unspecified acceptance thresholds remain `To be confirmed`. The existing Scope-Creep Detector can produce a proposed change-request addendum using verified follow-up quotes; price and schedule impacts remain `To be confirmed`. |
-| **3. Hinglish and Studio Playbooks** | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `js/engine/classify.js`, `js/engine/questions.js`, `js/ui/powerSuite.js` | Expanded code-switch/vague phrases and Indian currency handling (including `thoda modern`, `50k INR`, `1.5 lakh`, and `kal tak`). Studio Playbooks support bounded, versioned local JSON import/export of custom red-flag phrases and mandatory questions. Custom terms are literal, boundary-aware, and offset-verified; a relevant red flag can downgrade an extracted candidate to `Unclear` but cannot confirm it. |
+## Delivered feature slices
 
-## Review findings addressed
+### 1. Multi-format thread and file intake
 
-`tests/round3.test.js` locks down regression cases raised in the supplied review:
+- Paste structured WhatsApp/chat/email text, or load/drop local `.txt`, `.md`, and `.eml` files.
+- Only explicit roles and recognised email headers assign client/freelancer roles. Speaker order or being the sole sender never makes an unlabelled speaker the client; role-free structured turns remain unassigned. Plain, unstructured request text is treated as the request the user supplied.
+- Common conversational headings are guarded against false speaker parsing. Recognised headers, quoted replies, signatures, timestamps, and non-client turns are masked where supported without shifting visible-text offsets.
+- Local `.eml` support decodes common plain-text and nested multipart bodies, filters attachment parts, and decodes common UTF-8 encoded header words. It is not a complete MIME/email implementation; malformed or unusual messages and unsupported charsets may not decode as intended.
 
-- Named or explicit freelancer messages must not enter client-confirmed scope; unknown subsequent speakers remain unassigned/excluded.
-- Email headers, quoted reply blocks, signatures, and common `.eml` transfer encodings are handled without shifting citations in the displayed, decoded text.
-- Common list forms for logos, business cards, brochures, and Home/About/Contact pages are tested.
-- Currency spans preserve suffixes such as `INR` and `Rs.`; competing budget figures remain subject to conflict checks.
-- Playbook import/export, custom red-flag offsets, mandatory-question wiring, milestone provenance, exclusions, and change-order quotes are covered.
+### 2. Milestone, acceptance, and change-order pack
 
-## Other integrated modules
+- Discovery, Review, and Handover draft phases are built from verified facts. Dates remain distinct from phase dates; phase timing is not inferred.
+- Every deliverable has a draft presence/count check. Client requirements and sign-off wording are attached only when the association with that deliverable is clear; ambiguous relationships and quality thresholds remain open for confirmation.
+- Scope-change reporting separates verified additions, removals, and shifts. Removals appear under a dedicated **Removed** heading, not as constraints.
+- Proposed addenda use verified quotes and leave price, schedule impact, approval, and unsupported acceptance terms `To be confirmed`.
 
-- `js/engine/scopeCreep.js` and `js/ui/powerSuite.js`: follow-up delta detection and a draft scope-check reply.
-- `js/engine/replyIntegrator.js`: client reply integration with source-message provenance.
-- `js/engine/proof.js`: citation/guardrail verifier and 29-check benchmark runner.
-- `js/engine/contradictions.js`: supported conflict patterns that hold affected brief fields back.
-- `js/data/templates.js`: optional project-type rubric prompts.
-- `js/utils/shareHash.js`: shareable brief encoded in a URL fragment; the fragment itself contains the brief and should be treated as shareable data.
+### 3. Hinglish and local studio playbooks
 
-## Honest limits
+- Expanded Hindi-English code-switch terms and Indian currency formats support extraction of common scope details.
+- Hinglish logo/banner lists and content-handoff responsibilities have regression coverage.
+- Studio Playbooks support local JSON import/export for custom red flags and mandatory questions.
 
-- Parsing is deterministic and heuristic, not a complete natural-language or conversation-understanding system. An exact citation confirms only that the quote is present at the stated offsets; it does not prove the inferred role or meaning is correct.
-- For a plain named transcript with no explicit roles, the first speaker may be treated as the client. Later unknown speakers are excluded. Users should label roles when the first-speaker assumption is not safe.
-- Email support recognises common header/quote/signature conventions and decodes common text MIME bodies. It is not a full RFC-compliant mail client; nested multipart trees, unusual encodings, inline attachments, and every provider-specific signature style are not guaranteed.
-- `.eml` files are transformed to readable text before analysis. Citation offsets refer to that displayed text—not raw MIME bytes or the original file's byte positions.
-- Acceptance criteria are labelled draft checks unless a verified client acceptance statement is available. The pack is not a contract, legal advice, or client approval.
-- The current 131-test Node run and 29-check engine proof do not substitute for browser testing of drag/drop, MIME file selection, responsive styling, or every keyboard/screen-reader interaction.
+## Automated regression coverage
 
-## Possible future work (not part of this delivery)
+`tests/round3.test.js` and `tests/reviewFixes.test.js` cover the Round 3 behavior, including:
 
-1. Browser integrations for Gmail, WhatsApp Web, and Slack, keeping analysis local.
-2. More locale packs (for example Hindi and Telugu beyond the current Hinglish/code-switch lexicon), expanded with offset-verified tests.
-3. Deeper standards-compliant MIME parsing and broader real-world message-format fixtures.
-4. Browser end-to-end and accessibility testing focused on file import, the Power Suite tabs, and change-request flows.
+- Role-free multi-speaker chats, repeated single-speaker chat logs, and role-free email senders remaining unassigned; explicit labels preserve intended client/freelancer behavior.
+- Common conversational headings not being interpreted as speaker labels; common nested multipart decoding, attachment filtering, UTF-8 encoded header words, and visible-text quote offsets.
+- Exclusions and negation not being confirmed as requested scope; Hinglish deliverables and handoff responsibilities.
+- Scope removals reported with verified follow-up quotes in **Removed**, distinct from additions and shifts.
+- Acceptance requirements connected to the correct deliverable where cited unambiguously, while unrelated deliverables do not inherit them.
+
+## Handoff notes
+
+- Run `npm test` for the automated test suite.
+- Browser-based QA remains outstanding; validate file-picker/drop behavior, keyboard and focus flow, responsive presentation, and screen-reader announcements before claiming end-to-end verification.
+- Review original client messages and labels before using generated scope, acceptance, or change-request wording.
