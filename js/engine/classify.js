@@ -13,9 +13,9 @@ import {
 import { CORE_DECISIONS } from '../data/coreDecisions.js';
 
 const NEGATION_BEFORE_RE =
-  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|(?:nahi|nahin)\s+chahiye|mat)\b/i;
+  /\b(?:(?:(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|no\s+longer)\s+(?:(?:need|want|require)(?:\s+to\s+(?:add|include|build|make|create|use))?|add|include|build|make|create|use))|not\s+(?:(?:a|an|any|the)\s+)?|no(?=\s+(?:(?:a|an|any|the)\s+)?$)|without|excluding|exclude(?:d)?|except(?:\s+for)?|omit(?:ted)?|leave\s+out|out\s+of\s+scope|skip|(?:nahi|nahin)\s+chahiye|mat)\b/i;
 const NEGATION_AFTER_RE =
-  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:nahi|nahin|mat)\b)/i;
+  /^(?:(?:is|are|was|were|should\s+be|must\s+be)\s+)?(?:(?:is|are|was|were)n['’]t\b|not\b(?!\s+(?:just|only))|no\s+longer\b|out\s+of\s+scope\b|exclude[ds]?\b|omit(?:ted)?\b|(?:ki\s+)?(?:zarurat|zaroorat)\s+(?:nahi|nahin)\b|(?:nahi|nahin|mat)\b)/i;
 
 function mentionPhrases(candidate) {
   const normalized = String(candidate.label || '')
@@ -64,7 +64,7 @@ function isNegated(candidate, text, sentenceStart) {
   if (candidate.category !== 'deliverable' && candidate.category !== 'feature') return false;
   const before = text.slice(sentenceStart, candidate.start)
     .split(/[,;:.]|\b(?:but|only|just|however)\b/i).pop();
-  const after = text.slice(candidate.end).replace(/^[\s,;:.]+/, '');
+  const after = text.slice(candidate.end).replace(/^[\s,:]+/, '');
   return NEGATION_BEFORE_RE.test(before)
     || NEGATION_AFTER_RE.test(after)
     || hasNegatedMention(candidate, text);

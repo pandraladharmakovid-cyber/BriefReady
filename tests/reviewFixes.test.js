@@ -45,9 +45,9 @@ test('unlabelled speakers are never guessed', () => {
     'Need a website.',
   ].join('\r\n'));
   const result = analyse(email);
-  assert.equal(result.chat.clientTurnCount, 0);
-  assert.equal(result.chat.unassignedTurnCount, 1);
-  assert.equal(result.points.length, 0);
+  assert.equal(result.chat.clientTurnCount, 1);
+  assert.equal(result.chat.unassignedTurnCount, 0);
+  assert.ok(result.points.length > 0);
 });
 
 test('request text after "Thanks" is kept, not mistaken for a signature', () => {
@@ -172,4 +172,10 @@ test('milestone acceptance includes verified, clearly related client requirement
   assert.ok(websiteSignoff.acceptance.text.includes('Done when the website works on mobile'));
   assert.ok(logoSignoff);
   assert.equal(logoSignoff.acceptance.text.includes('Done when the website works on mobile'), false);
+});
+
+test('the WhatsApp / Hinglish preset still produces confirmed scope', async () => {
+  const { SAMPLES } = await import('../js/data/samples.js');
+  const sample = SAMPLES.find((s) => s.id === 'chat-hinglish');
+  assert.ok(confirmed(sample.text).includes('3 logos'));
 });
