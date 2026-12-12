@@ -32,7 +32,9 @@ export function longestPhraseMatch(text, re) {
 /** Nouns that usually name a deliverable (F7) — singular + plural forms. */
 export const DELIVERABLE_NOUNS = [
   'website', 'websites', 'web site', 'web sites', 'web app', 'web apps',
-  'landing page', 'landing pages', 'web page', 'web pages', 'page', 'pages',
+  'landing page', 'landing pages', 'web page', 'web pages',
+  'home page', 'home pages', 'about page', 'about pages', 'contact page', 'contact pages',
+  'services page', 'service page', 'pricing page', 'product page', 'checkout page', 'page', 'pages',
   'screen', 'screens', 'slide', 'slides',
   'logo', 'logos', 'mobile app', 'mobile apps', 'app', 'apps',
   'application', 'applications', 'dashboard', 'dashboards', 'admin panel', 'admin panels',
@@ -40,7 +42,7 @@ export const DELIVERABLE_NOUNS = [
   'ecommerce store', 'ecommerce stores', 'store', 'stores', 'shop', 'shops',
   'blog', 'blogs', 'blog post', 'blog posts', 'article', 'articles',
   'portfolio site', 'portfolio sites', 'portfolio', 'portfolios',
-  'brochure', 'brochures', 'flyer', 'flyers', 'poster', 'posters',
+  'brochure', 'brochures', 'business card', 'business cards', 'flyer', 'flyers', 'poster', 'posters',
   'banner', 'banners', 'newsletter', 'newsletters',
   'contact form', 'contact forms', 'booking form', 'booking forms', 'form', 'forms',
   'checkout', 'payment gateway', 'api',
@@ -88,9 +90,13 @@ export const DONE_SENTENCE_REGEX =
 export const DONE_REGEX =
   /\b(?:done when|finished when|complete when|completed when|acceptance criteria|sign[\s-]?off|signoff|approved when|definition of done|looks good to|criteria for approval)\b/i;
 
+/** Explicitly excluded scope is not a requested deliverable/feature. */
+export const OUT_OF_SCOPE_REGEX =
+  /\b(?:out\s+of\s+scope|not\s+in\s+scope|not\s+included|excluded\s+from\s+(?:the\s+)?(?:scope|project|v\d+)|exclude(?:d)?\s+from\s+(?:the\s+)?(?:scope|project|v\d+)|no\s+need\s+for|not\s+required\s+for\s+(?:v\d+|this\s+project)|(?:do\s+not|don't)\s+(?:build|include|deliver|create))\b/i;
+
 /** Conditional / tentative wording (English + Hinglish) → always Unclear (conservative classify). */
 export const CONDITIONAL_REGEX =
-  /\b(?:if|unless|maybe|might|could(?!\s+you\b)|perhaps|possibly|probably|potentially|either|tbd|to\s+be\s+confirmed|to\s+be\s+decided|not\s+sure|unsure|tentative(?:ly)?|hopefully|ideally|kind\s+of|sort\s+of|optional(?:ly)?|nice[\s-]to[\s-]have|wondering\s+(?:if|whether)|thinking\s+(?:of|about)|considering|subject\s+to|pending|depending\s+on|contingent\s+(?:on|upon)|assuming|provided\s+that|up\s+in\s+the\s+air|on\s+the\s+fence|shayad|ho\s+sake\s+toh?|agar|pakka\s+nahi|confirm\s+nahi|dekh\s+lenge|soch\s+rahe)\b/i;
+  /\b(?:if|unless|maybe|might|could(?!\s+you\b)|perhaps|possibly|probably|potentially|either|tbd|to\s+be\s+confirmed|to\s+be\s+decided|not\s+sure|unsure|tentative(?:ly)?|hopefully|ideally|kind\s+of|sort\s+of|optional(?:ly)?|nice[\s-]to[\s-]have|wondering\s+(?:if|whether)|thinking\s+(?:of|about)|considering|subject\s+to|pending|depending\s+on|contingent\s+(?:on|upon)|assuming|provided\s+that|up\s+in\s+the\s+air|on\s+the\s+fence|shayad|ho\s+sake\s+toh?|agar|pakka\s+nahi|confirm\s+nahi|dekh\s+lenge|soch\s+rahe|(?:thoda|thodi|thode|thora|thori)\s+(?:modern|simple|professional|premium|clean|better|stylish|sasta)|budget\s+(?:kam|low|tight|limited)\s+(?:hai|is)?|(?:kam|low|tight|limited)\s+budget)\b/i;
 
 /** Deferred / Phase-2 wording (English + Hinglish) → not confirmed for v1 scope. */
 export const DEFERRED_SCOPE_REGEX =
@@ -106,7 +112,7 @@ export const HEDGED_COUNT_REGEX =
 
 /** Semi-explicit timing (English + Hinglish) that still cannot be scheduled without a calendar date (F10). */
 export const RELATIVE_TIME_REGEX =
-  /\b(?:next|this)\s+(?:week|month)\b|\bin\s+\d+\s*(?:days?|weeks?|months?)\b|\b(?:day\s+after\s+tomorrow|end\s+of\s+(?:the\s+)?(?:week|month))\b|\b(?:aaj|kal|parso|parson)(?:\s+(?:sham|shaam|subah|raat|dopahar))?\s+tak\b|\bparso\b|\b(?:agle|agla|is|iss)\s+(?:hafte|hafta|mahine|mahina)\b|\b\d+\s*(?:din|hafte|mahine)\s+(?:mein|me|ke\s+andar)\b/gi;
+  /\b(?:next|this)\s+(?:week|month)\b|\bin\s+\d+\s*(?:days?|weeks?|months?)\b|\b(?:day\s+after\s+tomorrow|end\s+of\s+(?:the\s+)?(?:week|month))\b|\b(?:aaj|kal|parso|parson)(?:\s+(?:sham|shaam|subah|raat|dopahar))?\s+tak\b|\b(?:parso|parson)\b|\b(?:agle|agla|agli|is|iss)\s+(?:hafte|hafta|mahine|mahina)\b|\b(?:kal|aaj)(?:\s+(?:sham|shaam|subah|raat|dopahar))?\b|\b\d+\s*(?:din|hafte|mahine)\s+(?:mein|me|ke\s+andar)\b/gi;
 
 /** Bare weekday mentions without an explicit calendar date → always Unclear (F10). */
 export const WEEKDAY_REGEX =
@@ -114,12 +120,12 @@ export const WEEKDAY_REGEX =
 
 /** Explicit urgency wording with no date attached (English + Hinglish, F10). */
 export const URGENCY_REGEX =
-  /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|right\s+away|no\s+fixed\s+deadline|in\s+a\s+hurry|fast\s+track|jaldi(?:\s+se)?|fatafat|turant|abhi\s+ke\s+abhi)\b/gi;
+  /\b(?:asap|as\s+soon\s+as\s+possible|soon|quickly|urgent(?:ly)?|immediately|right\s+away|no\s+fixed\s+deadline|in\s+a\s+hurry|fast\s+track|jaldi(?:\s+se)?|fatafat|turant|foran|abhi\s+ke\s+abhi)\b/gi;
 
 const CUR_PRE = '(?:[$₹€£]|\\b(?:Rs\\.?|INR|USD|EUR|GBP)\\s*)';
-const CUR_SUF = '(?:\\s*(?:USD|INR|EUR|GBP|Rs\\.?|dollars?|rupees?|hazaar|hazar|lakhs?|lacs?|crores?|cr\\b|k\\b|m\\b|million\\b))';
+const CUR_SUF = '(?:(?:\\s*(?:USD|INR|EUR|GBP|Rs\\.?|dollars?|rupees?|hazaar|hazar|lakhs?|lacs?|crores?|cr\\b|k\\b|m\\b|million\\b))(?:\\s*(?:INR|USD|EUR|GBP|Rs\\.?))?)';
 const BUDGET_MOD =
-  '(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|lagbhag|takreeban|near|nearly|close\\s+to|under|within|below|up\\s+to|no\\s+more\\s+than|capped\\s+at|maximum|max|zyada\\s+se\\s+zyada|at\\s+least|kam\\s+se\\s+kam|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over|between)';
+  '(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|lagbhag|takreeban|(?:ke\\s+)?aas\\s*paas|near|nearly|close\\s+to|under|within|below|up\\s+to|no\\s+more\\s+than|capped\\s+at|maximum|max|zyada\\s+se\\s+zyada|at\\s+least|kam\\s+se\\s+kam|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over|between)';
 const TRAIL_MOD =
   '(?:,?\\s*(?:max(?:imum)?|min(?:imum)?|only|flat|fixed|plus|\\+|(?:ke\\s+)?aas\\s*paas|maybe\\s+more|maybe\\s+less|or\\s+more|or\\s+less|or\\s+so|or\\s+higher|or\\s+lower|give\\s+or\\s+take))?';
 
@@ -131,8 +137,8 @@ const TRAIL_MOD =
 export const HEDGED_BUDGET_REGEX = new RegExp(
   [
     `\\b(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|lagbhag|takreeban|near|nearly|close\\s+to|at\\s+least|kam\\s+se\\s+kam|minimum|min|starting\\s+(?:at|from)|upwards\\s+of|more\\s+than|over)\\s+~?\\s*${CUR_PRE}?\\s*\\d`,
-    `\\b(?:budget|price|pricing|cost|fee|quote)\\s*(?:is|of|hai|:)?\\s*(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|lagbhag|takreeban|thoda\\s+flexible|flexible|open|negotiable|tbd|not\\s+sure|unsure)\\b`,
-    `\\b(?:flexible|open|negotiable|ballpark|rough|approximate|tentative|sasta)\\s+(?:budget|price|pricing|cost|estimate)\\b`,
+    `\\b(?:budget|price|pricing|cost|fee|quote)\\s*(?:is|of|hai|:)?\\s*(?:around|about|roughly|approx(?:imately|\\.)?|circa|ballpark|lagbhag|takreeban|thoda\\s+flexible|flexible|open|negotiable|kam|low|tight|limited|tbd|not\\s+sure|unsure)\\b`,
+    `\\b(?:flexible|open|negotiable|ballpark|rough|approximate|tentative|sasta|kam|low|tight|limited)\\s+(?:budget|price|pricing|cost|estimate)\\b`,
     `~\\s*${CUR_PRE}?\\s*\\d`,
     `\\b\\d[\\d,]*\\s*(?:\\+|-?ish\\b)`,
     `\\b\\d[\\d,]*(?:\\.\\d{1,2})?${CUR_SUF}?\\s+(?:plus|(?:ke\\s+)?aas\\s*paas)\\b`,
@@ -145,7 +151,7 @@ export const HEDGED_BUDGET_REGEX = new RegExp(
 
 /** Non-numeric open/flexible budget statements ("Budget flexible", "Budget thoda flexible hai"). */
 export const OPEN_BUDGET_PATTERN =
-  /\b(?:budget|price|pricing|cost)\s*(?:is|hai|:)?\s*(?:thoda\s+)?(?:flexible|open|negotiable|sasta|tbd|to\s+be\s+decided|up\s+for\s+discussion)(?:\s+hai)?\b|\b(?:flexible|open|negotiable|sasta)\s+(?:budget|pricing)\b/gi;
+  /\b(?:budget|price|pricing|cost)\s*(?:is|hai|:)?\s*(?:thoda\s+)?(?:flexible|open|negotiable|sasta|kam|low|tight|limited|tbd|to\s+be\s+decided|up\s+for\s+discussion)(?:\s+(?:hai|is))?\b|\b(?:flexible|open|negotiable|sasta|kam|low|tight|limited)\s+(?:budget|pricing)\b/gi;
 
 const NON_MONEY_UNIT_AFTER =
   '(?!\\s*(?:working\\s+|business\\s+)?(?:days?|weeks?|months?|years?|hours?|hrs?|minutes?|mins?|seconds?|secs?|pages?|screens?|sections?|slides?|views?|revisions?|rounds?|users?|members?|items?|products?|photos?|images?|words?|%\\b|percent\\b))';

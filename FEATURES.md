@@ -2,18 +2,18 @@
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **STATUS (2026-12-05): All 40/40 planned Round-1 features + Named Improvements A/B/C + all 6 S-Tier & Round-3 modules implemented and verified · 100/100 automated tests passing.**
+> **Verification snapshot (2026-12-12):** `npm test` passes **131/131** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
 
 ---
 
-## 1. Tier Summary (Round 1 Plan — All 40 Features)
+## 1. Tier Summary (Original Round 1 Plan — 40 Features)
 
 | Tier | Features (#) | Count | Status |
 |---|---|---|---|
-| **Tier 1 — Core MVP** | 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 21, 22, 23, 29, 31, 38 | 20 | ✅ 100% Complete |
-| **Tier 2 — Strong Usability** | 3, 4, 5, 14, 19, 20, 24, 25, 26, 27, 30, 32, 34, 35 | 14 | ✅ 100% Complete |
-| **Tier 3 — Polish** | 28, 33, 36, 37, 39, 40 | 6 | ✅ 100% Complete |
-| **Total Core Plan** | | **40** | ✅ **40 / 40 Complete** |
+| **Tier 1 — Core MVP** | 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 21, 22, 23, 29, 31, 38 | 20 | Mapped; see test coverage and known limits |
+| **Tier 2 — Strong Usability** | 3, 4, 5, 14, 19, 20, 24, 25, 26, 27, 30, 32, 34, 35 | 14 | Mapped; see test coverage and known limits |
+| **Tier 3 — Polish** | 28, 33, 36, 37, 39, 40 | 6 | Mapped; see test coverage and known limits |
+| **Total Core Plan** | | **40** | Mapped below; see current tests and known limits for verified behavior |
 
 ---
 
@@ -21,8 +21,8 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 
 | ID | Named Improvement | Features | Verification Proof |
 |---|---|---|---|
-| **A** | **Verified citations with click-to-locate** | 6, 13, 14 | `tests/citations.test.js` + `js/engine/proof.js`: 100% of cited quotes across points, vague flags, rubric decisions, conflicts, and client replies match `text.slice(start, end)` and scroll/flash in `#original-view`. |
-| **B** | **Vague-term explanations** | 15, 16 | `tests/vagueTerms.test.js` + `tests/guardrail.test.js`: 44 curated terms (`>= 30` target), each carrying a risk explanation, clarifying question, and priority. |
+| **A** | **Verified citations with click-to-locate** | 6, 13, 14 | `tests/citations.test.js` + `js/engine/proof.js`: Covered fixture and Round 3 tests verify exact `[start, end)` substring matches for extracted point, vague-flag, conflict, and reply quotes. Click-to-locate is a UI behavior; not every format has been browser-tested in this round. |
+| **B** | **Vague-term explanations** | 15, 16 | `tests/vagueTerms.test.js` + `tests/guardrail.test.js`: 66 curated terms (`>= 30` target), each carrying a risk explanation, clarifying question, and priority. |
 | **C** | **Human-review controls** | 23, 26, 28 | `tests/reclassify.test.js`: Inline brief edits (`✎ Edited by you`) survive rebuilds; reclassified points carry `✎ Confirmed by user`; Undo (`↩ Undo`) restores the last 10 snapshots. |
 
 ---
@@ -32,11 +32,14 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | # | Module | Purpose | Primary Files | Automated Tests |
 |---|---|---|---|---|
 | **S1** | **Scope-Creep Detector** | Diffs a follow-up client message against the current brief; flags unagreed deliverables/features & deadline/budget shifts with verified quotes + generates a polite scope-check reply | `js/engine/scopeCreep.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
-| **S2** | **Live Proof & Self-Test Runner** | Re-verifies every active quote & guardrail rule live on screen and runs a 25-check benchmark suite across all 15 fixtures inside the browser | `js/engine/proof.js`, `js/data/benchmarkFixtures.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
+| **S2** | **Live Proof & Self-Test Runner** | Re-verifies every active quote & guardrail rule live on screen and runs a 29-check engine benchmark suite across 15 fixtures when the Live Proof function is invoked | `js/engine/proof.js`, `js/data/benchmarkFixtures.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **S3** | **Client Reply Integrator & Thread Tracker** | Merges client replies into the brief: settles open decisions with verified reply quotes, marks questions `✓ Answered`, preserves user edits, climbs Clarity %, and supports Undo | `js/engine/replyIntegrator.js`, `js/state.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **S4** | **Zero-Server Shareable Brief Link** | Compresses the draft brief into `#brief=z1...` URL fragment (`CompressionStream('deflate-raw')`) for read-only client/team viewing with zero backend | `js/utils/shareHash.js`, `js/ui/powerSuite.js` | `tests/sTierModules.test.js` |
 | **R3-1** | **Contradiction & Conflict Radar** | Flags conflicting dates, platform negations, scope-vs-budget clashes, and `"simple ... like Amazon"` with dual clickable quotes; holds back contradicted fields as `To be confirmed` | `js/engine/contradictions.js`, `js/ui/conflictsPanel.js`, `js/engine/guardrail.js` | `tests/contradictionsAndTemplates.test.js` |
 | **R3-2** | **Project-Type Brief Templates** | Optional Website / App / Branding / Content rubric lenses that add domain-specific open checks & questions without inventing facts | `js/data/templates.js`, `js/ui/templatePicker.js` | `tests/contradictionsAndTemplates.test.js` |
+| **R3-3** | **Multi-Format Thread & File Intake** | Pasted chat/email plus local `.txt`, `.md`, `.eml`; role-aware turns, common email headers/quoted replies/signatures, exact offsets in visible analysed text | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js` | `tests/round3.test.js` |
+| **R3-4** | **Milestone, Sign-off & Change-Request Pack** | Discovery/Review/Handover draft phases, per-deliverable draft presence/count checks, verified quotes and explicit exclusions; change addendum from detected delta, with unsupported terms left TBC | `js/engine/milestones.js`, `js/ui/powerSuite.js` | `tests/round3.test.js` |
+| **R3-5** | **Hinglish & Local Studio Playbooks** | Expanded Hindi-English code-switch terms and currency formats; versioned JSON import/export for custom red flags and mandatory questions | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js` | `tests/round3.test.js` |
 
 ---
 
@@ -58,7 +61,7 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | 12 | Three-status labelling (`Confirmed`/`Unclear`/`Missing`) | 1 | `js/engine/classify.js`, `js/ui/reviewList.js` |
 | 13 | Exact-quote citation engine | 1 | `js/engine/verify.js` |
 | 14 | Click-to-locate citation (all quotes & replies) | 2 | `js/ui/originalView.js`, `js/ui/reviewList.js`, `js/ui/missingChecklist.js` |
-| 15 | Vague-term dictionary flagging (44 terms) | 1 | `js/data/vagueTerms.js`, `js/ui/vagueTerms.js` |
+| 15 | Vague-term dictionary flagging (66 terms) | 1 | `js/data/vagueTerms.js`, `js/ui/vagueTerms.js` |
 | 16 | Why-it-matters explanations | 1 | `js/data/vagueTerms.js`, `js/ui/vagueTerms.js` |
 | 17 | Missing-decision checklist | 1 | `js/data/coreDecisions.js`, `js/ui/missingChecklist.js` |
 | 18 | No-assumption guardrail | 1 | `js/engine/guardrail.js` |

@@ -34,6 +34,8 @@ export function renderQuestions(state) {
 
     if (q.answered) {
       li.appendChild(span('badge badge--confirmed', '✓ Answered'));
+    } else if (q.mandatory) {
+      li.appendChild(span(`badge badge--prio-${q.priority}`, `MANDATORY · ${PRIO_LABEL[q.priority] || q.priority.toUpperCase()}`));
     } else {
       li.appendChild(span(`badge badge--prio-${q.priority}`, PRIO_LABEL[q.priority] || q.priority.toUpperCase()));
     }

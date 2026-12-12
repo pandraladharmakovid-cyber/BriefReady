@@ -19,12 +19,14 @@ import { enforceGuardrail } from './guardrail.js';
 import { generateQuestions } from './questions.js';
 import { findVague } from '../data/vagueTerms.js';
 import { getTemplateById } from '../data/templates.js';
+import { normalizeStudioPlaybook } from '../data/playbooks.js';
 
 export function analyse(raw, opts = {}) {
   const norm = normalize(raw);
   if (norm.isEmpty) return { ok: false, error: 'empty' };
 
   const template = getTemplateById(opts.templateId || 'general');
+  const playbook = normalizeStudioPlaybook(opts.playbook);
 
   // Stage 2 — segment into sentences + clauses + optional speaker-split chat turns (with exact offsets)
   const { clauses, sentences, chat } = segment(norm.text);
@@ -41,7 +43,7 @@ export function analyse(raw, opts = {}) {
   ];
 
   // Vague-term flags (F15/F16) feed both classification and questions (scoped to client turns in chat logs)
-  const vagueFlags = findVague(analysisText);
+  const vagueFlags = findVague(analysisText, playbook.redFlagWords);
 
   // Stage 4 — conservative classification (inspects both quote span and enclosing clause/sentence)
   let points = classifyCandidates(candidates, vagueFlags, norm.text, ctx);
@@ -74,20 +76,38 @@ export function analyse(raw, opts = {}) {
   brief = enforceGuardrail(brief, points, decisions, norm.text, contradictions);
 
   // F29 questions · F24 checklist · F19 clarity heuristic
-  const questions = generateQuestions({ vagueFlags, decisions, points, contradictions });
+  const questions = generateQuestions({
+    vagueFlags,
+    decisions,
+    points,
+    contradictions,
+    mandatoryQuestions: playbook.mandatoryQuestions,
+  });
   const checklist = buildChecklist(points);
   const clarity = computeClarity(decisions);
 
   return {
     ok: true,
     text: norm.text,
+    clientText: analysisText,
     templateId: template.id,
+    playbook,
     stats: { clauses: clauses.length, sentences: sentences.length, charCount: norm.charCount },
     chat: {
       isChatLog: Boolean(chat && chat.isChatLog),
+      isEmail: Boolean(chat && chat.isEmail),
+      format: chat ? chat.format : 'plain',
       speakers: chat ? chat.speakers : [],
       clientTurnCount: chat ? chat.clientTurnCount : 0,
       builderTurnCount: chat ? chat.builderTurnCount : 0,
+      unassignedTurnCount: chat ? chat.unassignedTurnCount : 0,
+      excludedTurnCount: chat ? chat.excludedTurnCount : 0,
+      emailHeaderCount: chat ? chat.emailHeaderCount : 0,
+      emailHeaderLineCount: chat ? chat.emailHeaderLineCount : 0,
+      quotedLineCount: chat ? chat.quotedLineCount : 0,
+      signatureLineCount: chat ? chat.signatureLineCount : 0,
+      strippedLineCount: chat ? chat.strippedLineCount : 0,
+      hasAmbiguousSpeakers: Boolean(chat && chat.hasAmbiguousSpeakers),
       turns: chat ? chat.turns : [],
     },
     points,

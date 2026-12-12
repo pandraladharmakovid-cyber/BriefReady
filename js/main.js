@@ -47,7 +47,8 @@ function syncUndoButton() {
 function handleAnalyse(raw, opts = {}) {
   if (!raw || !raw.trim()) return;
   const templateId = opts.templateId || getState().templateId || 'general';
-  const result = analyse(raw, { templateId });
+  const playbook = opts.playbook || getState().playbook;
+  const result = analyse(raw, { templateId, playbook });
   if (!result.ok) return;
   // F28 — snapshot the previous analysis so the whole run is undoable
   pushHistory();
@@ -75,7 +76,18 @@ function boot() {
   mountFilterBar();
   mountToneSelect();
   mountCopyButtons(getState);
-  mountPowerSuite({ onPersist: persistIfEnabled });
+  mountPowerSuite({
+    onPersist: persistIfEnabled,
+    onPlaybookChange: (playbook) => {
+      const currentRaw = document.getElementById('request-input').value || getState().raw;
+      if (currentRaw && currentRaw.trim()) {
+        set({ playbook }, { silent: true });
+        handleAnalyse(currentRaw, { templateId: getState().templateId, playbook, keepFocus: true });
+      } else {
+        set({ playbook });
+      }
+    },
+  });
   subscribe(renderAll);
 
   // F28 — undo
@@ -99,6 +111,7 @@ function boot() {
     set({
       raw: draft.raw,
       templateId: draft.analysis.templateId || 'general',
+      playbook: draft.analysis.playbook || getState().playbook,
       analysis: draft.analysis,
     });
     showToast('Restored your auto-saved draft (auto-save is ON).');

@@ -34,13 +34,21 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
   if (!currentAnalysis || !currentAnalysis.ok) {
     return { ok: false, error: 'no-baseline' };
   }
-  const follow = analyse(followUpRaw, { templateId: currentAnalysis.templateId || 'general' });
+  const follow = analyse(followUpRaw, {
+    templateId: currentAnalysis.templateId || 'general',
+    playbook: currentAnalysis.playbook,
+  });
   if (!follow.ok) return { ok: false, error: 'empty-followup' };
 
-  const baselineConfirmed = currentAnalysis.points.filter((p) => p.status === 'confirmed');
+  const baselineConfirmed = currentAnalysis.points
+    .filter((point) => point.status === 'confirmed' && point.source !== 'user' && point.quote)
+    .filter((point) => verifyQuote(
+      point.quote,
+      typeof point.sourceText === 'string' ? point.sourceText : currentAnalysis.text
+    ));
   const briefValues = currentAnalysis.brief.fields
-    .filter((f) => f.status === 'confirmed' && f.value)
-    .map((f) => f.value);
+    .filter((field) => field.status === 'confirmed' && field.value && field.source !== 'user' && !field.edited)
+    .map((field) => field.value);
 
   const isCoveredInBaseline = (candidatePoint) => {
     if (baselineConfirmed.some((bp) => bp.category === candidatePoint.category && labelsMatch(bp.label, candidatePoint.label))) {
