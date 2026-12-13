@@ -1,67 +1,152 @@
-# BriefReady — Project Brief Review
+<div align="center">
 
-> **Know what the client actually said.** BriefReady turns a request, chat, or email into a cautious draft brief with exact quotes, uncertainty labels, open questions, and scope-change support.
+<img width="100%" alt="BriefReady" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0F766E,55:2456B8,100:6038B8&amp;height=190&amp;section=header&amp;text=BriefReady&amp;fontSize=64&amp;fontColor=FFFFFF&amp;fontAlignY=40&amp;animation=fadeIn" />
 
-BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
+# Know what the client actually said
 
-**Current working-tree verification (2026-12-13):** `npm test` — **165/165 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
+**Turn a messy conversation into a project brief you can check, edit and send.**
+
+<img width="660" alt="Paste a thread. Check the evidence. Agree on scope." src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=600&amp;size=22&amp;duration=2300&amp;pause=1400&amp;color=148D88&amp;center=true&amp;vCenter=true&amp;width=660&amp;height=52&amp;lines=Paste+a+client+conversation.;Trace+each+claim+to+its+source.;Keep+optional+work+out+of+scope.;Send+the+questions+that+matter." />
+
+[![Open BriefReady](https://img.shields.io/badge/OPEN_BRIEFREADY-0F766E?style=for-the-badge&logo=vercel&logoColor=white)](https://briefready-kappa.vercel.app/)
+[![Product PDF](https://img.shields.io/badge/PRODUCT_PDF-354EB1?style=for-the-badge&logo=readme&logoColor=white)](docs/BriefReady_Round3.pdf)
+[![Run locally](https://img.shields.io/badge/RUN_LOCALLY-5937A4?style=for-the-badge&logo=gnubash&logoColor=white)](#run-locally)
+
+**Browser-only analysis** &nbsp; · &nbsp; **No account** &nbsp; · &nbsp; **No API key** &nbsp; · &nbsp; **MIT**
+
+[Try the demo](#try-the-demo) · [Round 3](#round-3) · [Architecture](#architecture) · [Tests](#tests) · [Privacy](#privacy)
+
+</div>
+
+## Try the demo
+
+Open [BriefReady](https://briefready-kappa.vercel.app/), paste this conversation and press **Ctrl + Enter** or **⌘ + Enter**.
+
+```text
+Rahul (client): Must have: a logo and a brochure.
+Nice to have: a shop.
+Priya (freelancer): I can do 5 pages for 60k.
+```
+
+<div align="center">
+<img width="660" alt="Review results for the example conversation" src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=600&amp;size=19&amp;duration=1500&amp;pause=1100&amp;color=537AD7&amp;center=true&amp;vCenter=true&amp;width=660&amp;height=48&amp;lines=CONFIRMED+++%2F+++Logo+and+brochure;UNCLEAR+++%2F+++Should+we+include+the+shop%3F;EXCLUDED+++%2F+++The+freelancer%27s+offer" />
+</div>
+
+| What the reviewer sees | Why it matters |
+|---|---|
+| 🟢 **Confirmed** · a logo and a brochure | Both appear in the deliverables checklist. Click either quote to locate the original wording. |
+| 🟡 **Unclear** · a shop | The client called it optional. Ask whether it belongs in this version before pricing it. |
+| ⚪ **To be confirmed** · budget and page count | The freelancer offered five pages for 60k. Rahul has yet to agree to those terms. |
+
+> [!TIP]
+> Open **Client agenda & handoff** to preview the questions. Then try **Scope-Creep Detector** with `Nice to have: a shop`. Compare it with `We need a shop.` Only the second message proposes a definite addition.
+
+## Round 3
+
+| Commitment | What shipped | Check the implementation |
+|---|---|---|
+| **01 · Thread and file intake** | Paste WhatsApp, Slack or email conversations. Choose or drop `.txt`, `.md` and `.eml` files. Separate named speakers and filter recognised headers, signatures, quoted replies and attachments. | [Intake](js/engine/intake.js) · [Tests](tests/round3.test.js) |
+| **02 · Milestones and change orders** | Build Discovery, Review and Handover phases with acceptance checks, explicit exclusions and unresolved terms. Compare follow-ups for additions, removals and shifts. Generate a proposed addendum. | [Milestones](js/engine/milestones.js) · [Scope comparison](js/engine/scopeCreep.js) |
+| **03 · Hinglish and Studio Playbooks** | Review mixed-language phrasing such as `kal tak`, `thoda modern` and `1.5 lakh`. Import and export a local JSON Playbook with custom red flags and mandatory questions. | [Lexicon](js/data/lexicons.js) · [Playbooks](js/data/playbooks.js) |
+
+<details>
+<summary><strong>Explore the complete freelancer workflow</strong></summary>
+
+1. **Choose a project lens.** Select General, Website, Web / Mobile App, Branding or Content for relevant questions.
+2. **Check the evidence.** Filter review points, inspect vague wording and compare conflicting quotes. Clarity measures how many rubric decisions are confirmed.
+3. **Edit the draft.** Reclassify points, edit sections, tick off deliverables and undo up to ten changes. Author edits carry their own labels.
+4. **Ask the client.** The agenda puts mandatory prompts first and fills up to three places by priority. Every mandatory prompt stays visible, even when there are more than three.
+5. **Integrate a reply.** Trace answers to the new message and review the updated checklist. Repeating the same reply leaves the thread unchanged.
+6. **Hand over the work.** Copy chat or email wording, download Markdown or text, print to PDF or preview a read-only link.
+
+[Complete feature inventory](FEATURES.md) · [Judge guide](docs/SUBMISSION_REPORT.md) · [Roadmap](docs/ROUND3_ROADMAP.md)
+
+</details>
+
+## Architecture
+
+<div align="center">
+<img width="660" alt="Local processing pipeline" src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;size=18&amp;duration=3300&amp;pause=2200&amp;color=148D88&amp;center=true&amp;vCenter=true&amp;width=660&amp;height=45&amp;lines=Intake++%E2%86%92++Extract++%E2%86%92++Verify++%E2%86%92++Review++%E2%86%92++Export" />
+</div>
+
+BriefReady runs deterministic JavaScript rules in the browser. A static host serves the application files. Analysis needs no backend, database or AI service.
+
+```mermaid
+flowchart TD
+    A["Pasted thread or local file"] --> B["Decode and identify client turns"]
+    B --> C["Extract requirements and flag uncertainty"]
+    C --> D{"Exact quote verified?"}
+    D -->|Yes| E["Check optional wording and conflicts"]
+    D -->|No| F["Keep open for clarification"]
+    E -->|Unsettled| F
+    E -->|Supported| G["Draft brief and checklist"]
+    F --> H["Client questions"]
+    H --> I["Client reply"]
+    I --> B
+    G --> J["Human review and export"]
+```
+
+A citation stores the start and end positions of a quote. [Verification](js/engine/verify.js) checks that the text at those positions matches exactly. For email, positions refer to the readable decoded message. [Guardrails](js/engine/guardrail.js) keep unsupported claims out of the confirmed draft.
+
+[Pipeline](js/engine/pipeline.js) · [Classification](js/engine/classify.js) · [State and undo](js/state.js) · [Architecture notes](docs/ROUND2_ARCHITECTURE.md)
 
 ## Run locally
 
-Use Node.js 22 and Python 3. The core tests and static app have no package dependencies. Run these commands from a terminal. On Windows, replace python3 with py.
+Use **Git**, **Python 3** and a modern browser. **Node.js 22** is recommended for the automated tests. No package installation is needed for the app or core tests.
 
 ```bash
 git clone https://github.com/pandraladharmakovid-cyber/BriefReady.git
 cd BriefReady
-npm test
-python3 -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8080`. The optional `npm start` script uses `npx http-server` and may fetch that development server package if it is not already cached; the application itself has no runtime dependencies.
+On Windows, replace the last command with `py -m http.server 8080 --bind 127.0.0.1`. Open [127.0.0.1:8080](http://127.0.0.1:8080/) and choose a sample. Press **Ctrl + C** in the terminal to stop the server.
 
-## Try it in 90 seconds
+<details>
+<summary><strong>Prefer Node.js for local hosting?</strong></summary>
 
-1. Open [BriefReady](https://briefready-kappa.vercel.app/) and choose **WhatsApp / Hinglish**. Check the speaker counts and click a quote to find its original words.
-2. In **Your draft brief**, expand **Client agenda & handoff**. The short version keeps every mandatory question and fills up to three places by priority. Turn on draft fields for the full list. Review the preview before downloading.
-3. In **Scope-Creep Detector**, load the sample follow-up and create an addendum. Check the proposed changes in **Milestones & Sign-off**. Run **Live Proof** to verify the evidence.
-4. For a real project, use explicit speaker labels, then review the original. Enable auto-save only on a trusted device. Changing the project lens or Playbook can regenerate the draft. Use Undo or export first.
+Run `npm start` from the project directory and open [localhost:8080](http://localhost:8080/). This optional command uses `npx` and may download the development server on first use.
 
-[Product report](docs/BriefReady_Round3.pdf) · [Testing guide](docs/TESTING.md) · [Roadmap](docs/ROUND3_ROADMAP.md)
+</details>
 
-## What it does
+## Tests
 
-- **Paste or load local intake:** Paste a request or copied WhatsApp/Slack/email thread, or choose/drop a `.txt`, `.md`, or `.eml` file. `.eml` MIME decoding happens locally; nested multipart bodies prefer decoded `text/plain`, UTF-8 encoded header words are decoded, and parts marked as attachments are ignored. Quoted-printable/base64 and an HTML-to-text fallback are supported. Email headers, quoted replies, recognised signatures, non-client turns, and chat timestamps are excluded from extraction where recognised. Quotes retain offsets into the visible analysed text.
-- **Separate speaker roles conservatively:** Explicit labels such as `Rahul (client)`, `Priya (freelancer)`, `Freelancer - Priya`, `Client:`, and `Me:` are recognised. A role-free participant can be inferred as the client only when all other identified speakers are explicitly builders (for example, a `Me:` chat counterpart); a sole role-free email sender is also treated as the client. Other ambiguous speakers remain unassigned. Common conversational headings such as `Hello team:` and `Another thing:` are not treated as speaker names. Plain unstructured request text is treated as the request the user supplied. Review ambiguous transcripts before relying on their contents.
-- **Review with evidence:** Deterministic extractors find deliverables (including common pages, logos, business cards, and brochures), features, money/constraints, dates, responsibilities, and done criteria. Items are classified `Confirmed` or `Unclear`; missing rubric decisions remain `To be confirmed`. Conflicts, vague wording, and Studio Playbook red flags create questions rather than inventing answers.
-- **Edit and export:** Create a draft brief, checklist, and prioritized intake questions; use manual review controls, undo, chat/email reply templates, copy/download, and print.
-- **Milestones & Sign-off:** Create Discovery, Review, and Handover draft phases from verified client/reply facts. Each confirmed deliverable gets a draft presence/count check plus any verified requirement clearly tied to it; item-specific client sign-off wording is not copied onto unrelated deliverables. Client-stated dates are shown separately; phase dates and unsupported thresholds remain `To be confirmed`. Explicit exclusions are listed separately.
-- **Change-request addendum:** After the Scope-Creep Detector finds verified additions, removals, or shifts, create/copy/download a proposed addendum with exact follow-up quotes. Removals have their own **Removed** heading rather than appearing as constraints. Price, revised timing, and added-work acceptance terms remain `To be confirmed`; the draft is not an approval or contract.
-- **Studio Playbooks:** Add custom literal red-flag phrases and mandatory questions. Import/export a versioned local `.json` file. Custom flags are offset-verified and can downgrade related candidates to `Unclear`; they do not confirm facts. No upload occurs. Session state is temporary unless the existing opt-in browser auto-save is enabled.
-- **Existing Power Suite:** Client Reply Integrator, Scope-Creep Detector, contradiction checks, project-type templates, shareable brief link, and Live Proof/self-tests.
+Run the suite from the repository root in a second terminal.
 
-## Round 3 implementation and regression coverage
+```bash
+npm test
+```
 
-| Improvement | Delivered behavior | Main code/tests |
+| Check | Result at the Round 3 review | Reproduce |
 |---|---|---|
-| Multi-format thread/file intake | Pasted chat/email, local `.txt`/`.md`/`.eml`, explicit role labels only, unknown-speaker masking, false-heading guards, nested multipart decoding, UTF-8 encoded header words, attachment filtering, and exact offsets. | `js/engine/intake.js`, `js/engine/segment.js`, `js/ui/inputPane.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
-| Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks with clearly related client requirements, explicit exclusions, removals under **Removed**, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js`, `tests/reviewFixes.test.js` |
-| Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; Hinglish logo/banner extraction and content-handoff responsibilities; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
+| Node regression suite | **165 passed · 0 failed** | [Test files](tests/) |
+| Live Proof | **29/29 passed** | Open the app and select **Live Proof & Tests** |
+| Browser journeys | Separate optional Playwright suite | [Setup and coverage](docs/TESTING.md) · [Test script](tests/browser_smoke.py) |
 
-Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks.
+The Node suite also exercises Live Proof, so the counts overlap. Try the **Contradictions** sample to inspect competing quotes or **WhatsApp / Hinglish** to see speaker filtering.
 
-## Trust, privacy, and limitations
+## Privacy
 
-- Mark tentative work with “Nice to have:” or “Optional:”. Use bullets for multi-line lists and “Must have:” for required work. Optional follow-ups stay separate from proposed change orders. Always review the interpretation and masked text before sending.
+> [!IMPORTANT]
+> **Anyone with a share link can read its contents.** The URL fragment contains a compressed, editable snapshot. Use a reviewed text export for confidential work.
 
-- Common email and phone masking applies only to the handoff preview and its copy/download actions. Names, addresses and unusual contacts may remain. Long numeric IDs may be masked. The regular Share link contains unmasked draft data.
-- Intake files are limited to 2 MiB. Split decoded requests, replies and follow-ups above 30,000 characters. Use text export if a link exceeds the size or field limits.
-- Auto-save covers analysed drafts and committed edits. Turning it off removes the saved draft. Clear workspace is undoable in the current tab. Close the tab to drop in-memory history.
+- **Storage** · Auto-save starts off. Enabling it stores the analysed draft and edits in this browser without encryption. Switching it off removes the saved copy. Close the tab to clear in-memory undo history.
+- **Masking** · Common phone numbers and emails are masked in the handoff preview and its copy/download actions only. Review names, sensitive values and unusual number formats. Standard exports and share links remain unmasked.
+- **Parsing** · Explicit speaker labels work best. Unusual email formats, ambiguous names and mixed-language phrasing can be misread. A verified quote establishes the wording. The reviewer still decides what the client meant.
+- **Limits** · Intake files can be up to 2 MiB. Split requests, replies and follow-ups longer than 30,000 decoded characters. Export long briefs as text if they exceed link limits.
+- **Drafts** · Export before changing lenses or Playbooks, which can rebuild a draft. Confirm dates, quality thresholds, fees and approval terms with the client before sign-off.
 
-- Runtime analysis is local and deterministic; no brief content is sent to a server by the app.
-- Exact quote verification proves a substring and offset, **not** that the parser understood speaker intent or context correctly. Human confirmation and review remain necessary.
-- Role labels, copied chat layouts, signatures, quote markers, and informal Hinglish have heuristic coverage, not universal format/language support. Unrecognised turns may be excluded or missed.
-- `.eml` support is a lightweight local decoder for common nested multipart, text/plain, quoted-printable/base64, UTF-8 encoded-header, and attachment-filtering cases—not a full RFC-compliant mail client. Citations refer to the decoded readable text shown in the input, not byte offsets in the original MIME file.
-- Milestone checks are scaffolding unless the client supplied verified acceptance wording clearly tied to a deliverable. This pack is a draft, not legal advice or a contract.
-- The browser share link contains brief data in its URL fragment; treat it as shareable information.
+[Privacy details](docs/PRIVACY.md) · [Accessibility](docs/A11Y.md) · [MIT license](LICENSE)
 
-See [FEATURES.md](FEATURES.md), [docs/ROUND3_ROADMAP.md](docs/ROUND3_ROADMAP.md), [docs/TESTING.md](docs/TESTING.md), [docs/PRIVACY.md](docs/PRIVACY.md), and [docs/A11Y.md](docs/A11Y.md) for details. A UTF-8 text bundle of the project files is also provided as [`BriefReady_All_Project_Files.txt`](BriefReady_All_Project_Files.txt) (excluding Git metadata and the bundle itself).
+---
+
+<div align="center">
+
+**BriefReady · Solo Sprint**<br>
+Pandrala Dharma Kovidh
+
+[Open the app](https://briefready-kappa.vercel.app/) &nbsp; · &nbsp; [Read the product report](docs/BriefReady_Round3.pdf) &nbsp; · &nbsp; [Back to top](#know-what-the-client-actually-said)
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0F766E,55:2456B8,100:6038B8&amp;height=95&amp;section=footer&amp;animation=fadeIn" />
+
+</div>
