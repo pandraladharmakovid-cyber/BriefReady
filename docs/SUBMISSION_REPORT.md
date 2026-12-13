@@ -7,7 +7,7 @@ Production review · 13 December 2026 · Round 3
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
 - **Live app** https://briefready-kappa.vercel.app/
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-**13 December 2026** · 155/155 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
+**13 December 2026** · 165/165 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ## 1. Problem and users
 
@@ -34,7 +34,7 @@ The same regression file covers reviewed gaps for business-card/brochure lists a
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 155 tests pass in the current working tree (`npm test`).
+- **Node suite:** 165 tests pass in the current working tree (`npm test`).
 - **Live Proof** passed 29/29 in Node and Chrome.
 
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.

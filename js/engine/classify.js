@@ -81,7 +81,37 @@ function clauseQuote(text, clause) {
   return { start, end, text: text.slice(start, end) };
 }
 
+// Index optional sections once, using client-only text and original offsets.
+// Bullets and the first line after a bare heading inherit its status. An explicit
+// required heading returns to normal classification.
+function optionalSections(text) {
+  const flags = new Uint8Array(text.length);
+  let list = false;
+  let bareHeading = false;
+  let offset = 0;
+  for (const line of text.split('\n')) {
+    const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+/);
+    if (!bullet && !bareHeading) list = false;
+    bareHeading = false;
+    let active = list;
+    let start = bullet?.[0].length ?? 0;
+    const markers = /\b(nice[ -]+to[ -]+haves?|optional(?: extras?| features?)?)\s*:|\b(?:must[ -]+haves?|required|mandatory|in scope)\s*:|[.!?;](?=\s|$)/gi;
+    markers.lastIndex = start;
+    for (const m of line.matchAll(markers)) {
+      if (active) flags.fill(1, offset + start, offset + m.index);
+      active = Boolean(m[1]);
+      if (m[0].endsWith(':')) list = active;
+      start = m.index + m[0].length;
+    }
+    if (active) flags.fill(1, offset + start, offset + line.length);
+    bareHeading = active && start > 0 && !line.slice(start).trim();
+    offset += line.length + 1;
+  }
+  return flags;
+}
+
 export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
+  const optional = optionalSections(seg.text ?? text);
   const clauses = seg.clauses || [];
   const sentences = seg.sentences || [];
   const points = [];
@@ -137,7 +167,11 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
     let reason = '';
     const negated = isNegated(c, text, sentenceStart);
 
-    if (negated) {
+    const isOptional = optional[c.start] || /\b(?:nice[ -]+to[ -]+have|optional)\b/i.test(clauseText);
+    if (isOptional) {
+      status = 'unclear';
+      reason = 'Listed as optional. Confirm whether this belongs in scope.';
+    } else if (negated) {
       status = 'unclear';
       reason = 'The client may be excluding this. Confirm before adding it to scope.';
     } else if (c.forceUnclear) {
@@ -173,7 +207,8 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
       source: 'client',
     };
     if (c.isMoney) pt.isMoney = true;
-    if (negated) {
+    if (isOptional) pt.optional = true;
+    else if (negated) {
       pt.scopeAction = 'remove';
       pt.scopeChangeQuote = clauseQuote(text, enclosingClause || enclosingSent);
     }
@@ -193,6 +228,7 @@ export function classifyCandidates(candidates, vagueFlags, text, seg = {}) {
  * missing = not mentioned at all.
  */
 export function checkDecisions(text, points, extraDecisions = [], vagueFlags = []) {
+  const optional = optionalSections(text);
   const confirmedFeature = points.find((p) => p.category === 'feature' && p.status === 'confirmed' && p.quote);
   const unclearFeature = points.find((p) => p.category === 'feature' && p.status === 'unclear' && p.quote);
 
@@ -302,7 +338,7 @@ export function checkDecisions(text, points, extraDecisions = [], vagueFlags = [
         const mStart = m.index;
         const mEnd = m.index + m[0].length;
         const hasVague = vagueFlags.some((v) => v.start < mEnd && v.end > mStart);
-        if (hasVague || CONDITIONAL_REGEX.test(m[0])) {
+        if (optional[mStart] || points.some(p => p.optional && p.quote && p.quote.start < mEnd && p.quote.end > mStart) || hasVague || CONDITIONAL_REGEX.test(m[0])) {
           status = 'unclear';
           quote = { start: mStart, end: mEnd, text: m[0] };
           reason = 'Contains vague or tentative wording — confirm concrete acceptance details.';

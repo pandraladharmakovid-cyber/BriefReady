@@ -12,7 +12,7 @@ export function extractFeatures({ clauses }) {
   for (const cl of clauses) {
     const t = cl.text;
     // A requirement heading alone supplies no evidence of a feature.
-    if (/^\s*must(?:\s+|-)haves?\s*:?\s*$/i.test(t)) continue;
+    if (/^\s*(?:must(?:\s+|-)haves?|optional\s+features?)\s*:?\s*$/i.test(t)) continue;
     const hasVerb = FEATURE_VERBS.test(t);
     const withPhrase = /\bwith\s+(?:a|an|the)\s+/i.test(t);
     if (!hasVerb && !withPhrase) continue;

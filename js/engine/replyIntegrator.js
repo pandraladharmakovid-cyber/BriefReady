@@ -66,6 +66,9 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
         && ep.label.trim().toLowerCase() === rp.label.trim().toLowerCase()
     );
     if (existingUnclear && rp.status === 'confirmed') {
+      delete existingUnclear.optional;
+      delete existingUnclear.scopeAction;
+      delete existingUnclear.scopeChangeQuote;
       existingUnclear.status = 'confirmed';
       existingUnclear.reason = '';
       existingUnclear.quote = { ...rp.quote };
@@ -161,6 +164,14 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
   const mergedQuestions = currentAnalysis.questions.map((q) => {
     if (q.answered) return { ...q };
 
+    if (q.topic?.startsWith('optional:')) {
+      const confirmed = mergedPoints.find(p => p.replyIndex === replyNumber && p.status === 'confirmed'
+        && q.topic === 'optional:' + p.category + ':' + p.label.trim().toLowerCase());
+      if (confirmed) {
+        questionsAnswered += 1;
+        return { ...q, answered: true, answerQuote: confirmed.quote.text, replyLabel };
+      }
+    }
     if (q.decisionId && settledDecisionIds.has(q.decisionId)) {
       questionsAnswered += 1;
       return {
@@ -200,6 +211,14 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
     }
     return { ...q };
   });
+
+  for (const q of replyRes.questions) {
+    if (!q.topic?.startsWith('optional:') || mergedQuestions.some(old => old.topic === q.topic)) continue;
+    if (mergedPoints.some(p => p.optional && p.replyIndex === replyNumber
+      && q.topic === 'optional:' + p.category + ':' + p.label.trim().toLowerCase())) {
+      mergedQuestions.push({ ...q, id: 'reply-' + replyNumber + '-' + q.id });
+    }
+  }
 
   // 5. Rebuild brief + checklist while preserving human edits (`edited: true`)
   const freshBrief = buildBrief(mergedPoints, mergedDecisions);

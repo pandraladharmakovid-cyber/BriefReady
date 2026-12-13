@@ -16,14 +16,15 @@ export function agenda(questions) {
 // Separate complete dates and labelled amounts before the phone matcher can
 // consume part of a range. Unlabelled 5-5 phone numbers still need masking.
 const DATE = String.raw`(?<!\d)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})(?!\d)`;
+const BUDGET = String.raw`\b(?:budget|price|cost|fee)\b[ \t]*(?:(?:is|of|hai)\b[ \t]*)?:?[ \t]*`;
 const CURRENCY = String.raw`(?:₹|\b(?:rs\.?|inr|usd|eur|gbp)|[$€£])`;
-const RANGE = String.raw`\d{1,9}\s*[-–—]\s*\d{1,9}`;
-const PROTECTED = new RegExp(`(${DATE}|${CURRENCY}\\s*${RANGE}(?!\\d)|(?<!\\d)${RANGE}\\s*${CURRENCY}\\b)`, 'gi');
+const RANGE = String.raw`\d{1,9}[ \t]*[-–—][ \t]*\d{1,9}`;
+const PROTECTED = new RegExp(`(${DATE}|${BUDGET}${RANGE}(?!\\d)|${CURRENCY}\\s*${RANGE}(?!\\d)|(?<!\\d)${RANGE}\\s*${CURRENCY}\\b)`, 'gi');
 
 export function maskContacts(text) {
   return text.replace(/[\w.+%-]{1,100}@[\w.-]+\.[a-z]{2,}/gi, '[email]')
     .split(PROTECTED)
-    .map((part, i) => i % 2 ? part : part.replace(/(?<!\d)\+?(?:\d[ ().-]{0,3}){9,14}\d(?!\d)/g, '[phone]'))
+    .map((part, i) => i % 2 ? part : part.replace(/(?<!\d)\+?\(?(?:\d[ ().-]{0,3}){9,14}\d(?!\d)/g, '[phone]'))
     .join('');
 }
 

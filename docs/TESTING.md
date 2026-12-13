@@ -6,7 +6,7 @@ Updated 2026-12-13. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **155 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **165 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
 
@@ -27,7 +27,7 @@ python -m playwright install chromium
 python tests/browser_smoke.py
 ```
 
-Screen readers, mobile devices, file drag/drop, Playbook file round trips and cross-browser compatibility still need independent verification.
+The previous Chrome review also verified Playbook export, reset and reimport. Physical phones, screen readers, drag and drop and other browsers need independent verification.
 
 ## Coverage map
 
@@ -80,3 +80,7 @@ The implementation tests and Node results are evidence of parser/engine behavior
 ## Handoff regression checks
 
 The four new Node cases preserve labelled price ranges and dates, mask phone numbers ending in zeros and keep "Must have" headings with the current speaker. The browser script also checks the preview and reimports its exported Playbook after reset.
+
+## Optional scope and budget checks
+
+Ten additional regression cases cover currency-free labelled ranges, phone masking, optional headings and lists, sentence boundaries, chat roles, page counts, reply confirmation and change-order handling. Include only agreed deliverables in the checklist. Optional asks require a follow-up question. Editing a follow-up invalidates its previous comparison.

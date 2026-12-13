@@ -69,6 +69,7 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
     return briefValues.some((val) => labelsMatch(val, candidatePoint.label));
   };
 
+  const optionalItems = [];
   const newAsks = [];
   const removedItems = [];
   const scopeShifts = [];
@@ -77,6 +78,10 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
   for (const p of follow.points) {
     if (!verifyQuote(p.quote, follow.text)) continue;
 
+    if (p.optional) {
+      optionalItems.push(p);
+      continue;
+    }
     if (p.scopeAction === 'remove') {
       if (isCoveredInBaseline(p)) {
         const changeQuote = p.scopeChangeQuote && verifyQuote(p.scopeChangeQuote, follow.text)
@@ -103,6 +108,7 @@ export function detectScopeCreep(currentAnalysis, followUpRaw) {
   return {
     ok: true,
     followUpText: follow.text,
+    optionalItems,
     newAsks,
     removedItems,
     scopeShifts,
@@ -121,13 +127,17 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   if (!delta || !delta.ok) return '';
   const removedItems = delta.removedItems || [];
   const items = [...delta.newAsks, ...removedItems, ...delta.scopeShifts];
+  const optional = (delta.optionalItems || []).map(p => '“' + p.quote.text.trim() + '”').join(', ');
+  const question = optional ? 'Should we include ' + optional + ' now or leave it for later?' : '';
+  if (!items.length && question) return question;
+  if (!items.length && !delta.alreadyCovered?.length) return 'Could you clarify what should change in the current brief?';
   if (!items.length) {
     return tone === 'email'
       ? 'Hi [Client name],\n\nThanks for the update — everything in your message aligns with our current draft brief, so no scope changes are needed.\n\nBest regards,\n[Your name]'
       : 'Thanks for the update! Everything in this message matches our current brief — no scope changes needed.';
   }
 
-  const lines = [];
+  const lines = question ? [question] : [];
   delta.newAsks.forEach((p, idx) => {
     lines.push(`${idx + 1}. New scope item: ${p.label} (from your message: “${p.quote.text.trim()}”)`);
   });

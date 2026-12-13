@@ -249,7 +249,14 @@ function renderScopeTab(host, state) {
   ta.rows = 4;
   ta.placeholder = 'Paste a later email or WhatsApp follow-up from your client…';
   ta.value = followUpDraft;
-  ta.addEventListener('input', () => { followUpDraft = ta.value; });
+  ta.addEventListener('input', () => {
+    followUpDraft = ta.value;
+    if (getState().scopeDelta) {
+      changeOrderDraft = '';
+      set({ scopeDelta: null }, { silent: true });
+      host.querySelector('.delta-grid')?.remove();
+    }
+  });
   host.appendChild(ta);
 
   const actions = h('div', 'copy-row');
@@ -282,8 +289,12 @@ function renderScopeTab(host, state) {
   newBox.appendChild(h('h3', '', `🚨 Unagreed scope changes (${delta.totalDeltaCount})`));
   newBox.firstChild.style.marginTop = '0';
 
+  if (delta.optionalItems?.length) {
+    newBox.appendChild(h('h4', '', 'Optional items to confirm'));
+    for (const p of delta.optionalItems) newBox.appendChild(h('p', 'quote', p.quote.text));
+  }
   if (delta.totalDeltaCount === 0) {
-    newBox.appendChild(h('p', 'pane-hint', '✓ Zero scope creep detected — every extracted item matches your current brief.'));
+    newBox.appendChild(h('p', 'pane-hint', 'No definite changes detected. Check the original message before agreeing.'));
   } else {
     const list = h('div', 'card-list');
     for (const item of delta.newAsks) {

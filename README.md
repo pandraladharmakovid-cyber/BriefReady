@@ -4,7 +4,7 @@
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-13):** `npm test` — **155/155 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
+**Current working-tree verification (2026-12-13):** `npm test` — **165/165 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
 
 ## Run locally
 
@@ -50,6 +50,8 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks.
 
 ## Trust, privacy, and limitations
+
+- Mark tentative work with “Nice to have:” or “Optional:”. Use bullets for multi-line lists and “Must have:” for required work. Optional follow-ups stay separate from proposed change orders. Always review the interpretation and masked text before sending.
 
 - Common email and phone masking applies only to the handoff preview and its copy/download actions. Names, addresses and unusual contacts may remain. Long numeric IDs may be masked. The regular Share link contains unmasked draft data.
 - Intake files are limited to 2 MiB. Split decoded requests, replies and follow-ups above 30,000 characters. Use text export if a link exceeds the size or field limits.

@@ -113,7 +113,9 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
   // 3. Unclear points → a direct confirmation question (skipping date if deadline already asked)
   for (const p of points) {
     if (p.status !== 'unclear') continue;
-    if (p.category === 'date') {
+    if (p.optional) {
+      add('Should “' + p.label + '” be included in the agreed scope or left for later?', 'high', { topic: 'optional:' + p.category + ':' + p.label.trim().toLowerCase() });
+    } else if (p.category === 'date') {
       add('By exactly which date do you need this delivered?', 'high', { topic: 'deadline', decisionId: 'deadline' });
     } else {
       add(`Can you confirm what you meant by: “${p.label}”?`, p.category === 'deliverable' ? 'high' : 'medium');
