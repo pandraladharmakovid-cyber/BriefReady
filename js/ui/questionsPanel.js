@@ -47,7 +47,7 @@ export function renderQuestions(state) {
     input.value = q.text;
     input.setAttribute('aria-label', `Edit question ${q.text.slice(0, 40)}`);
     let snapshotted = false;
-    input.addEventListener('focus', () => {
+    input.addEventListener('input', () => {
       if (!snapshotted) {
         pushHistory();
         snapshotted = true;
@@ -55,7 +55,6 @@ export function renderQuestions(state) {
     });
     input.addEventListener('blur', () => {
       snapshotted = false;
-      renderQuestions(getState());
     });
     input.addEventListener('input', () => editQuestion(q.id, input.value));
     li.appendChild(input);

@@ -60,18 +60,18 @@
         </div>
         <div class="input-actions">
           <button id="btn-analyse" class="btn btn-primary" type="button" disabled>Analyse request</button>
-          <button id="btn-clear" class="btn btn-ghost" type="button">Clear workspace</button>
           <span class="kbd-hint">Ctrl + Enter</span>
         </div>
-        <div class="settings-row">
+      </div>
+      <div class="settings-row">
+          <button id="btn-clear" class="btn btn-ghost" type="button">Clear workspace</button>
           <label class="autosave-label" for="autosave-toggle">
             <input type="checkbox" id="autosave-toggle">
             Auto-save this draft on this device
           </label>
           <button id="btn-clear-data" class="btn btn-ghost btn-small" type="button">Clear saved data</button>
         </div>
-        <p class="settings-hint">Off by default — nothing is stored unless you turn it on. Saved data stays in this browser only.</p>
-      </div>
+        <p class="settings-hint">Off by default — nothing is stored unless you turn it on. Saved data stays in this browser only. Switching off removes the saved copy.</p>
 
       <div id="original-view" hidden></div>
       <button id="btn-edit-original" class="btn btn-ghost btn-small" type="button" hidden>✎ Edit original text</button>
@@ -130,6 +130,18 @@
         </div>
       </div>
 
+      <details id="handoff" hidden>
+        <summary>Client agenda &amp; handoff <span id="agenda-count"></span></summary>
+        <p id="agenda-note"></p>
+        <label><input id="include-fields" type="checkbox"> Include draft fields and all open questions</label>
+        <label><input id="mask" type="checkbox" checked> Mask common emails and phone numbers</label>
+        <p class="settings-hint">Review for names, sensitive details and incorrectly masked numbers. Masking applies only to this preview and its two buttons. Share links and full exports remain unchanged.</p>
+        <textarea id="preview" rows="7" readonly aria-label="Client handoff preview"></textarea>
+        <div class="copy-row">
+          <button type="button" class="btn btn-primary" id="copy-preview">Copy preview</button>
+          <button type="button" class="btn" id="download-preview">Download preview (.txt)</button>
+        </div>
+      </details>
       <div id="brief-editor"></div>
 
       <div class="output-grid">

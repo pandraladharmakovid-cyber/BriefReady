@@ -61,6 +61,19 @@ export function buildSharePayload(analysis) {
   };
 }
 
+// Decline oversized exports instead of silently truncating their contents.
+function fits(p) {
+  return p.fields.length <= 12 && p.checklist.length <= 40 && p.questions.length <= 20
+    && p.fields.every(f => !f.value || f.value.length <= 2000)
+    && p.checklist.every(c => c.label.length <= 200)
+    && p.questions.every(q => q.text.length <= 300 && (!q.answerQuote || q.answerQuote.length <= 300));
+}
+
+function fragment(version, bytes) {
+  const token = bytesToBase64Url(bytes);
+  return token.length <= 32000 ? '#brief=' + version + '.' + token : '';
+}
+
 function validatePayload(obj) {
   if (!obj || typeof obj !== 'object' || obj.v !== 1) return null;
   if (!Array.isArray(obj.fields) || !Array.isArray(obj.checklist) || !Array.isArray(obj.questions)) {
@@ -96,9 +109,9 @@ function validatePayload(obj) {
 /** Synchronous pure-JS UTF-8 Base64URL encoding (`#brief=u1.<token>`). */
 export function encodeBriefHashSync(analysis) {
   const payload = buildSharePayload(analysis);
-  if (!payload) return '';
+  if (!payload || !fits(payload)) return '';
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
-  return `#brief=u1.${bytesToBase64Url(bytes)}`;
+  return fragment('u1', bytes);
 }
 
 export function decodeBriefHashSync(hashStr) {
@@ -118,9 +131,10 @@ export function decodeBriefHashSync(hashStr) {
 /** Compressed URL hash (`#brief=z1.<deflate-base64url>`) with sync fallback. */
 export async function encodeBriefHash(analysis) {
   const payload = buildSharePayload(analysis);
-  if (!payload) return '';
+  if (!payload || !fits(payload)) return '';
   const rawBytes = new TextEncoder().encode(JSON.stringify(payload));
 
+  if (rawBytes.length > 262144) return '';
   if (typeof CompressionStream === 'function') {
     try {
       const cs = new CompressionStream('deflate-raw');
@@ -128,12 +142,12 @@ export async function encodeBriefHash(analysis) {
       writer.write(rawBytes);
       writer.close();
       const buf = await new Response(cs.readable).arrayBuffer();
-      return `#brief=z1.${bytesToBase64Url(new Uint8Array(buf))}`;
+      return fragment('z1', new Uint8Array(buf));
     } catch {
-      return `#brief=u1.${bytesToBase64Url(rawBytes)}`;
+      return fragment('u1', rawBytes);
     }
   }
-  return `#brief=u1.${bytesToBase64Url(rawBytes)}`;
+  return fragment('u1', rawBytes);
 }
 
 export async function decodeBriefHash(hashStr) {
@@ -148,11 +162,21 @@ export async function decodeBriefHash(hashStr) {
     if (!token || token.length > 32000) return null;
     const compressed = base64UrlToBytes(token);
     const ds = new DecompressionStream('deflate-raw');
-    const writer = ds.writable.getWriter();
-    writer.write(compressed);
-    writer.close();
-    const buf = await new Response(ds.readable).arrayBuffer();
-    const json = new TextDecoder().decode(new Uint8Array(buf));
+    const reader = new Blob([compressed]).stream().pipeThrough(ds).getReader();
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    let size = 0;
+    let json = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 262144) {
+        await reader.cancel();
+        return null;
+      }
+      json += decoder.decode(value, { stream: true });
+    }
+    json += decoder.decode();
     return validatePayload(JSON.parse(json));
   } catch {
     return null;

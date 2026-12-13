@@ -50,7 +50,7 @@ export function renderBrief(state) {
 
     // F28 — one history snapshot per focus session (typing = one undo step)
     let snapshotted = false;
-    input.addEventListener('focus', () => {
+    input.addEventListener('input', () => {
       if (!snapshotted) {
         pushHistory();
         snapshotted = true;

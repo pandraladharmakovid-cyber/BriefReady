@@ -31,6 +31,9 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
     ? currentAnalysis.thread
     : [{ id: 'msg-1', index: 1, role: 'initial', label: 'Initial request', text: currentAnalysis.text }];
 
+  if (prevThread.some(m => m.role === 'reply' && m.text.trim() === replyRes.text.trim())) {
+    return { ok: false, error: 'duplicate-reply' };
+  }
   const replyNumber = prevThread.filter((m) => m.role === 'reply').length + 1;
   const msgIndex = prevThread.length + 1;
   const replyLabel = `Client reply #${replyNumber}`;
