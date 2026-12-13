@@ -4,18 +4,29 @@
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-12):** `npm test` — **142/142 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests. Browser checks are partial: the reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified. This is not a full browser QA sign-off or a new deployment.
+**Current working-tree verification (2026-12-13):** `npm test` — **151/151 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
 
 ## Run locally
 
-No package installation is required for tests or the static app.
+Use Node.js 22 and Python 3. The core tests and static app have no package dependencies. Run these commands from a terminal. On Windows, replace python3 with py.
 
 ```bash
+git clone https://github.com/pandraladharmakovid-cyber/BriefReady.git
+cd BriefReady
 npm test
 python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080`. The optional `npm start` script uses `npx http-server` and may fetch that development server package if it is not already cached; the application itself has no runtime dependencies.
+
+## Try it in 90 seconds
+
+1. Open [BriefReady](https://briefready-kappa.vercel.app/) and choose **WhatsApp / Hinglish**. Check the speaker counts and click a quote to find its original words.
+2. In **Your draft brief**, expand **Client agenda & handoff**. The short version keeps every mandatory question and fills up to three places by priority. Turn on draft fields for the full list. Review the preview before downloading.
+3. In **Scope-Creep Detector**, load the sample follow-up and create an addendum. Check the proposed changes in **Milestones & Sign-off**. Run **Live Proof** to verify the evidence.
+4. For a real project, use explicit speaker labels, then review the original. Enable auto-save only on a trusted device. Changing the project lens or Playbook can regenerate the draft. Use Undo or export first.
+
+[Product report](docs/BriefReady_Round3.pdf) · [Testing guide](docs/TESTING.md) · [Roadmap](docs/ROUND3_ROADMAP.md)
 
 ## What it does
 
@@ -36,9 +47,13 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 | Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks with clearly related client requirements, explicit exclusions, removals under **Removed**, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js`, `tests/reviewFixes.test.js` |
 | Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; Hinglish logo/banner extraction and content-handoff responsibilities; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
 
-Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks. Browser checks are partial (reported checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout); drag-and-drop and accessibility interaction checks remain outstanding. Node results are not browser-test evidence.
+Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks.
 
 ## Trust, privacy, and limitations
+
+- Common email and phone masking applies only to the handoff preview and its copy/download actions. Names, addresses and unusual contacts may remain. Long numeric IDs may be masked. The regular Share link contains unmasked draft data.
+- Intake files are limited to 2 MiB. Split decoded requests, replies and follow-ups above 30,000 characters. Use text export if a link exceeds the size or field limits.
+- Auto-save covers analysed drafts and committed edits. Turning it off removes the saved draft. Clear workspace is undoable in the current tab. Close the tab to drop in-memory history.
 
 - Runtime analysis is local and deterministic; no brief content is sent to a server by the app.
 - Exact quote verification proves a substring and offset, **not** that the parser understood speaker intent or context correctly. Human confirmation and review remain necessary.

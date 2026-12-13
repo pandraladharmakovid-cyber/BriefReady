@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     with page.expect_download() as dl:
         click('#download-preview')
     assert dl.value.path().read_text() == loc('#preview').input_value()
-    loc('#deliverables-list input').first.check()
+    loc('#deliverables-list input').first.press("Space")
     page.reload()
     assert loc('#deliverables-list input').first.is_checked()
     assert loc('.brief-input').first.input_value() == 'Contact a@example.org'

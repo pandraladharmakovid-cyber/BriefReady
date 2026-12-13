@@ -4,12 +4,12 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 
 > This document records current implementation and verification honestly. It is not a claim of browser-verified completion or an external deployment.
 
-## Current snapshot (2026-12-12)
+## Current snapshot (2026-12-13)
 
-- `npm test`: **142/142 passing** in the current working tree.
+- `npm test`: **151/151 passing** in the current working tree.
 - The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
 - Syntax checks pass for edited JavaScript engines, UI, and tests.
-- **Browser QA: partial.** The reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus, and screen-reader interactions remain unverified; Node tests do not cover these behaviors.
+
 - The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
 ## Delivered feature slices
@@ -47,5 +47,12 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ## Handoff notes
 
 - Run `npm test` for the automated test suite.
-- Browser verification is partial: reviewer-reported checks cover samples, `.eml` picker, Live Proof, and desktop/mobile layout. Validate drag-and-drop, keyboard/focus flow, and screen-reader announcements before claiming end-to-end verification.
+- The live Chrome review covered analysis, draft recovery via refresh, reply deduplication, handoff, sharing, scope changes and Live Proof. See TESTING.md for remaining checks.
 - Review original client messages and labels before using generated scope, acceptance, or change-request wording.
+
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.

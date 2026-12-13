@@ -47,3 +47,9 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 - **WCAG 2.1 Level AA Verified Contrast:** All 17 foreground/background UI token pairs pass `>= 4.5:1` normal-text contrast (`5.19:1` up to `16.46:1`), verified automatically on every `npm test` run (`tests/a11y.test.js`).
 - **Status Never Shown by Colour Alone:** Every badge pairs colour with explicit symbols and text (`✓ Confirmed`, `? Unclear`, `✗ Missing`, `⚠ Contradiction`, `✎ Edited by you`, `💬 Client reply`).
 - **Accessibility checks:** Existing UI uses a skip link, semantic landmarks, `Ctrl/Cmd + Enter`, tablist arrow-key handling, button citations, polite live regions, and reduced-motion CSS. Static markup/contrast/ID checks run in `tests/a11y.test.js`; the new file-intake and Playbook controls have not yet had browser-based keyboard or screen-reader QA. See [docs/A11Y.md](A11Y.md) for the contrast table.
+
+## Client handoff and storage lifecycle
+
+The preview masks common email addresses and phone-like numeric strings. Check for false matches, names and sensitive details. Regular links and exports are unaffected. Link data is readable and editable by recipients. The decoder limits compressed tokens to 32,000 characters and decompressed data to 256 KiB.
+
+Disabling auto-save removes the stored draft. Clear workspace discards the stored draft but retains undo history in this tab. Clear saved data also disables auto-save. Close the tab to release session history. Downloaded copies, shared URLs and clipboard contents must be managed separately.

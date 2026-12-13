@@ -2,7 +2,7 @@
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **Verification snapshot (2026-12-12):** `npm test` passes **142/142** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop and accessibility interactions remain unverified. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
+**13 December 2026** · 151/151 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ---
 
@@ -87,3 +87,10 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | 38 | Privacy-first local mode (zero network calls) | 1 | `tests/privacy.test.js`, `docs/PRIVACY.md` |
 | 39 | Accessible keyboard navigation & WCAG AA contrast | 3 | `js/ui/a11y.js`, `tests/a11y.test.js`, `docs/A11Y.md` |
 | 40 | Responsive mobile & desktop layout | 3 | `css/layout.css` |
+
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.

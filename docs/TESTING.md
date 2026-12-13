@@ -1,17 +1,33 @@
 # Testing and Verification
 
-Updated 2026-12-12. Counts below are from the current repository working tree.
+Updated 2026-12-13. Counts below are from the current repository working tree.
 
 ## Current automated results
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **142 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **151 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| Browser QA | **Partial:** reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, focus/keyboard, and screen-reader behavior remain unverified. |
 
-The 29-check Live Proof result is from the automated test suite. The separate manual checks above are reviewer-reported; this update did not independently run a browser session. Full browser QA remains outstanding.
+
+
+
+## Production browser review · 13 December 2026
+
+On the Vercel app at merge 27c3f97, Chrome accepted Ctrl+Enter for a labelled client and freelancer thread. The business card, logo and brochure appeared in scope. The freelancer quote of 60k stayed out. An edited email appeared as [email] in the handoff, while the original edit and checklist progress survived refresh with auto-save enabled. Disabling it and refreshing opened an empty workspace. Both keyboard and pointer checklist updates were observed.
+
+A repeated 50k INR reply left two messages including the original. Sample scope changes generated a proposed addendum. The Hinglish sample excluded one builder turn. The handoff download started, the compressed read-only preview opened and closed, and Live Proof passed 29/29.
+
+The optional Python browser suite runs separately in CI. Its full result was unavailable during release review. To reproduce locally, keep the README server running and in a second terminal run the following in a virtual environment.
+
+```bash
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+Screen readers, mobile devices, file drag/drop, Playbook file round trips and cross-browser compatibility still need independent verification.
 
 ## Coverage map
 
@@ -27,6 +43,7 @@ The 29-check Live Proof result is from the automated test suite. The separate ma
 | `tests/sTierModules.test.js` | Scope-Creep Detector, client reply integration, live proof verifier, share-hash round trips, and 29-check engine suite. |
 | `tests/reclassify.test.js` | User promotions/edits remain distinct from client facts; rebuilding and undo behavior. |
 | `tests/a11y.test.js` | WCAG 2.1 AA contrast pairs, semantic landmarks, reduced-motion marker, static element-ID wiring, and sample citation proof. This is static/engine coverage, not browser-based accessibility testing. |
+| `tests/handoff.test.js` | Priorities, masking, duplicates, restoration, storage and compressed data limits. |
 | `tests/privacy.test.js` | Static privacy checks over shipped JavaScript and HTML. |
 
 ## Important regression cases covered
@@ -46,7 +63,9 @@ The 29-check Live Proof result is from the automated test suite. The separate ma
 
 ## Browser QA follow-up
 
-Reviewer-reported manual checks cover samples, `.eml` file-picker behavior, Live Proof, and desktop/mobile layout. Before calling the UI fully verified, manually or with browser automation test:
+Use these checks for wider device and regression coverage.
+
+
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.

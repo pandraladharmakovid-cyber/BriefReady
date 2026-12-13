@@ -1,13 +1,13 @@
 # BriefReady — Submission Report & Judge Guide
 
-Updated 2026-12-12 to reflect the current repository. The previously hosted URL, if available, may not include these un-deployed working-tree changes.
+Production review · 13 December 2026 · Round 3
 
 - **Project:** BriefReady — Project Brief Review
 - **Team:** Solo Sprint (team size 1)
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
-- **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
+- **Live app** https://briefready-kappa.vercel.app/
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Current automated verification:** `npm test` — **142/142 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified.
+**13 December 2026** · 151/151 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ## 1. Problem and users
 
@@ -34,9 +34,9 @@ The same regression file covers reviewed gaps for business-card/brochure lists a
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 142 tests pass in the current working tree (`npm test`).
-- **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
-- **Browser QA:** Partial checks are reviewer-reported: samples, `.eml` file-picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section still need verification. This agent update did not independently run Chromium.
+- **Node suite:** 151 tests pass in the current working tree (`npm test`).
+- **Live Proof** passed 29/29 in Node and Chrome.
+
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
 - **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Limited role inference covers a role-free participant opposite explicitly identified builders and a sole role-free email sender; other ambiguous turns stay unassigned. Citation verification proves a substring match, not that the text was interpreted correctly.
 - **Email limits:** `.eml` support covers common plain-text and nested multipart/MIME cases, UTF-8 encoded header words, and attachment skipping; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
@@ -56,3 +56,10 @@ See [TESTING.md](TESTING.md) for the full current coverage map and browser QA ch
 ## 5. Contribution and tooling disclosure
 
 The repository's existing project disclosure identifies Pandrala Dharma Kovidh as the sole contributor. Runtime code has no external API or AI-model dependency. AI coding/documentation assistance, including Arena.ai Agent Mode, was used during development; product decisions, rules, and test review remain the contributor's responsibility. Static hosting, GitHub, GitHub Actions, Node.js, and browser-local APIs are development/deployment tools rather than analysis services.
+
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.

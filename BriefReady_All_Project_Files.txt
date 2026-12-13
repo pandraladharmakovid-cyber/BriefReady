@@ -1,14 +1,9 @@
-BRIEFREADY — COMPLETE PROJECT FILE BUNDLE
-Generated: 2026-12-12 (UTC)
-Included files: 81 UTF-8 text files
-Includes source code, tests, fixtures, configuration, documentation, and project metadata.
-Excludes only Git internals, dependency/cache/build output, and this generated bundle itself.
-The original repository files remain the source of truth.
-
-========================================================================================
+BRIEFREADY | ROUND 3 | 13 December 2026
+86 project files. UTF-8 source and Base64 PDF. Excludes .git and this bundle.
+Each FILE header is followed by JSON metadata and exactly the stated number of stored bytes, then one separator newline.
 
 FILE: .github/workflows/ci.yml
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 920, "sha256": "5cfb7bc97ed2ff2b3981233b6c9794e1fddf6d8dd7cb5f8b9afa735c95962493"}
 name: tests
 
 on:
@@ -29,9 +24,24 @@ jobs:
       - name: Run automated test suite (zero dependencies)
         run: npm test
 
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright==1.51.0
+      - name: Exercise browser journeys with runner Chrome
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 >/tmp/briefready-server.log 2>&1 &
+          CHROMIUM="$(which google-chrome)" APP_URL=http://127.0.0.1:8080 python tests/browser_smoke.py
 
 FILE: .github/workflows/deploy-pages.yml
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1500, "sha256": "beaf9ac6b081b15bd407c92ec1bb03ef7388b880a3ceec7b0a6e2a729bd33abd"}
 name: deploy-pages
 
 on:
@@ -95,9 +105,8 @@ jobs:
         run: |
           echo "::notice::In GitHub Settings -> Pages -> Build and deployment, select Source: GitHub Actions and re-run deploy-pages."
 
-
 FILE: .gitignore
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 56, "sha256": "77545c75225ae04ed4f20b9913d698f3945980fa1838c79a96bbcfaeb7c43150"}
 node_modules/
 .DS_Store
 Thumbs.db
@@ -105,14 +114,13 @@ Thumbs.db
 .vscode/
 .idea/
 
-
 FILE: FEATURES.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 9522, "sha256": "38751828fd145d272c777164860b1d81a10e821f75768ea8315ece2b2a341cc5"}
 # FEATURES.md — Complete Feature & Module Map
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-> **Verification snapshot (2026-12-12):** `npm test` passes **142/142** tests; the engine Live Proof runner passes **29/29** checks under the automated Node tests. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop and accessibility interactions remain unverified. The 40-item table below is the original core-plan map; it is not a separate end-to-end completeness score.
+**13 December 2026** · 151/151 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ---
 
@@ -198,9 +206,15 @@ Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Pro
 | 39 | Accessible keyboard navigation & WCAG AA contrast | 3 | `js/ui/a11y.js`, `tests/a11y.test.js`, `docs/A11Y.md` |
 | 40 | Responsive mobile & desktop layout | 3 | `css/layout.css` |
 
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.
 
 FILE: LICENSE
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1098, "sha256": "71658ccd3609481510f49acc9a9d45b6d89a081cbf5b913d1b50466e33dbf1fd"}
 MIT License
 
 Copyright (c) 2026 Pandrala Dharma Kovidh (Team Solo Sprint)
@@ -223,27 +237,37 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
 FILE: README.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 9171, "sha256": "7074036166d8c91870112a22bd091a2997c25d915a9f80f6ecbf160c431487fd"}
 # BriefReady — Project Brief Review
 
 > **Know what the client actually said.** BriefReady turns a request, chat, or email into a cautious draft brief with exact quotes, uncertainty labels, open questions, and scope-change support.
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-12):** `npm test` — **142/142 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests. Browser checks are partial: the reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified. This is not a full browser QA sign-off or a new deployment.
+**Current working-tree verification (2026-12-13):** `npm test` — **151/151 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
 
 ## Run locally
 
-No package installation is required for tests or the static app.
+Use Node.js 22 and Python 3. The core tests and static app have no package dependencies. Run these commands from a terminal. On Windows, replace python3 with py.
 
 ```bash
+git clone https://github.com/pandraladharmakovid-cyber/BriefReady.git
+cd BriefReady
 npm test
 python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080`. The optional `npm start` script uses `npx http-server` and may fetch that development server package if it is not already cached; the application itself has no runtime dependencies.
+
+## Try it in 90 seconds
+
+1. Open [BriefReady](https://briefready-kappa.vercel.app/) and choose **WhatsApp / Hinglish**. Check the speaker counts and click a quote to find its original words.
+2. In **Your draft brief**, expand **Client agenda & handoff**. The short version keeps every mandatory question and fills up to three places by priority. Turn on draft fields for the full list. Review the preview before downloading.
+3. In **Scope-Creep Detector**, load the sample follow-up and create an addendum. Check the proposed changes in **Milestones & Sign-off**. Run **Live Proof** to verify the evidence.
+4. For a real project, use explicit speaker labels, then review the original. Enable auto-save only on a trusted device. Changing the project lens or Playbook can regenerate the draft. Use Undo or export first.
+
+[Product report](docs/BriefReady_Round3.pdf) · [Testing guide](docs/TESTING.md) · [Roadmap](docs/ROUND3_ROADMAP.md)
 
 ## What it does
 
@@ -264,9 +288,13 @@ Then open `http://localhost:8080`. The optional `npm start` script uses `npx htt
 | Milestone, acceptance, and change-request pack | Discovery/Review/Handover, per-deliverable draft checks with clearly related client requirements, explicit exclusions, removals under **Removed**, open `To be confirmed` items, and detector-triggered proposed addendum. | `js/engine/milestones.js`, `js/engine/scopeCreep.js`, `js/ui/powerSuite.js`, `tests/reviewFixes.test.js` |
 | Hinglish and Studio Playbooks | Expanded code-switch/vague vocabulary and Indian currency phrasing; Hinglish logo/banner extraction and content-handoff responsibilities; local JSON import/export for red flags and mandatory questions. | `js/data/lexicons.js`, `js/data/vagueTerms.js`, `js/data/playbooks.js`, `tests/round3.test.js`, `tests/reviewFixes.test.js` |
 
-Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks. Browser checks are partial (reported checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout); drag-and-drop and accessibility interaction checks remain outstanding. Node results are not browser-test evidence.
+Regression coverage includes English/Hinglish exclusions, conservative role-free speaker inference and ambiguous-speaker masking, conversational headings such as `Hello team:` and `Another thing:`, requests following “Thanks,” nested multipart `.eml` decoding with attachments ignored, UTF-8 encoded header words, negated platform preferences, scope removals, and item-specific acceptance checks.
 
 ## Trust, privacy, and limitations
+
+- Common email and phone masking applies only to the handoff preview and its copy/download actions. Names, addresses and unusual contacts may remain. Long numeric IDs may be masked. The regular Share link contains unmasked draft data.
+- Intake files are limited to 2 MiB. Split decoded requests, replies and follow-ups above 30,000 characters. Use text export if a link exceeds the size or field limits.
+- Auto-save covers analysed drafts and committed edits. Turning it off removes the saved draft. Clear workspace is undoable in the current tab. Close the tab to drop in-memory history.
 
 - Runtime analysis is local and deterministic; no brief content is sent to a server by the app.
 - Exact quote verification proves a substring and offset, **not** that the parser understood speaker intent or context correctly. Human confirmation and review remain necessary.
@@ -277,9 +305,8 @@ Regression coverage includes English/Hinglish exclusions, conservative role-free
 
 See [FEATURES.md](FEATURES.md), [docs/ROUND3_ROADMAP.md](docs/ROUND3_ROADMAP.md), [docs/TESTING.md](docs/TESTING.md), [docs/PRIVACY.md](docs/PRIVACY.md), and [docs/A11Y.md](docs/A11Y.md) for details. A UTF-8 text bundle of the project files is also provided as [`BriefReady_All_Project_Files.txt`](BriefReady_All_Project_Files.txt) (excluding Git metadata and the bundle itself).
 
-
 FILE: css/base.css
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3355, "sha256": "53a2302becab10edae15d38b9a594f0f727eb0676fe6fb5e0c8978f07957b5c9"}
 /* base.css — reset, design tokens, typography, accessibility (F39) */
 
 *,
@@ -423,9 +450,8 @@ mark.mark--conflict { background: var(--conflict-mark); text-decoration: underli
   * { transition: none !important; animation: none !important; }
 }
 
-
 FILE: css/components.css
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 19919, "sha256": "bf0bb750c40c5372f395066609bcc047ac02b0e7580e5f8688fc0d0e6a0c6100"}
 /* components.css — buttons, chips, cards, quotes, checklist, questions, toast */
 
 /* Buttons */
@@ -1556,8 +1582,15 @@ select:focus {
 }
 
 
+#handoff { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-block: 1rem; }
+#handoff summary { font-weight: 700; cursor: pointer; color: var(--accent); }
+#agenda-count { display: inline-block; font-size: .85rem; color: var(--ink); margin-inline: .4rem; }
+#handoff label { display: block; padding-block: .4rem; }
+#preview { background: var(--panel); margin-bottom: .5rem; }
+@media print { #handoff { display: none; } }
+
 FILE: css/layout.css
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4183, "sha256": "60d05d889d59ce144aba4ed667e702b59592c1b9bfb3293e3bc2990342e3f719"}
 /* layout.css — two-pane desktop (original | review), wide output row, stacked mobile (F40 base) */
 
 .site-header {
@@ -1822,9 +1855,8 @@ FILE: css/layout.css
   }
 }
 
-
 FILE: css/print.css
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2751, "sha256": "36d52194947846277d986e6b8fc36f633433a2f6e15bfc9703e662d66e3a4f24"}
 /* print.css — F36 Print-friendly view (save-as-PDF).
    Loaded with media="print" so it only affects printing. */
 
@@ -1978,9 +2010,8 @@ FILE: css/print.css
   }
 }
 
-
 FILE: docs/A11Y.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4767, "sha256": "40a0efa9d3087f9d0b1d472c9fdd8b840f5ddcfac390a46dac80ec452d58114b"}
 # Accessibility Checklist & WCAG 2.1 AA Audit (F39)
 
 Team Solo Sprint · Pandrala Dharma Kovidh
@@ -2044,9 +2075,919 @@ Enforced automatically on every test run by **`tests/a11y.test.js`** (`>= 4.5:1`
 - [x] `@media (prefers-reduced-motion: reduce)` disables smooth scroll, transitions, and flash animations
 - [x] Mobile touch targets meet `>= 40px` height on narrow viewports (`<= 640px`)
 
+FILE: docs/BriefReady_Round3.pdf
+{"encoding": "base64", "length": 69872, "sha256": "9825d2821a9195ea5ca0edbd29fb9df4b721e3d9e7a617777dcdd1c34df8e3dd"}
+JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3Vy
+Y2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiswIDEzIDAgUiAvRjMrMCAxNyAwIFIKPj4KZW5k
+b2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5j
+b2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAw
+IG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAoaHR0cHM6Ly9icmllZnJl
+YWR5LWthcHBhLnZlcmNlbC5hcHAvKQo+PiAvQm9yZGVyIFsgMCAwIDAgXSAvUmVjdCBbIDQyIDMw
+NC41MyA1NTAgMzIyLjUzIF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago0
+IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2dpdGh1
+Yi5jb20vcGFuZHJhbGFkaGFybWFrb3ZpZC1jeWJlci9CcmllZlJlYWR5KQo+PiAvQm9yZGVyIFsg
+MCAwIDAgXSAvUmVjdCBbIDQyIDI4MC41MyA1NTAgMjk4LjUzIF0gL1N1YnR5cGUgL0xpbmsgL1R5
+cGUgL0Fubm90Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlv
+biAvVVJJIChodHRwczovL2dpdGh1Yi5jb20vcGFuZHJhbGFkaGFybWFrb3ZpZC1jeWJlci9Ccmll
+ZlJlYWR5L2Jsb2IvbWFpbi9GRUFUVVJFUy5tZCkKPj4gL0JvcmRlciBbIDAgMCAwIF0gL1JlY3Qg
+WyA0MiAyNTYuNTMgNTUwIDI3NC41MyBdIC9TdWJ0eXBlIC9MaW5rIC9UeXBlIC9Bbm5vdAo+Pgpl
+bmRvYmoKNiAwIG9iago8PAovQW5ub3RzIFsgMyAwIFIgNCAwIFIgNSAwIFIgXSAvQ29udGVudHMg
+MjEgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUgODQyIF0gL1BhcmVudCAyMCAwIFIgL1Jlc291cmNl
+cyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9J
+bWFnZUkgXQo+PiAvUm90YXRlIDAgCiAgL1RyYW5zIDw8Cgo+PiAvVHlwZSAvUGFnZQo+PgplbmRv
+YmoKNyAwIG9iago8PAovQ29udGVudHMgMjIgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUgODQyIF0g
+L1BhcmVudCAyMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYg
+L1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+
+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKOCAwIG9iago8PAovQ29udGVudHMgMjMgMCBSIC9N
+ZWRpYUJveCBbIDAgMCA1OTUgODQyIF0gL1BhcmVudCAyMCAwIFIgL1Jlc291cmNlcyA8PAovRm9u
+dCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+
+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKOSAwIG9i
+ago8PAovQ29udGVudHMgMjQgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUgODQyIF0gL1BhcmVudCAy
+MCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0lt
+YWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlw
+ZSAvUGFnZQo+PgplbmRvYmoKMTAgMCBvYmoKPDwKL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdIC9M
+ZW5ndGggNjgzCj4+CnN0cmVhbQp4nH3VTWsaURTG8b2fYpYtpeid85aCCHlpIIu+0JTujV5TSzLK
+aBb59j2PT0gvpVTQ8x9nLv7AxZle3lzdDNtjN/067la39dhttsN6rIfd07iq3V293w6T0nfr7er4
+cnX6XD0u95NpHr59Phzr482w2U3m8276LW8ejuNz9+b89Hp3VX8tfzzdLofD+4vdw/rtZPplXNdx
+O9z/55Hbp/3+oT7W4djNJotFt66b/LFPy/3n5WPtpv8+9+ep78/72vWn60L0areuh/1yVcflcF8n
+89ls0c3jejGpw/qve6U/45m7zerncnx5dpavRXbJ7md9j+6b76Vpbdqa9qaj6bOmPzR93vRF05dN
+XzX9senrP10afylNN/7S+EvjL42/NP7S+EvjL42/NP7S+EvjL42/NP7S+Hv6+1PTnyOb/tN/0dOf
+I5v+HNn058imP0c2/Tmy6c+RTX+ObPpzZNOfI5v+HNn058imP0c2/Tkmc6Ff4Bf6BX6hX+AX+gV+
+oV/gF/oFfqFf4Bf6BX6hX+AX+gV+oV/gF/oFfqFf4Bf6BX6hX+AX+gV+pV/hV/oVfqVf4Vf6FX6l
+X+FX+hV+pV/hV/oVfqVf4Vf6FX6lX+FX+hV+pV/hV/oVfqVf4Vf6FX6j3+A3+g1+o9/gN/oNfqPf
+4Df6DX6j3+A3+g1+o9/gN/oNfqPf4Df6DX6j3+A3+g1+o9/gN/oNfqff4Xf6HX6n3+F3+h1+p9/h
+d/odfqff4Xf6HX6n3+F3+h1+p9/hd/odfqff4Xf6HX6n3+F3+h3+oD/gD/oD/qA/4A/6A/6gP+AP
++gP+oD/gD/oD/qA/4A/6A/6gP+AP+gP+oD/gD/oD/qA/4A/6XzbEyybArsDae11Eq6dxzB112o2n
+xYOVsx3q6/rc7/Y4hfdvR8Wjr2VuZHN0cmVhbQplbmRvYmoKMTEgMCBvYmoKPDwKL0ZpbHRlciBb
+IC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMTgyNTggL0xlbmd0aDEgMzUyMzIKPj4Kc3RyZWFtCnic
+7f0LXBVl+gCOv++8M3Nm5tyBAxyuA3pEFAFBVLzkQQFFEQnxmhcQDoICh7hopqbWds+sNU3N8pJr
+Zq6RumamZkVtF91s08rMzG+6tUXW9rMygvH3vO+cw8Wsbau9/P+fH+PMvDPzvs/73J/nfWZAhBFC
+ZrQUEZQ/bnxSytRJax6AO+/DPrGkqrhGvl0ZiRDuB3twybx69Zpn+koIcbmwF5bVzK66jpv7JUL8
+Rui/Y3blgrL070oHIiTA8yH3lXuKS3vOyR2CUAaF178cblieNPwVoeFBcN29vKr+Bu29vuPhGsbg
+31V6S4o3btn5CUIjDsDzpqriG2rErWIfhDKXwrVaXVzlqY19CJ5nwnxD02q8dfWXT6GpCC17lz6v
+qfXULCre/DFcX0LI8BjC/CruABIAn1RhLcwQpZ/JO6iMCwAKjBIhIs9x/Meo+vJfUdtlpXtRPI9U
+U35ZVilSkXr5shikBeF1hir8URHCly9fRvoPRpidTUjECmstZXd/zQ8HMuABWxEZkIRkpCAjwDcj
+C7IiG7KjABSIgpADBaMQFIqcKAyFowgUiaJQNOAag2JRN9QduVAPFId6onjUC/VGCagPSkRJKBn1
+RSkoFfVDaag/GoAGonQ0CA1GQ9BQdA0ahtwoAw1HI1AmykLZaCQahXLQaDQG5aKxKA+NQ/noWlSA
+xqNCNAFNRJPQZDQF+H4dmoamoxloJipiTCnDqbgMHUB/h/ZQtBm1kGigikNlcJeed+BC1AzPZ0HP
+ZfytuBDOVfwWxMHzJfxRygOcimah66Hl4rfgA2g/Og+jl+HlwihhKu3t4xSHvhFexF8K6Vw6msxX
+8UP5Xfwyfhf0aODL+GWoEY7p3Jv8en4h/wa/EE2mmOFculM80Do8GndD67h1OBM7cSZ3FD3P8B+G
+1+HBwuvC6+gEOoHzoecONJ9T8J/xVzgJT8a7YNQ36BscDVdpXBq+gD8GjNegN8lkQUHr0AocAFcH
+0FHA+zz6CtXxABWtEE5wvYUT6EV0Fr0D9xGagzk4RpI+wgnYvkTb0BzgzFnMCSfEIEMMX8ZdQs34
+Fm4rdwl3wxxsATgauDmDHOWL+D/zd8JT4A7mSCqJJsPhOI32EE7gdYDFWbEML4B+dFsI8zRzL3L7
+gMZD6DTQBbNz07iF3Dp0Gu/E+wFjhG7FO/kiwyw+HK0T1/GT0QXKG/QmdxT4kc/4cTe6W+yLvuFF
+9CXJxUX8Nsox5BKeB1OIMYwWA9BqPNpwC1CCyAC0EFELfxUj4Xl9g16SGIlW83HkEcCd4xb7+YYX
+oKNcOpmF1rNtJd6HVqJ9qA4BCNLjaYMo8ITDKEG1NXKunNJG97WT1VemxPRJuOJStRnURpTfaF6g
+7rt8OX8yHy5MaRQiGolLauRd3c7+2MOzfRLG5E9W9+GeWZk+sFlFmXBz/GRo0iu4DfezMtkzOmuj
+4IJ/OUWNakm5epftrm6D7rJ5BvWhmq6t5suELWDJBhR9APG4B7BBxD32Ykm4k+NRUtPx5r7Idrz5
+eHNyoD3G7oqxx5TxqLWOhLee11YbLJe+qhXjmTHhOHw/+YYvAmsPeDrg72KoaToKtfmGJ+N+/Qdc
+g1NTgkOisCNINFhwt9gecYkwKi017eacnFtS+qX1T029ZXTOzakp/bmW0TenpKb1T+m3LGf0Lamp
+/ekjam3RcLgdNFMAfxPttpJ7xLvRcoknBsyJSLEdH9Kckp7eFyWda4UpY+wkhgDSMaD+5amalorL
+tTXCibYXtRl4c9sRbb1umy+S7aQcYFIeRLmtAr6XB5iI53heJJKttfV9SsNFAJ2M7d3YRso/f/1z
+gARmQncdzt3AuXjhEHi5aDTG3dcp4N9HhBgCrcbfRzlkglbYzdFRkRHhYaEhwYEBdpvVYjYpsqRr
+S5gYpNqOHwmhuA85l3J8CMzmOyZjEhOYSmIcMWzvFsj2tBi2Y7hJVhRhqfh0MXZoe7NwhNZYdLpI
+u1R0pkj7Ox6VrZ3HBUU4X7uUDSI9pC3By7QlJ7QL72jL8BK6v4MDTuBlbdu1C2AIaKP2liCKQeCZ
+e4EHrnMPi1BEV3ioPSSouzGyNx8qygndOGG1uCohZHXoqvCVAUEJKyEu9cSRSUiwiD2722WCDb3D
+AwlKEkPUFNvxptbjIUNaQ4Ycb22yB6TDP6CwqRluX2y2fX3Bng5bQEi6/iggPT0ZdyOJOM4ehUPs
+oB5p/foPw6kOuHLQuz7lIXYLnIMD7ddAhx4kfDNe/Km37rMFMV+8+vVHeHPpKx74p2pHL367eeSE
+vC8nTcrX3sJ9hMR4LA4exuMBYq89j+9+Vf74Iyk2XOuVJGhnxZ7PPr3vJQsZjgU+K23wCO0p7VM8
+fHjmCNC04Zc/MrwIPs8Imh0OsSoVlbjTwo1hYU6nMTQ03IUeNiU+HLu258Nh4sOmtaEBayLC1vdz
+9u0dLhPJIcuSta8ULfeWrK5+tvebmoHsC99QuiknbOdSLg45x+7YLiSDBRtswud0nxKLY0UgEWwB
+KIxLCQaywWCAHeBeU2M6XYd06iemjswbO2pU7tiR+99+e//+d95pc50mf/jg++X7T5zYT/dReXmj
+Ro3N48oX1tYtXFhXu3DbuwcPnjp18MDJ1rdE88mDB9977+DBk9sW1dYtXlxXu0jX64WXPxK3AP09
+UDLu755iwmajVZYUqyRLCX0Sk/jeyVaMUU8cH2eFjMKVHCdhnjf2kYMQH3V/ZJ9NlpgNkY+Erbes
+4eW4Xqg7jgSdNyZ3jwzq1d0cGcJjQQ7pZbab+tpam5uOH2+2vXyBKYOuEPZ0pjEvn/vmb8AiGzCO
+6UpIus4ty+fQbD8B7wTamhK7S4rDaLr7dyKyEisvy1bFYpTjjMnBCKIS75QjlUhjRLILJSlJRleP
+Ycowo9swRhljHJM0JnkqnspNMExVphon9JyWOC15csrMlFJUwc02FBkqlApjaY+lKQmyUYlzGsPi
+ehnTjWkRyZHJUWnRbm60MScup+ckPImbZrwubjYMqTQ6puPpMr4GD4gROQOOiQPPpyIQ3ACm3dQj
+2hPBGVIpEqbWIMsBJBqvTRsg4AFWbwl2aZNnVXxys/ad9uyKzb16am9d99LcGdvyx07o+2DG8O3z
+R9SnkDPaNdk7q/dq5+Zqh6qyM7Hj1O/PzkmbM+jRpshI7dPkxMH9YydpbyXNH1m3OT4epAQ+Dzcy
+n+dwK/hetJwHf0d4EAF1dc3M0eFGn4uD/o3aV4SHmGmmXhdtMTxqMWBeQkY7b7OAh2xKCaBu18a8
+bg8urV8ApdYRFEB47Z21v1+5BscvXbpE++pbDNqGn//6c23w6dPaID0z3aJ9xV1isCPcZrRFfNRi
+Nih2ERELeI+UZj/gwP4Baf24uJjgAEcQZ9iyFH5w/JqVv1+rfXUBv3z6NH7p86+1YadOaSO+1eHG
+c+m8CHprR9nunjazUZENPLhaxSQR4Q92k2V9gGRSiCzaCSYcsvJG2SwGQAhpSnkf9hDmlyg3mlLg
+H9U4bMYGFzBGiOuDBwj2VLuLF7W9eHSutnu7tisX57HDdjyWf/6PO5fv07bhyfuW7/zj8r14srZt
+L8PpJOT2pwQefEms24YM5DEZbxUkHgVwimiic7cOaQJ1vzgEziAEcPgwHzh6O3mTU9q+udD2DacI
+fNvF5raLnKmZM1GYVdppLh3fAp7K6TaRx9E2kfCQrgWKwLXjR3zMAwjdAt/E5d+eKMW3aG9od+MG
+OtaLD3AfcWdADwKe5p5A23mMeOC6rgQwKMbL1bfdw53RTus8fRMcAp2LIPvTaBtHp9GVJknv/iYN
+sTDBYrq2uDyca2Y6Fvg0BxrGIUySmpg4Lx5JhgS3G2f5oO0fp4UT31VRPzPr8kdCks/PdnMHyjus
+ZIdjvXVNKAo2hYjBAUGhMBNT0HPUiSZjWw8wG7uNGgy2oRgV2dmR7KxYtGjOnEUL50CsO6y9p53U
+DmM3pCc9sJtrxqHnz2ufaOc/+QSHasu1KrwS1+F6vFKrovTBWkzgAWcF9XQ7yE6e2yksN6CdshQq
+hhEUKmAjcKe5Sac45SJLi2LsAsuL7DFf4kLtUXwdrsaF3zdjhbw0Coujvk/TvmG82wzrzjNAXyi6
+2x2PInmBD8HBoZGCwLuEUGS5z2rcEbCeR09yoQ4BWaRgBw63EKft/TGN5sLJzyBy+fDAKRBNm6kL
+TG+fH666uEIWO9w9uJBewb1CCEGWECE0JCQkNBbFhsSGpqG0kLTQ4Wi0kB2SHWqdjqZjijlmgRS4
+aYCQmqryNMhyedz937/IxeRkL2+Y+vaNN2s3YhOOv+k1HA4pRTg+O/ymzIqlY3PxqN59mt+68a2n
+GI13Xv6IvwA09kS57t7IsSNQXq08Zd4hqqujn4rYEdjYbb24Jj440BmEbM7gHrZgEh0UrcpR8bbW
+c8DU482652ciPkczBO1r8PlgeTTu8zGQMUJioMe63jhNb3TBmux/8GFth7a/7uPrK0/MXvvoY4+u
+23z/vXfdNP3QjNoPKyF2xtxFXHHPr/rgY5cLx/cfMKekrOLSddMnzugVj8NU9bnDtzzGYt40tgY/
+AS0zGuFWcYyZmFEMIWYXIkbDTgGT5TI2KZC3SbwpCFwgmG5zChPLOZqEBviEwvuiuUwTNfAY3aia
+2LmvtKl4qxvvOHFCe6BtDr+mbQXZ2Vqg/V37EtvwaODjI2ALsLaC1fJQdyxviFwVtsNgW21fFbTD
+sMvMPYmWm9dEkViEQ4KVaGSLgsQCgqftgs82/kbZpp0DJKhNOihzkCMIdeEfZdtJcrBtXsIUcDQ4
+WfuT9t6S7xbeeKr4nk2b7hl/oFI4oZ3/2GTWvrj4lXahbwpOys6+s2HeHb37UP4sAfy6CRfAVruj
+Ae7oQLQjWNwRYVptXmXbEbs+Yo3LJIc5iSswzBkS3d1F7fac7UITQ4+K9cLbVKidMhesx0ADXSIw
+VHVjTgnmznvgp8zjwfNmbsvfcdg2fN1157FTe1m7pJ3WnscNOGv2C9zZW3w/3FGtuU/v5w707atd
+PPmldgbfiStwLX5MpboJ9ncBeCqiLHeI4OQIxzsJ4VwCsJNAGk4wMtje13Nw8H5dsrFdBoLxdLfR
+QMKEHiSNZBNhemCMA8fgmDt5T9t+7U4urq2vcOLk9zy/HzzeYuBPAPNl3VASGunuGWqK24HEHVGo
+sQ9YedSa5FCHbCLdw6y9whw95LDwOBJm7RHTPRkMAXwcZVGAP0W82HyOZj7pXTnmoulD9xjdVnXz
+ULtDQhHo7wDs5F6trK+vnFtbqy264y4cBmK24rC771jzELjED4B97zz0Vcm0qbNmTZ1Wwq2fV13d
+0FDtbVgSv33JwZdfOrRke3yvg/d98NFHH9x3EE+YUlQ0ZcrMIir7OUCbBWQfqsve4NyhwFp6Fb8D
+dHGHbX3wGleEyxAWGIJiw8xM9k2tred0Qpr8Bj1A18MBdBkIyZBf3rE9sB93IPTotG0FOw7bM9dN
+Pa99jNOxAXfHbu0ubX/FYbzEUwZKUVYWg4N6g7xTUrDxvX/gWG2etka7V5sSzV245Zabf/e7m2+5
+hdnzeTjkwdqUrvEi3BZuG9rNbxMFDEvcQFjigcVSh+qLeXQ7jyu0B+nOF2mLta0Q0BicZRBrKRy6
+/nS5AyWItTTg7lYIz5aggQoDxiIorEEhSumR1wfyEkRfCtcXgXmLDpfmBUOFU/yfQTej3TaBpikC
++ZO4B2Ai3kDTIBY1myEJkTkHTsPCqdYhpKlFEzhyVNuj7W3BbzTjN3QcT+I44RQ55aPVjB7j9oqP
+8ZKAeSSx9IatyFlS4GDbSYGjkFo0cuqz9z//IT6iAPmRwP8J7zGIwDADBdKOT2AapggxGOQlcrRF
+69us9W0BL0ZxWQ42Fw12EIli0Ch3XGSYwPGi04ruibLdb11l2hS4POpuVRRkHOZEMhdsjUZcFI5l
+6/jjNBr4wgGIhrqNzyHY0Twshi0Lu8SsFGoHVgwJtACs5l7SHhw+x52eVjTx2gNlC16ZfhGjvBnu
+zF66TPGlvgVLZg3qNy0xe9yI4XhQr55/fm7WQ1PSrxnT53laFeDQ7dp6g1fYCPY7FlW6B5mspF9y
+7thUa6hTDif7rKnJ8j6nI3mf9ekB3fc5nh6xIi+1X26YGGrqFYZ6BUTFh/XMCejZK77f0DyaLkBc
+A02waUNeDmCRGxjHbjVdsIHPTrH7ljv0mIw7mS9mRRLfIiEtVV/txvXoTmlm2XVIME+NKETku8V2
+j9Pz7v7dgRd0nQzm1I0Mq5g6Zc7cqZMr8LqoW6fseOfdJ6bcGvXmonsHDZ6pfbS1/vjUB/4w11OK
+ycqbWqfMXaydXPOMtm/p0tvuuOkmPG7Ph7h64Zix2n7tnTgufOG9K25csHy5NnXkuO9eeaUlf+Qt
+bWMCX3249MmcG383dPAs7dU/rdK+L501e0b+5uLZtyxejHMOQmq8eNEdT2yadf4m7R/accpXBSEx
+DnywAVqa240iRcEQKYqCEikpAugBbXORPMGwS5GEJ0qkrPA8cSk82inxy0VOkSUDMxBZJJCM7Yom
+eHqTr25CNUb329LnvtWgQffgne7Q9GhpqJKkTFTKlCVoCV4iLZHrlbuUDcpzsL0B2xnFFiBFyNEm
+l9RLVk05fLYwUholTyZT+InCJLGcVPBlwmyxyFSPFuIb+QZhoVQv38nfJtwm3Smv5VcLq6R18l7p
+Gfl19BJ+iXvd8IJ0VD6J3sZvcycNJ6T35CSWeJEYzDbCZ7dtnakt5uLx61y8trhtG157BNu0L4UT
+Lb05F1dA7ZqgA5CT3Am8k2BFo6J8tysAPWM9JD4Ttlx+JlSExURAlMkqh4bzBhIcZQp22AzBThID
+/jeFlu/s/iKLbk6wpSe7ZRRri02KzY/l8XTsS6vsgf6GnnXFwzJEz60Crpsx47oT/1ffUN/wf9yo
+RXdo72tvty3jhuMBOKSMrMzPG3ut1tRWN6ukuFhbwDm7v7D83ePCiQNvVK1lPqUM4sY08AVONNgd
+ZrLJKJiYIQvcSWw75fVkTVhgHxMSe4fZYDXpT/K1JttLOtbJe5LCZ4ZzeLqLrZ/15EBfOVNLoGYg
+TJvzt8Xa3Vou3oMbFv9tztxjdX9pbv5L3bG5BQMG4k3Yg8vwpoEDtNdzMrVLn3ysXcrMYT4K+Cqm
+M76GoES3Ax2Wl+PDwRIXrCChjy0RBctEX3mA9/FzL3lXvhMSAmz3GSsGFoXoK1MROMYNvav5u0uf
+t32NV+NCPHZ+RVlZxQ1aI2xz+F2t13965oNPcLfieo926bHHtW899cWUP4AHfxbwMKJkdxB/WDzE
+HUbLpcMKFmSQKCImJsqmJr/8kvfazPnmGjMYgD9q0e0Ab22r5Wa3reW2fH8KkrjT2qewb6crOH2O
+12EOGfV229vnEDCbQNEnYOkPA2/MN9YYu4BvB64t8YNuu90n2xbm58e4Xc6wYL94w56JaBdwRFS4
+s68pFSUF9hF7R8FckOLTONnElnOw+URNpb1rZjSw1wWOzSdrvqusaSIttNynvfYHJvAD+OZV2L5g
+8beL/vbdl6eHzI7/jJvszc5mQq/Aj1Chj8zWLn/xuaZZbTiWvsxgvBC+Yfy+xh3IHZYO8Wi5IgIn
+IBy1s5slBkMuDgF+uB20lmQVrKLVYJXyzUXA+w1m5Qru42XcQFpjbXuFsqjtz1w62PACYBLyzckN
+ZWvihKfR8xydB9bPYxqthWMabYXXwTIPIffAKfqCGu+1CW4hXyBshgMUKvUIAOfycq2MwTGiDHeg
+kUOGw8ILaLlJkEQcLDLcfwCzqdm3smKKTIGb3aA/DDiNFUyV6SRvakfzhtywEKY6ACuSZtzttpv9
+uIvXs7XxMsh8IPMg6HkZcihelCgdRl172BoIwjfEaffEYCFYtJmGkMGGXDLGcB2ZLEw3eMls6jvF
+ckORaQm5wbDEUGO6lb9N3G4IieNSuMHScG6MVMhNESZLM6Uirkyokmq4G8DFLpHuEpZLT0iB0xnL
+cQwsqrDO8d74uba+xKlFte1kXD/DxbQNbb3A5bbtaec7sy0BhbiNVOd5HEwQEcHZUF6f8yd+FBgz
+m+/zwGDYOAP1DSb0F3cq6W+QDFx/zEn0RDhZkXF/RZFdioEjSAJ2GAVZIhwWFLEvr/RFYACtuuvV
+edLUXrf0RyTJv76wsvVFmcxZJasczTkM0VK07FB6c8O4Udw4LteQq0ziphimKOWc1+BVVnH3SffJ
+j3ONhkYljMc8rPODsZPYLL2wiwzCaWQcdpOR0kRpipxvKceziUeaIxdZbpXukh+UQiH6BFLu0ZV/
+N8bCT8FNTcR/1x7Qtl3UtmkrhROtZ0l0S28+s/UUcX1/oLO9yGiRO9LQn77l6w+JiIsS/7wkiNjA
+9eUNfXU/wgoTOtXpndbCPKPVQGuz/RQRGZ3iQDwSjxYn4ilivnE2LheLjPvxXtHi5MIM13Cphhwg
+3m2YwE01lHEVBiMTPWbvdCjaO7loXKUVtJ1lGCMeAcao1ffOFXySWOarJ6W4A8WdAWinaX3AmlC5
+j3UA6ePofUU9yW1EzpBAmzPJOcwpgG/3ORtadST+2hIcSVnjCy80PvXCC0/hcrxGK4cFx1ptNl7L
+n9Ramz/TWjH/WTPmcYhWqq3SVmuleD2eg+fi9f5Yw2K4ggJRX3ewaafBuBMtlwPNBizZ+vBGCQwp
+SHc8/mjDiky7kANT0mkg5sFWY9ojzwFuCY7EfWFB8ZFG3+6cqLnxxhowgU8/a2tr4Q9pM6tKSyt1
+fmgnGD+sKBzNcoeZg3ci207DerTGEmFRsDnQ2UcZENiH7x3hD3YsV9W9MxhzgmRCkU6TLTIOJUVO
+NI03l5mKzPNN88ELmg2mKcYp5ilBk0PnGCvMN5gkkJPQrZ1pQbTwzfgZ7OPniihthVaG1+LZwJpV
+77yG+2j3ax81vnBoDzA2HK/BlZRlwNz7W7UHpmmNIg/M/fKyzltfzEYsZkeg290p4WFchDMyOCQ4
+NDIkJNjlDFYC0U5Z3GlaHqIEB4YSW4RTRLwZfHuITTYEG0mk7qyAypB0n3lSPrM3UJ0W/vq7hNAI
+apvR4aHhzrCw8PCwiP6O/sFZjqzgiY6JwflRHocnuCjK2p5AObkYe/u6PCQwhkDg4s4sqKhYsFlb
+wuXiOBy44r5xi91vamV7B1w/gwybOrtssrZM+6YNIvPLbz9wqE/AkmXaZFxXU8B810qIrX1AbnHo
+MXcv5OKDQu2KMSqad+AXeceLoTvt/E7XevuanlGKMTrcgMKdliCDM7an7f3mpuPN9KVbuq+iBvnU
+edv59kQw2V1YE4/TI9Oj0qPT1dFRo6NHq5OV6ZHTomZEz1CnxsyJ8EZ6o7zR5apXrY6pN9ab6s2L
+ohepi2JWGx80PRS1Lnq9ui5mq3Graat5e+T2qO3R29XtMT2n07TI/0Yj2l+56x5nZ4sV4FAS1ksX
+KTz/+sJPy+/63ZSGLd/9VTulvXWv9n8rVmDjoptuu+6OVR++gVVsWYh5YavWNGBgbv6QEaExKUcO
+fPuP/mk4K3dsYV52blRM8l93nfnSxfgEawthDltbpLotou7kB0JeM1CAZe+YRgXCoYWFQ4GFWFbD
+vUhf6u5yyx1BXBGKNLu2RLPR/Ob7PH6XHj9ABi8CbDvADrEbJVgGC4cta2S0PEAKVtJp/Ato9yYp
+F6nLT97rDqwJ3BCo50/6ss4e47MIiDML7rxrAUTbF2B99az2ArivZc9s2PAMWdK6THtRew33x0N1
+mth6SUS3uOMIrRlzkZgT6AlxIhJxJHRwUQcs0FU6FtjyfM8KBAtp37IIHPDVYw52JyDOxqlcI8eD
++yEhOJSE8iFCtKRKI9FIPIqM4rOE0eIkPJmskOz+oIFjFHwLvgffjW9pe0dLg1C5i89r6a3H2aEI
+SStpvMRV7tFiJMRLAZCGeKn0NyqAvdwfcDf25win9JcVQjguknAm6A50mFwKJBUiDaOSyQjrPP1L
+CqMBman85EIqw+vGNBrpwdSR2Bzxh9eUq0fXq1F+hCgOoD1IsAk2xaWosA2CUDtIGCakKsmwudk2
+g5shFCv7uKeURtjCBE6BAC/LglE0BXOhJIR3Cg4pSA4zhpniuJ4kju8pwJLRlGTpD/lBCp8iJIvJ
+hmQpRe4H9A+z5JBsfpSQJY820vXfVG4qmcBPEArEAkOBNFWeYJxu8iIv9nLVpJwvN3ikcnmuUm2s
+MHlN88l86QZ5nvEG0x2GW6U7TU9z+8lefp/wlHTINMYvGSYcOAzF10NwRrgOdg5Xaxu1TFh/X9Qy
+QVYv8kPpDnHS+/39usziQIU4lkt+6c7iI6kiRYIc6KLciIxypCQjelJkCPZSpMEggh4SGAeaiFyw
+Cke8Yniex6xlMGKDYPKbm5VKyt5hc03vN7XnQj5ZdVqadxFZh6gmS8RKRBnJ0cQmJ5EesioPIany
+TJIvryBL5edIo2yXORGyUFkJ54L4IClc6Y1g3cx3F11Sb5BrGp8mDVLyzR40R/San+H+xP9J2q+E
+Adt0pun/SCsnal7tUW2rVgUtC/49ZCbZ+AGupU3EmsZxLdwpLRqfpTy73Ay+5gyLP6vcPbvaJeEk
+JFF9lphdipyBHyQEo0EG2a/FZsoWK2OLweeKAn6epbpAvZI5N5fPFYHVKrBAhSgQRly4F0nDg0iy
+Mk7xKlS5iC85tgfhP0BqV4i3tv2ZZcbNXFDrxra7uQZd9vQ9x/Usp4OMgFB7lUD2nEsC70kOC5DT
+QrgVFXAp0aJVBJcCEmxfA3f9XsEdLRCj5CBhkovES/1JujTMmE1GSeOME8lMo9do1Qvm9pg0HFPH
+f9x6hgxs+YzEtEJK+ffWAdrpv5NXdZzou+ZIMYh+keS28U3iFq4JPQprVGJHNvo5zpEU9k7TV8Ck
+70gbuSrtY+xsWykGnW3ZePaKd48I03ePBHe8exRwKuYsbV+d5qyHxJXfVenz3s3eQwfpXwHBnFtg
+7kclZIeZIYAcYUUJNi2mL2Rh5y61rcRO7WOY/auzQhGd9w2yTTjP/HWoWyE8RssNBAvgko/oU4OE
+ZdwN/mFygrP9QyvTZn/FQahpewsyoLe4PuybTC2SRxqt31r2UPZzSXSVfPxIMnbEpNH0Vjt16BD0
+m8Ff4FaKZdAv72n8MnqJx7CWZC98QTZIVzUa8A4i/vJh6M/D5h5oHzBwCqYPr3J/TxgXRrjpFD28
+AIc1aSvEMu0OfIOeT0++/BH/Er8QYpILPezuJYvIGW1Efw15Q9xgOWZXj0S/HrGh22v2NSbULYSE
+mmWzcWg0MQcN7kFfAUCgTbHrCa3+CuhvF765kO7LQ3KT4oaqQ2OGxY1Vx8ZMV6fHVEPCcZN6U0xN
+3D3qPTEPqw/H/FH9Y8xB9WCMIyUqOXpElDt6fFR+dElUUfStUUujV0bdF705amP0rqjGaBvNP/zv
+SYZiFwjKV0btHpPa5XUht7nm+uuu9dxFK8Kj9izbeRJbcexbt91b9/KEuk/qcRI240u5ozPH3l8V
+f3vbsq1l01/f/NK+iAnjEhOxPSLyC8aTHZAXzACdMUIeOtAdLm4yHbOiTY411tfCHw095iTDA9yh
+JtkcZmMJJyQGbLHJ3tFdSN4zLqooipa0Or3zIOwNGGQJ9PM4qt0E1S1YUFe3cOHC0Xsa3sCK9s0b
+DXtGa+tw2cfbNm7c9viGDY9zJ2ZN157W2mB7evqszWKQrs9UXmkgLyca4A5DR/Bx3nLEfFzZZOc3
+hYCYwgzDzShocNd628ULtq8BsZnhS2itrSOPYzWXTpU3Pi1n5bjVjz22uvBBd+EfJ2lvatth/Zg0
++Ql+qPZ+SvKTDz/8ZEpf7VR0NB6AHbANiNZ1aBp9dwQI2nR+hWxCxyz2TcIxaY3lNfwoCeKRmXOH
+DTcOpvyiOkNdzbmL55pt5zr4xdZ/TKoUm9SUYNKZgVvpJwijdzW8oX2DlTfqd2+m/KtdsIAc4CZ/
+17y5ZBrOwQS2nOmtr1IO0t2v34LC0y9Bw9EIdwxyvIvlI9JxYYMJvxO6IeA105qIcAcnOcwokzNb
+B0cwDJs6vaSj3LtAK5WRwyIpmo4Y/SVXB+NUJOgaKCitz5rX33P954uXQK55THsSj8GxWMJDtfvm
+F5XfbONSy266aUSm1pzcF6fhEByAB2kvrCxb3FDdHrPJcuBjILrWHWETsEnaJOIN6FGLuFvhAg3I
+IAtmc5bVGKR/PuDPfI003Axpbh3S1KQXgs+l0JdUKezDO7ew1LBU4gBvwDAS6/lwN3sqfQFBlr+c
+OwSnaH/R1u3adeRtMeizAZl5l1HrRlKEwf08yWSrZQsWfgFItica4+4RYSXIcST4uHNDQCSYhfya
+eXe3TQHvoWOkhwmZLW6HOlwcHO/3DRSXc7qkta8v0EULiLtXUS9fxZe9JGSvQWL094T+F9mk0ytR
+shXEflS7iE1HG3aNBjV4QjtQ0VQyY891jVuavYtuqKtZtOjQrGl4RMv3OGNaydZWu/aV9pEag0P6
+p63bQsQtq9dt2LJq9Rbg7w6IiwHA3xCU5g418wgrpwKOOV6zPWrBnBmNtJvNVhstH+gWPaQZ8Kbe
+LXlPkXOpU1fRNHs/+oEr1UrGSfb1qxCgrTHbHKMSa5ZSE752b/ULr3Lb2yZ68dqV1WHd4v64tu2k
+GNS2bdb0C7p/gQPFg77Li4dVzWm0m3+UEzCgZOvy3tIt58tFco28VOY71jI7cBmdRVvHF32/UQzS
+6G81cJcPaNkMphFZ0VC3k1YPNwgWgCy8Z3rUJkiiGZtNyGZj4PWYyTwW/faOzmMvstfYl9r1eYJE
+34cYvvnePfrUNWW5vjn3nP38s2m3i4hOrPN0AcyroHvcQax+uBs96i8gmpGtawHxHC0gFjmJE3Js
+pzjYkENyDFPJdHGyYSYrIS4h8/h54kLDHeRW/nbhbsMGskpYLT5keIaEBXPBwiApkxspjJYmctOl
+2ZAteYT5XA03T1gk3c7dIdwt/Z57UHhIcnQtJQL+eD3e2Haay9PytDHaOjGo9Sn8EDjWzfgtrY9O
+g08eUU+jRzmKdvv3T8AaoUioEZYKPhEw9otB3zXrNrsdIcMe8C8uVOGOD3cEyLwBqaIh1HpKPdaN
+vBa1OwIMNyjAJJnFUUHmgFHR4eZIWw+9kgu2G0ltt3UIzUB8n9EOGXKOfj2awj6ipe9F3dbouOS4
+/LiauKVx98U9GWeYjpnWOZj6+YNfjF33lXbftyHgzfdnPlvz/GvaGoyz88q8nLbGXTC7Bi7Lhz8x
+u34X2VpedeGjtoncKHNE2Py52za0vceN2j/38YfbTvJFW2YW1ej0MZsB+q60md1Xt5lz/9xmHP/E
+Zh66328zgIduMj4/Hgd40LpfH3eguCkAbTK9Rut+w625ZLhj8BV1v70DAoc5R9J1eufvKzqX/Ljn
+5y9ePL9h0aIGUJMsWK6f0T7QnsEjycInNm16gu4Yaa9ozbC9ggfiINgG6rjs0CYKMwAXGu8GuyM7
+4t1rljX4A7I7EmKdm0W9ThmC7dy5K0Oeq50dvtwgsBOqXADlS6f0YAv9uBfC3ua2PaKypVNyQAbQ
+fIFFPOqvJzJ/bdRx8+UuoSAy5+7wD6xrIlnm4oYcplM09uPWKX3pzLXATlGZ+uoYbj+E3lrAZUF7
+SNZ98xoy3x9923q3B+WR4Ja/+6Zdn0gz8M4O+Uuw3QLLT0QOGx+wvCbvNiiiGUm2AGocgdQ4JPZx
+HPOG9MuxJt/L9CtVKYQ0J01PumsV5VfW7sUBvXqSpGDHU39oa+WL9lV7iEDnnQN50yyYNw6973ab
+TZzF2D8qOkoQDZIs8Er/6Ogol15/YzlV0BHH8dANdn6D67WOGtz48AJLkCE/dmxP9lFz87muVbiv
+aZYVcLVvmOmXy0ZabZwhy7IiG40mo1m2Ct3CTGHmMEuoNUFKlBOVRGOiKdEcr6ZLg+XBymDjINMg
+8xh5tDLaONo0itVk90v75f3KfuN+036zyyJaDBbJIlsUs3GAeVj8zHiZ1h86Fen44Cs/r9OLdPTL
+Az6k7u2ZZSVjiofhwEPaJa3F+/niuWfrK+bkVA374vDF1pL3IOf7Mjk5Na13olHutvGJ3Xu6dcO2
+fv0GpScnmaWozX/YtSOK8jUc5LlFeARylip3mEWQrGSTHe+WNiFFMsqcDEZgC7AUBnV6dcWKB2Ma
+A1juYmG5S1NH7tLUTH8ng73LcocOQ8MC6a9ZEavNas/n8km+o4grIjqhNBgGBQ+GBqwDaEpj51Lx
+9dqKa6bt044ef2rXLuER7YXLSHPlDbiMnjqOT2GEr2E6uBF8icgXsXfW4ZDQYNOpoGMha2x4d4DI
+oUCr2T4SfJstTLcP3S2fS+nwbOFLaR4dCPoXRKvfITp72/PXHhtxOWexB48E30aDxbV/qnrhdbyH
+21FznfZ54u3zw7v12LGWi/9+42bm3TCCNFpwAj4ieuvKeiDpUg8806UeuOHn1QMX0d9Us7FKA60y
+TOTKuKXcfdxGrtG3HYbtGGwfsu1L2JwCgihIFLCGQBxBwvgeqDvuTeL5/qgfTifpfLKUjbIxRG++
+SLpBvB3fQW4X7hBXo9V4LVnLrxLWidvIXvwM6d5RX4yGMByCg/FsbaQ2ny9qbSHi9xt1nzAKYmgk
+0G/CN19RX+yn1xf70fpiP1pf7Pej9cUzV60v0oLVb1Fa/JtDUZU0Lk1IVkayIuJMpVJZojAGCrAp
+wEThTeWYAiwUvlBCgrkgWPcECDbRBmAC5CAl2NgDd+d6C/FiL6m33N3oMiVZ0lAa7scNFgaJgwwD
+pIGmYZaRnF5OHCmNMk0hE/mJ0nVyoXGKaaaljCviZwlFYpGhSCpViowNXA1fJ9SINYYaqV6pMYIQ
+xN9Jd8q3Ge82rbA8ID1kus+ylXucbOUfF/4gPS5vNW43gUjEvdIzppdxE3mNf1U8wZ0k7/DvCeel
+v8t/M35quo6JKxzTfzjGiGNG4WkHDuLesE/TTmoLDh7QFoDoWgnfxnOt328kXKvm018F5GfEC9zZ
+P1Zf7FyD7Kg1+ouNPD6jGFgLCwZs7FpsDKCHoI61TtPxH1Qcf4YI3wM3IttItKySJDmVDJFHkFy5
+gEyTZ5FKuY7cKC8jS8lyeYX8ILqP3EceFNfLG+SN5Em5kdDtOZluh8lh8ob8hnyMHCNn5DPyh+RD
+8oX8hfwt+pJ8K16WU0AxeZNElEAugo+QApVoMwid7y11V0DQ/GCpn5JszuTG8GOkTMVrvg0t5Vbw
+d4orpKXKg2gVt45fK66TViuPiY3cc/xzEtWrN/g3pMPKO+gYd4Z/VzwjHVM+Rh9yX/CfiF9IHyrf
+oW/EQXrRM5xlvCA1/GetEi88/wleCOdt2q2t32m3ckO5btoenNt2pu15PEt7hNqdE9Z2ASA3K+7v
+HmGNRFawMpOZWOjX61e6ISv0AnOzuiwKZxOQskF6j6DdNqvFKEvUJ4Gnt/mF1kle+kcKIen+Nyjs
+l39+TGIQMCUmqi0dLouWRT1cPXcbOK0HmNva08ltHfe5rVAey0QQQMMMghSMHYJDdBi6C93F7gZq
+YwNJf7G/Id2Sbs1CWXg0Gc1nCVnibM4j3sbdJtwm3mG+w/IgtxqWGmvNay3buO1kO/+45XHrn/AB
+so9vlBuV54zPmJ+xvMK9bn7d8qr1be48l97u2ixYXy0Nw07wcX0gzJRp8SMPPvRGzXXjQ8Au2iTu
+0vf9n1312aAx0f76LJ8NfJfRne4wVpplRVoXRM3dZBOtz/K4S332SMqP1mczp3ATDRVcmWEBN8/w
+O8NKgwRqLtkwcI/AKkawGXuQeCnJSAu3o6WZxnulR6SnyEEJ1FgCFZY+Is2Sk5HiL+M2kDfbdnF5
+rcFcXtvrfFFL27rLqIUrQ2Cr2i5+F6yTuqMZ7r5Oq8MouuQwmyPSKKgxBMlNxrOoCX/oaAp81BXp
+NMmK0D04kAtCqtOuWAWX7fiQIxDnU2jORDOnAP1XgOhXSfTtZbr+XSgrEggOiKJDsf/3AaDVf7Cv
+gMHev0bSDyr5XSffe6Xy3qFD76185b2TWcsnTK32TpmwvOps4/OHVzecqV999Pknz066d+vD9zrD
+712/dcUk9vusvBaJPxYj6e+67GVVUo73/TrrEf33oz7+SIy8hCTUhd4id0q0KzzYZJXCjQ6nlRdU
+gsKbnEBvtw+tTfZHXRHOMMlhxd0CeBQW7YBU2cgzglNahxzR00RGYBeK9c9DGdXJgo/MAYm4ne5g
+SmYH3b0Boex7Jkz1eqdOuCe7M+1Vk1ZsXX9vuPPeh7feO+nsk88fXV1/pmH14ecb6Te/eJdwihTA
+QrObG7Qi3IQC+cfCTY8FRiFrlP5LQceb32+2HWaMxw6awMT1oBtdVqbRBDskmG6AoHBqzu6iuSss
+ksH60IzJO2bN3QVXVgO9mvg4KbiYnzVIJEQcOnZ8e3OM/vcIuBn7St/hjs+0DvkaRUvsU44PW95M
+95+/rW3daT0qz4a+EuL0P0RAxxmqNPA5tphva79LsR79wV82KOaPojIhEsdxr0IWuhVH873Ri+Ie
+dLdwP9oo8Wi42IIWcnXoRbINNcK+hU9C8fD8JFFQFfDEC+c3OfrW5340C/aPYd8M+52wT4P9EdiX
++K4Xwz6HpKLzsC+jMPw7v4X+XjG6XeyLFNGJDghnUJm4Bc7z9V28H653oQNcC90vLxdT4T70M3wD
+z+C+SGk4rZ/FeHj2IlopNACsJXAPYEpvoaFibxQnvH65WTiKplFaKM5wvhvmf4MHRsA+QyhDk4X9
+aAd/iJ2nCVVoMoH1DmvvQju4Q3S/fEAo0NvSRLSd3heW6ONoP/IVjH8R6HwLhcOzjcIAFG0oRaOE
+eBQNbSe/jcKCwN2MeXqm9MP0PdBk2G5GW7GEf88FcK0kiAwn1WQf+T8wsFA+EbzdHfxeoadwj3BE
+jBDniTsMYYZ6wxpDk+FTySQlS/fIA+W3lf7KzcrLyiVjd+NNxn3G903BpnrTfeZgc7V5n/kbyzTL
+X61l1gesx2w97Zx9fQAKGB1QGXBbwLaA1wI+CAwO3Bh4IWhg0G1B7zt6OO5xHHO0BPcPXhO8N6RH
+yJyQxhAtNC/0Lmd/533Od8Mmhw+MCIo4FpkQeW/kligxahTTrGKSh3qjG5AJNNCG3NQFCJ9zMXCm
+LA6DtYNf/9bgFF8bQ87zka/Ngdf+ztcmCGKXrw2BkRvvawvIxN3ka4vIyj3ha0vIzp3xtY30LzL4
+2uaAh3ve7mtbUL/BK3xt8C+D3/e17Ygf/BWi7/Qg5cLJbHbaxigYv+5rc0jCX/jaBKlY87V5pHJ9
+fW0BhXKlvraIori7fW0JxXLP+tpGNIj7h69tdg0iY3xtCyof7PK1bSh4cJOvbUfS4E/QCORFNWgB
+qkUVaDYqR/VIRT1RCYqHcwpKhi0VWrOgh4qGQ596VAd7LfKgYlSFEuBuDqqG/onQykCVsKmooB1W
+HbvywNkDY+bBsRR6Kj9j1v7tsxbCTPNgrjkwphp6UzyKYcy/NmMmtObAuImoAXqUQN9iBs3DRhQz
+ilSAUg3HGugzC+BWQD8Vxnth9mL2TEFohLdmQW3F7PJ6tWdJvJoCy3B11gJ1eEV9XX2tp7gqQc2p
+LklUMyor1QLaq04t8NR5aud5ShOVHwztT4cWFs+rmuOtnq0OLy7/kYGZnjnFExvUkvLi6tmeOrW4
+1qNWVKs1DbMqK0rUUm9VcUU1YNaVxPGMwDq4rQ8eX1wNF8OBmEogCQ33Vpb+2BC1o1unweovHjKR
+yaIOOOhl/E0BiaSiAfDAU1tX4a1WUxJTB3SF7Ifb50q4FGyfq2FSxoDrClDvU08/LmXeauBnPYgH
+MSWpBxEPQkmwlfpgzAMYiTDWC+daELuHwatlCpIIcD0wBpXX19cMSkoqBaDzGhLrvA21JZ4yb+1s
+T2K1Bx5nd8LAr1B+pf6h6dBnVEk9TNE9QKMXzYe+VK1/G2WlkEbCkwXQp5yNrIBnNYyuemYYlGu1
+bAQ1JQp13hWcvJKODmNs6GKMP0aNAtvVaNdVohhanbn2Q7eggAb88k35Wa7mt3dwV5d3B80V8ERh
+rXp2h2phFeP1XLjnBQn8M1woZfkMXhWD1mFcFQyncvbM46NrNpul2if1BJ/cdWnps+k6put7AsPL
+y6RfzcbX+AxYn8ELUOt9Olbh04JiBkPntOKDWc+wuFKfSlg/qoc6dD8E2lvHXddlD7N/XfdiO2lJ
+LJMcHVvKznUMrxIYU+yjT2FWUAIaWsWg1LMnfv6UQavSZ0k923HsmIH6NIp/Peivrv10xg6e0Ds1
+zGpKYYYSNtqPTSmjoJ7p2ix4Ws+e6nMoPzFDgs+aSwCzBgZF58l8pgPlzCvV+zhTxe51pshPQ20X
+rdSxbWA8TOgkHdquYvLUZa108iB1MDrhR+hIaKcziXkQlUHW7UGHXeHjalfp/zTVfs7p2Na0a3Q9
+w6tD6zooms/4UfWzZvBbQxnz6tU+Cj2dZixlRzpHAjtTTsyBHiUMnt7HL78yFol0z+aXUAmbu5Rh
+XOHDdBCzzkIfdsUA0cs8Q4cMOvuiDg780BNUQ/96nzXUdenrt5UOjnX2AZ3HqYzmYoa5wnxzV13T
+uaHHkuKfkKeXRUHVJ/sqdu7wHz9HFvUsEtHIWuyjKLELp35qLOXJAl9s0WenPC9jOJb6NKmS6Wlt
++x0dU8rT0k4y76x1/ghazCJiBfMZlexKaaeolGFK5VXdiRuzu8RVfSa/Dy1m2qPrrn+OK/lT909p
+8mOp+Cjo0LBiJqOfj0HXea7kx9VwS/DJu5KNq/gRb660S6eW+dli5lc64Prv1LVrpN9eroweHp+f
+8zAq/DPNZ1SVsvGxV4mHse10XzlCgWf+aBvbSct0m8m9Ir7MYvbu7YRrg88O/HoyD55WXIVjHliS
+1vtiDO1dA5sevYqZR/W0j+gsdx1n/x3lqpZSzjy8ys51Phw9TJN+TE/8vu5qvruURYJqJvfO/Loa
+V5VOnOssw19qq3W+/F31UeK3Nr8l0cyhsj33qPWN6Aqxhmn0XDjO9klMj4dUq5R2r/rv9FQ/TtUs
+n43U++JhWTunRqEsNs84lAdXdJ5xcFWIJkEeWcCe5cA9FfK4AngyEa7oH9fMZHLJYE/o81hmjZOg
+TSGOQxMYLB1GARwp7Clwh8JW2TW9GgP98wAWHZuFJrM5sgDaeMBsHLQp7LFwNxfOWb5+dMQIuDMB
+rml7JKJZqD4f/ROfhcx26DiKi45pIdzvmLUrVjlsRj9mY+GqAOCP8j2lf040h8Gj+Cew/Ii283x4
+6pwrYNApjyhkCnMEYJTLrujdCXDOh37jGT8zGM06tnmMhmx4rtOSxTDQJaFjNIL92dIprAf9g6aF
+jAt0pkJfzwQmR0pPJhtPZx3DeumYjfNJmbY7oCT6eKnjQfk/sX3m8Yz+XNhURn8h+5OpVDYZAN8P
+1687IxkEirfCuDGB0ZfB+DCOzTCc9aNcpPzMbde4gk5SGcH4ReVGMc9kM2Uwjoy/KiV+aJ2lczXt
+UNpnGMnoy2KcymW9xwMfs6B/TvsdXR9zGK0jfLzWYep6r+tEbifujmA0UsleC7Nm+XQqg/GuKxVU
+TpMY/h1U6BLI8B1HdOJZh/TzfNL141PIZi68ClcmMVvMYr0ymKzHt9tINrPfsT7MJ7RrWIcPmODT
+z3HtmHXlr9+O/P1+ju/QYfnn7irBTKZPuT4Mx7dzQ++h/ARc3XdlQVwrYeuc+na/3TVyd84aO7LR
+znlnQidf2zkT0L3wSNa36op+HXf11ZIeszrWOp1zt6utsP2rYz2X92e9HdmH7rv1NVHnrLeU5ed6
+DljXnpV4WR7obc9M5rOnHTG9xlc78XZZ59GZi1nsT2ifyx+LOmDpeWUxyxbobHVX4eaPRyjlByvD
+Ghbv9Vnms3a9LzOh9DX4+tL7N16xGvbXf34oA/WqMvDTcrXMoTP/a5m8a3xrqQrGYZpPJvrg1iL/
+uqyDJ5QDet2t6gqpd2gfhTYIXVlVoDyY3QnzUsZrBek1PDqnwvyVv8b13686/dYF7v+lepDSpR50
+Zeb176sHKVetB6n/4XqQ8rPqQV0z+ZJOOHXUOvw9f14F9WoVFuW/VldSf1BXUv6/ulKnulJHheH/
+N+tKSpcI+9+rKylXWa39L9SVlKvWlToo+s/UlZSfqBf8Z+pKCvpX60odb51+y7pSh711rSv9WPT9
+8eqSvj7XM4n/teqSgrpWl65e3fjPVJeUn+Cu2omD/9tVJoXp2A+zmf98lUn5H64yKVdUmTrWuv/J
+KpPyT6tM6n+syqT8C1Um9d9WZVIYDyYC1NEMW53bGfD8P1c7Uq4q8/9W7Uj5Qe1I/a/VjpQfrR11
+1ID+/bUj5V+oHf0U3H9v7cjvWX88ovyw4qP8gopP5yrNb1nxUX5VxeeHa7ZfVvFROlV8fqru8FtU
+aOp/AN+NOioNCpuHXiUilM0+0KLftdEv49o/plN71nk86ixPpXd+fKL6M76CS1RHVi6oKa9TK6pq
+vLX1nlK1rNZbpWbUeub5PgLzz8G+umvQv7rrPI2idMw+0VNbrOqotX+6p/T5yR/lhx/5/ezvA9Ur
+Zq6oU4rV+triUk9Vce1c1Vt2JRRFyffUVlXUsW/oKurUck+tB+aaXVtcDaQnAO1AFgwDjtXO9iSo
+9V61uHqBWuOprYMB3ln1wLEKYEGxWgJIK9Czvtzj51NJibeqBrrTDvXlAB247KmuA+7FMpbExgOw
+UrW4rs5bUlEM8yml3pKGKk91fXE9xaesohKE1JNCZAPU8d6y+vnA/th4hkmtp6bWW9pQ4mFgSiuA
+sIpZDfUeioPSZUACiLmksqGUYjK/or7c21APyFRV+CaiM9TqrASwDXXQn5KToFZ5KNUKU5C68oRO
+cyTQOZO8tWqdB+QAvSsAVR/5V0xNkQOwNZTR9YrOOjbR/HJQrB8MoGIoa6ithgk9bGCpV63zJqh1
+DbPmeErq6R1KX5m3EpSNElTirS6toHTUDVKUQgBXPMs7z8Mo0LWIIdCuBNXeehBDnX6XSqWmQwP0
+Z2pdeXFlpTLL4+MaoAFWUtyFTm816EWtWuWt9VyVbLV+QY2nrBgmStSR6vq0qngBWAsML60oq6CK
+VlxZD6oHDQBaXFrKKNdZRw20uBbwaqgsrlXoRKWeuorZ1QyN2bqtwiCqocUlAKSOjvDjU3flTBSk
+AhMwhhVXXh2Ab4wfjw5ogF515QK1opOaK5ScWg/9fyNZX9qoo4ykcvGbhwd0zlPLBs331pbWqbHt
+dhhL5/Y/UGKp2cYyloFkcn32MssDlkShNoAMKE/meSvaEfPcUA8WoxbX1IB5Fc+q9NAHOu0AmTaU
+DqGUF9er5cV1ANFT3YUnVOs6tLtUbagu9SHcgarCkNMp/Cmp1nkrqVUzsVEhFauV1HuArfg71hSX
+zC2eDYSBHVZ7Faqq/5pSdZkKHBag6Kkso0iNylKzx+UVquPHZRdOyijIUnPGq/kF4ybmZGZlqrEZ
+4+E6NkGdlFM4atyEQhV6FGTkFU5Rx2WrGXlT1DE5eZkJatbk/IKs8eOVcQVqztj83JwsuJeTNyJ3
+QmZO3kh1OIzLG1eo5uaMzSkEoIXj2FAfqJys8RTY2KyCEaPgMmN4Tm5O4ZQEJTunMA9gAnIFaoaa
+n1FQmDNiQm5GgZo/oSB/3PgsgJEJYPNy8rILYJassVlABAAaMS5/SkHOyFGFCTCoEG4mKIUFGZlZ
+YzMKxiSoAGwckFygsi6JgCXAULMm0sHjR2Xk5qrDcwrHFxZkZYylfSl3RuaNG5ulZI+bkJeZUZgz
+Lk8dngWkZAzPzdJxA1JG5GbkjE1QMzPGZoyk5Pgnod10cjrYodABI7PysgoychPU8flZI3JoA/iY
+U5A1opD1BN4DJ3IZuiPG5Y3PunYC3IB+/ikSlEmjstgUQEAG/BvBMGPk5wG5FE7huILCdlQm5YzP
+SlAzCnLGU4lkF4wDdKk8x2UzDZgA/KTCy/PhS2VE7/1QO6AXHe0jMDMrIxcAjqdowA2lS1/Qrqwb
+Sjw19VS3fcatu0bmRnXfmcC0VncCoMIjq8Fw9XusCWEJLItFHd27dQRsGo4TdNfL3AdoN0Qi3fWW
+zvOAB6yjrsRbq3ipM5lfUccsHUJglVePeWpdcSVMBqOoFbFe4CuLK2FYXTuaXQxK8QfDmtoKGDK/
+tqIenIla3AB3aytu9IXhWl+YYhSoHRTQWTqcg45/raeuBqJUxTxP5YJE6FtLYxnDpKK6zFtb5SOd
+sa+kfpA/VahXZzPgpd56xVs7O1FVFJZx/erU6ef+fsRvkwcpeh6k/pI8SOnIg9RfmAcpP8yDfE6+
+hEGq88eMqySoHQmL8mtyJdWfKyn/G7mSosvh35YrKbrB/qpcSfkNcyWlI1dSf2GupHTJC35BrqT8
+WK6k/vxcSemUK3U23y7pEsRzcBK/Vbqk+NIl9VelS0oXdNm68bdOmZRqr/qrUyblN02ZFF/KpP7y
+lEm5MmVSf0nKpFw1ZVL/lZRJKcyYOHb0OIp2xqhflB0pHZT/muxI8WdH6q/JjpTO2ZH6i7Ij5arZ
+kfprsiOqrF0MpT3xUX408VH/hcRH+enER/0ZiY/CEp+uucM/T2jq/f3dLGlQEuGU+Gt+ZzCJ1e3m
+wp7Eamel7K1eInu/WgP3ur4t/OnfMEyaXzG3IqkCnNUNiTXlNUk+j/mLfvGT/SYy+7n8LpqKrvKT
+8TtuKe6BNESwC9nh2B3HAAME3B21wFU3FAzHWN+9WNaPtglW2fNo9Cwco2BGgiPZ0wjkhGM4ioJj
+GLvjZMdQdgxhx2B2dOAgZAGoDnZF2wQHsnYAO1qxBS2G51Z2RdsEm7EJ3QP3zOyeGR1GPDZhI5oC
+9+gTAselcM+IFdQD7tEnBI5uuEfvECyzkRI7GpCJHekIcdeDiUJGIBYZXQI78qwXYRRx7A5mR+S+
+vJhcvoZoGmn9PkFo1cj3CaRFI99dGil8t5hcGkm+bSHfaORrjVzUyP/zLPlKI//QyJca+SKKXNDI
+582K8LlGmhXS7OY/+1QRPkshnyrk7y3kk/uDhU808nEL+VsLOQ8X5zVyTiMfaeT/NHJWIx9q5IxG
+Pmghp98PFU6XkvdDyamNUcKpUvLeSZfwXgs56SLvvukS3m0h77wdJLwTTN4+YRPeDiInbOT4W0bh
+uEreMpK/Qo+/tpA3Af6bLnLsAZNwrBt54y9Bwhs9yF+OBgh/CSJHA8gReHwkkrweRF579VnhNY28
++sp04dVnyatL+Vfcl//sEl6ZTl5x8392kZc18lIpabrPJjRp5MUI8oJGntfI4ecGCYdbyHN/DBee
+G0QOHQwTDqWQgwfswsEwcuBZq3DATp7dbxKetZL9JvIMTPaMRvZp5GkH2RtA/qSRPRrZrZFdIeQp
+J2kMJk8CnCdbyE447Wwhf4T+fwwnO+C0YzF5QiPbe5DHNbJNI49pZKtG/qCQLRp5dLNFeFQjmy1k
+s5vfBIza1EI2wpCNUWQDnDa0kEeA+EciyMMaWf/Qs8J6jTy0brrw0LPkoaX8uhUuYd10ss7Nr9XI
+GtCONRp5MJGshoGro9yXySoYukolD5jISri1cgz5PZx+r5H7gQ/3B5P7bGSFi9yrkeUauUcjd2vk
+Lo3cqZE7bncJd2jkdhe5TSO3auR3KeSW1eRmjSzTyFInWaKQmzSyWCOLNLKwhdzYQhZoZP68rcJ8
+jczbShrqw4WGFlIfTupaSO1icr1GarwJgjeBVLeQqhZS2ULmamSORio0Ul5iEspTyGyNlKUQT6ki
+eDRSqpBSN18ySxFKTGSWQoqLHELxalKE7UKRg8xUyAyNTNfINLieppHrpoYL12lkKlxNDSdTNDK5
+hUzSyES4dl+eqJEJGimMIuODSMG1TqGghVwLD651kvxxTiG/hYzLswvjnCTPTsZGkdwxQUKug4wZ
+bRfGBJHRORZhtJ3kWMioFjIyO0gY6SDZQSSrhWSOsAiZVjLCQoZnuIThLSQDYGa4iHuYVXBrZNg1
+FmGYlVxjIUOHmIWhwWSImQwuJYM0kh5EBmpkQCDpnxYm9HeRtH5BQloYSTvM91PMQr8g0m8pn5pi
+ElKDSKqbTzGRvslbhb4aSQb4yVtJkokkBpI+CYOEPi0kweESEgaR3qWkVymJ10hPB4kLsQtxUaSH
+SlxRpHs3YEDv7lGkm53EIrMQ20JirCTGzatBJFohUVEkMsIpRLpIhDVQiHCSiH3gM+7nw80kzDlG
+CFtMnDCpcwwJ1UiInQTDbMEtxAH3HC4SVEoC7SRAI3a4tmvEVkqsFptgDSTWw7zFRixLeTM8MbcQ
+UwoxAmnGYGJcyitmorh5WSOSRgwaEQVFEDUiKERw83wLIaWEg1GcBt7LLGA7QWaC9+HSW5fj3v//
+8YP+2wj8G38i0f8L7T/nXGVuZHN0cmVhbQplbmRvYmoKMTIgMCBvYmoKPDwKL0FzY2VudCA3NTku
+NzY1NiAvQ2FwSGVpZ2h0IDc1OS43NjU2IC9EZXNjZW50IC0yNDAuMjM0NCAvRmxhZ3MgMjYyMTQ4
+IC9Gb250QkJveCBbIC0xMDY5LjMzNiAtNDE1LjAzOTEgMTk3NS4wOTggMTE3NS4yOTMgXSAvRm9u
+dEZpbGUyIDExIDAgUiAKICAvRm9udE5hbWUgL0FBQUFBQStEZWphVnVTYW5zLUJvbGQgL0l0YWxp
+Y0FuZ2xlIDAgL01pc3NpbmdXaWR0aCA2MDAuMDk3NyAvU3RlbVYgMTY1IC9UeXBlIC9Gb250RGVz
+Y3JpcHRvcgo+PgplbmRvYmoKMTMgMCBvYmoKPDwKL0Jhc2VGb250IC9BQUFBQUErRGVqYVZ1U2Fu
+cy1Cb2xkIC9GaXJzdENoYXIgMCAvRm9udERlc2NyaXB0b3IgMTIgMCBSIC9MYXN0Q2hhciAxMjcg
+L05hbWUgL0YyKzAgL1N1YnR5cGUgL1RydWVUeXBlIAogIC9Ub1VuaWNvZGUgMTAgMCBSIC9UeXBl
+IC9Gb250IC9XaWR0aHMgWyA2MDAuMDk3NyA2MzkuMTYwMiA2MDAuMDk3NyA2MDAuMDk3NyA2MDAu
+MDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyAKICA2MDAu
+MDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3
+NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyAKICA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3
+NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2
+MDAuMDk3NyAKICA2MDAuMDk3NyA2MDAuMDk3NyAzNDguMTQ0NSA0NTYuMDU0NyA1MjAuOTk2MSA4
+MzcuODkwNiA2OTUuODAwOCAxMDAxLjk1MyA4NzIuMDcwMyAzMDYuMTUyMyAKICA0NTcuMDMxMiA0
+NTcuMDMxMiA1MjIuOTQ5MiA4MzcuODkwNiAzNzkuODgyOCA0MTUuMDM5MSAzNzkuODgyOCAzNjUu
+MjM0NCA2OTUuODAwOCA2OTUuODAwOCAKICA2OTUuODAwOCA2OTUuODAwOCA2OTUuODAwOCA2OTUu
+ODAwOCA2OTUuODAwOCA2OTUuODAwOCA2OTUuODAwOCA2OTUuODAwOCAzOTkuOTAyMyAzOTkuOTAy
+MyAKICA4MzcuODkwNiA4MzcuODkwNiA4MzcuODkwNiA1ODAuMDc4MSAxMDAwIDc3My45MjU4IDc2
+Mi4yMDcgNzMzLjg4NjcgODMwLjA3ODEgNjgzLjEwNTUgCiAgNjgzLjEwNTUgODIwLjgwMDggODM2
+LjkxNDEgMzcyLjA3MDMgMzcyLjA3MDMgNzc0LjkwMjMgNjM3LjIwNyA5OTUuMTE3MiA4MzYuOTE0
+MSA4NTAuMDk3NyAKICA3MzIuOTEwMiA4NTAuMDk3NyA3NzAuMDE5NSA3MjAuMjE0OCA2ODIuMTI4
+OSA4MTIuMDExNyA3NzMuOTI1OCAxMTAzLjAyNyA3NzAuOTk2MSA3MjQuMTIxMSAKICA3MjUuMDk3
+NyA0NTcuMDMxMiAzNjUuMjM0NCA0NTcuMDMxMiA4MzcuODkwNiA1MDAgNTAwIDY3NC44MDQ3IDcx
+NS44MjAzIDU5Mi43NzM0IAogIDcxNS44MjAzIDY3OC4yMjI3IDQzNS4wNTg2IDcxNS44MjAzIDcx
+MS45MTQxIDM0Mi43NzM0IDM0Mi43NzM0IDY2NS4wMzkxIDM0Mi43NzM0IDEwNDEuOTkyIAogIDcx
+MS45MTQxIDY4Ny4wMTE3IDcxNS44MjAzIDcxNS44MjAzIDQ5My4xNjQxIDU5NS4yMTQ4IDQ3OC4w
+MjczIDcxMS45MTQxIDY1MS44NTU1IDkyMy44MjgxIAogIDY0NS4wMTk1IDY1MS44NTU1IDU4Mi4w
+MzEyIDcxMS45MTQxIDM2NS4yMzQ0IDcxMS45MTQxIDgzNy44OTA2IDYwMC4wOTc3IF0KPj4KZW5k
+b2JqCjE0IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDY4Mwo+Pgpz
+dHJlYW0KeJxt1U2L2lAUxvF9PkWWLV3ozXnrgAjTsQOz6Au1dO/odWqpMURdzLfvfXxk5tI2oOcf
+kuAPDJzJ3cPiod+d2snX8bBe5lO73fWbMR8P53Gd28f8tOub1LWb3fp0Pbt8r/eroZmUh5fPx1Pe
+P/TbQzObtZNv5eLxND63b24vx7tF/rX6cV6u+uPbZvJl3ORx1z/9/+ryPAy/8z73p3bazOftJm/L
+T3xaDZ9X+9xO/nnk9Ybvz0Nuu8t5onJ92OTjsFrncdU/5WY2nc7bWdzPm9xv/rqWuvd85nG7/rka
+r/dOyzEvnUp303SH7tgLtLBv0Frdb1V71VH1+6pvqr6t+kPVd1Uvqv5Y9f1rp8qfUtVd1VJ15U+V
+P1X+VPlT5U+VP1X+VPlT5U+VP1X+VPk7+rtL019GafrLKE1/GaXpL6M0/WWUpr+M0vSXUZr+MkrT
+3+F/7OgvozT9ZZSmv8M70NHf4R3o6C+jNP1lNDOhX+AX+gV+oV/gF/oFfqFf4Bf6BX6hX+AX+gV+
+oV/gF/oFfqFf4Bf6BX6hX+AX+gV+oV/gF/oFfqVf4Vf6FX6lX+FX+hV+pV/hV/oVfqVf4Vf6FX6l
+X+FX+hV+pV/hV/oVfqVf4Vf6FX6lX+FX+hV+o9/gN/oNfqPf4Df6DX6j3+A3+g1+o9/gN/oNfqPf
+4Df6DX6j3+A3+g1+o9/gN/oNfqPf4Df6DX6n3+F3+h1+p9/hd/odfqff4Xf6HX6n3+F3+h1+p9/h
+d/odfqff4Xf6HX6n3+F3+h1+p9/hd/od/qA/4A/6A/6gP+AP+gP+oD/gD/oD/qA/4A/6A/6gP+AP
++gP+oD/gD/oD/qA/4A/6A/6gP+AP+q8b4roJsCuw51520Po8jmU9XZbhZfFg5ez6/LIvh8OAp/D5
+A1pLnthlbmRzdHJlYW0KZW5kb2JqCjE1IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUg
+XSAvTGVuZ3RoIDE4NzU5IC9MZW5ndGgxIDM1NzI0Cj4+CnN0cmVhbQp4nO29CXwURfY4XtXV3dPT
+c09mch+dm0AgMeEKIEwCAQIhiSEEgqIJOUgQMjEHpy7XkoigESEgiBAVEBARkcWAqKh4ILKrC7jL
+gusqKLpGZP2yq0LS/F9Vz+QAdF11j9/n88/Q01fVq3e/V68qAWGEkAktRATlZI9PSCroPas3PDkD
+R37xzKIq/WfydoRwXzh8i2fVKqgiJAUhLhPu1bKqaTPv6jtrOkI83KOnps2YW3bkD3VZcP8tQql9
+y0uLSmILMrMRGhkP7/uXwwPTJt27cF8C91HlM2vnnJzbvx3u7wV4K2a4i4u+fKjtJYRGO+D9WzOL
+5lTx74p3wT3FR6ksmlka5h73BNy3IXSzVOWuqb16Gk1GqJ6n76uqS6sG6/4Gl/VRCAnlCPNm/CAS
+4DpZWAcjhGpn8gdUxtmBCoNIiMRzHH8eVV79PWq/KkcVxvFIMeaUpZcgF1KuXhUdqgOv183EZwsR
+vvrhVaT9YITZ2YhELLOrhewpB3z8qT88YCoiHZKQHsnIALBNyIwsyIpsyI58kAM5kS/yQ/4oAAWi
+IBSMQlAoCkMKCkcRKBJFoWgUg2JRDxSHeqJeKB71Rn1QAkpEN6EklIz6on6oPxqABqIUNAgNRkPQ
+zWgoGgZ0pqI0NByNQOloJBqFRqMMNAaNRZloHMpC2SgH3YJy0XiUhyagfDQRTUIFwPNb0W1oCrod
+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
+ZW5kb2JqCjE2IDAgb2JqCjw8Ci9Bc2NlbnQgNzU5Ljc2NTYgL0NhcEhlaWdodCA3NTkuNzY1NiAv
+RGVzY2VudCAtMjQwLjIzNDQgL0ZsYWdzIDQgL0ZvbnRCQm94IFsgLTEwMjAuNTA4IC00NjIuODkw
+NiAxNzkzLjQ1NyAxMjMyLjQyMiBdIC9Gb250RmlsZTIgMTUgMCBSIAogIC9Gb250TmFtZSAvQUFB
+QUFBK0RlamFWdVNhbnMgL0l0YWxpY0FuZ2xlIDAgL01pc3NpbmdXaWR0aCA2MDAuMDk3NyAvU3Rl
+bVYgODcgL1R5cGUgL0ZvbnREZXNjcmlwdG9yCj4+CmVuZG9iagoxNyAwIG9iago8PAovQmFzZUZv
+bnQgL0FBQUFBQStEZWphVnVTYW5zIC9GaXJzdENoYXIgMCAvRm9udERlc2NyaXB0b3IgMTYgMCBS
+IC9MYXN0Q2hhciAxMjcgL05hbWUgL0YzKzAgL1N1YnR5cGUgL1RydWVUeXBlIAogIC9Ub1VuaWNv
+ZGUgMTQgMCBSIC9UeXBlIC9Gb250IC9XaWR0aHMgWyA2MDAuMDk3NyA1MTguMDY2NCA1MTguMDY2
+NCAzMTcuODcxMSA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2
+MDAuMDk3NyAKICA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2
+MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyAKICA2MDAuMDk3NyA2
+MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAuMDk3NyA2MDAu
+MDk3NyA2MDAuMDk3NyA2MDAuMDk3NyAKICA2MDAuMDk3NyA2MDAuMDk3NyAzMTcuODcxMSA0MDAu
+ODc4OSA0NTkuOTYwOSA4MzcuODkwNiA2MzYuMjMwNSA5NTAuMTk1MyA3NzkuNzg1MiAyNzQuOTAy
+MyAKICAzOTAuMTM2NyAzOTAuMTM2NyA1MDAgODM3Ljg5MDYgMzE3Ljg3MTEgMzYwLjgzOTggMzE3
+Ljg3MTEgMzM2LjkxNDEgNjM2LjIzMDUgNjM2LjIzMDUgCiAgNjM2LjIzMDUgNjM2LjIzMDUgNjM2
+LjIzMDUgNjM2LjIzMDUgNjM2LjIzMDUgNjM2LjIzMDUgNjM2LjIzMDUgNjM2LjIzMDUgMzM2Ljkx
+NDEgMzM2LjkxNDEgCiAgODM3Ljg5MDYgODM3Ljg5MDYgODM3Ljg5MDYgNTMwLjc2MTcgMTAwMCA2
+ODQuMDgyIDY4Ni4wMzUyIDY5OC4yNDIyIDc3MC4wMTk1IDYzMS44MzU5IAogIDU3NS4xOTUzIDc3
+NC45MDIzIDc1MS45NTMxIDI5NC45MjE5IDI5NC45MjE5IDY1NS43NjE3IDU1Ny4xMjg5IDg2Mi43
+OTMgNzQ4LjA0NjkgNzg3LjEwOTQgCiAgNjAzLjAyNzMgNzg3LjEwOTQgNjk0LjgyNDIgNjM0Ljc2
+NTYgNjEwLjgzOTggNzMxLjkzMzYgNjg0LjA4MiA5ODguNzY5NSA2ODUuMDU4NiA2MTAuODM5OCAK
+ICA2ODUuMDU4NiAzOTAuMTM2NyAzMzYuOTE0MSAzOTAuMTM2NyA4MzcuODkwNiA1MDAgNTAwIDYx
+Mi43OTMgNjM0Ljc2NTYgNTQ5LjgwNDcgCiAgNjM0Ljc2NTYgNjE1LjIzNDQgMzUyLjA1MDggNjM0
+Ljc2NTYgNjMzLjc4OTEgMjc3LjgzMiAyNzcuODMyIDU3OS4xMDE2IDI3Ny44MzIgOTc0LjEyMTEg
+CiAgNjMzLjc4OTEgNjExLjgxNjQgNjM0Ljc2NTYgNjM0Ljc2NTYgNDExLjEzMjggNTIwLjk5NjEg
+MzkyLjA4OTggNjMzLjc4OTEgNTkxLjc5NjkgODE3Ljg3MTEgCiAgNTkxLjc5NjkgNTkxLjc5Njkg
+NTI0LjkwMjMgNjM2LjIzMDUgMzM2LjkxNDEgNjM2LjIzMDUgODM3Ljg5MDYgNjAwLjA5NzcgXQo+
+PgplbmRvYmoKMTggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAyMCAwIFIgL1R5
+cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjE5IDAgb2JqCjw8Ci9BdXRob3IgKFNvbG8gU3ByaW50KSAv
+Q3JlYXRpb25EYXRlIChEOjIwMjYxMjEzMTQxNjAyKzA1JzAwJykgL0NyZWF0b3IgKGFub255bW91
+cykgL0tleXdvcmRzICgpIC9Nb2REYXRlIChEOjIwMjYxMjEzMTQxNjAyKzA1JzAwJykgL1Byb2R1
+Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgLSBcKG9wZW5zb3VyY2VcKSkgCiAgL1N1YmplY3Qg
+KHVuc3BlY2lmaWVkKSAvVGl0bGUgKEJyaWVmUmVhZHkgfCBSb3VuZCAzIHByb2R1Y3QgcmVwb3J0
+KSAvVHJhcHBlZCAvRmFsc2UKPj4KZW5kb2JqCjIwIDAgb2JqCjw8Ci9Db3VudCA0IC9LaWRzIFsg
+NiAwIFIgNyAwIFIgOCAwIFIgOSAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjIxIDAgb2Jq
+Cjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDE0MTcK
+Pj4Kc3RyZWFtCkdhdD0qOWlMKDMnWU8jZmhKJW45LSxTUHJrSGAmMFZOdERDOnJMamlcMSJkKkNM
+VUxTOExCcFZeSkQwLF8sUyZOTCo/cjRVW0lrX0c9c1BKcSE2WWNaaV4jb18iQTNTPlJ1dTtnamZO
+aDRNWTZDNiI1Py9LY3VPO29cb2ltITRmaEJuT2xhQzVUIzo3YFpAWVRxOj8iKys1TGxDYDpxK2si
+dTo4dGZebT5ZXEBDO1IiV2dAdC4zb1lGSCwmQylXPClYXSVlMCYkaj1HZG0xdSFHMGo8bDNbL1Zm
+QjxscGlcMiokODdCRCddW1tmbkglNzA5PFUjIjkpUHBRYCcjY21FN1VQNzwsMiIzMUJxZ3FoaShU
+a0QwJFNyZGZQZW5ILW1gZiMuRGs6Xm47ZzVTampXUC1cPG8+dGAxJk1hJ3RRXVsyS0liQktqXUo8
+XjolVTdUOENxTUtbTFgqO0lsXVJjPV4+SyxaNjcyPSM4NU85RTlpZjE4clBFNjFNNmZhRV0uP2Iq
+UFNVbWVTPWI+KD1gZT5VdVsnQm1Cai0rXi43YVInJkxJQXMkNmNvPUFSRjJFc1siK0JWQT5ySlNZ
+VWRNVSlYTGBebEFjajw5W1swTWllanIqTTknYG5MNlhdcksmdSEjIVIlRChxbzhnTDs/NT0oZ1Vm
+SidkIzEpRygtO0kja0k7O0UjdTZlL0UyPz1FLXRkWU8pMXQ9cEdbXzZBL2ZCaG4wIkludW9QTThD
+XWJSMVk3UTM8YSZVYiFycygkNVNgVVNkdEVUVTw2aHInVk8xUlYuQmA+LStqPi9iOVMnVm5dP3JS
+PVl0QyFmT0JpKDxKW0wiRk1DbHNAR1NLNnU2azw4RlM5QUhqOzdGTnI9JlolZ19gXEMzYWA3US1D
+ODVvKkY2QWRyR007XiNBJy11KVNbVHAiRVtkTS45LzAzSVpaXU9HdHRnbj4qY2Y4TFJSIV9UbiFV
+STVyUjElQmxeW0thPSo0Q3RzWDNJYk9lQSFFaVAmP1N0cWdGKCZmJ203ZjVbPEtxWTRzLy1Na2tR
+S0cjOjNxO2JJJFJwMkI4cGI8aDU0IWdpM2o8QipxdV9qM1JKQUxfKDhMSyolTm1EUlwycFRGKWpN
+U0h0I2tnMC02WGF1P0YkTztBJl5LYjE4UkVvLGcqXScndHMyamFhb1JMUl1haCEsVmBadUlfKz4p
+ZFdUQVImR0MvRFhFLydpYzNLaCFEZThPKE1qKlFcJmhKV19sSGIuQEdtQjlXOCo8cm1kUj5MI2Qj
+VUEjTFZ1YGMuX1M9I1BrS1ddciMsXyJTKj1oMm0uIlxhL3JOOylLWGVIaTRZZ1oqPCZPKURPPko4
+RVduODMtRCEiRmppL2FZXmM0aU5HOW4tOysjbExJPnQ0blU6dFNJNks7dDQmIyV0aWooalk6OjpX
+RFpFIS9tInBAMXM3OENQYEJoJExtXGghZm9sMSU4XzY6MkFjJ0heLz1oWUpAMFRJJWRTQEk4SDU9
+NCkjWCwwVTlrOCgwWV9lPEQ2K08pSEtSZW8jVE9CXmlJVkA+MlZDRSpfW0o4OFYtIltnVTxBKERW
+ayI2SEoqSzdpUlZYW3J0Okc5NFw+SSM2YywmKWUxXVVLJjUoQjZfSk1VL0tFP1cwJ1FfWj9nSWtC
+Tj1DUXFtSiVJMztVUWwsbzs3IlJpKlhyb3VwN0AxUFxYXD1SLD1VMVwjNDlxcTQqdTIwUDMvdTBn
+IUhVaWpHaDlHUGxzPTQrUS1aPiUyKWQ7VVg2cGFrVl5zXF0tP0lLbF9hLEtBdC0uXjRkcjFZJ3BJ
+ODAmKD84Lmo6J00qbiIkJkYxMylYIz5eOF0xJE9oVWhgPzA6X2FpajszUCNTP2sjW0k5NGM0PDIx
+fj5lbmRzdHJlYW0KZW5kb2JqCjIyIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAv
+RmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDE2ODkKPj4Kc3RyZWFtCkdhdD0rZ01ZYiomOk1sK2JbXC1K
+PEhZZURRbzg4LU1xbG0ncEInW2gvXlk+TDhROCwuTnJPUlM6aTtFdDs6LWlvJSNeOS5MR1MrYCkk
+ZjZfNUIqNj86JVdtL21zWWNxI1xndUsrU0s4Sj9kV25CayUycSY5RzZwJSxnOV5bNWkoazBfK1NN
+JTtqJkZAQTBIKVlbVnNKU0hqdTYhR3U5c0kpMGxUU2IvMDc0YTYoMmU/NiVCVVMoInI8XEY8UyRi
+VzAocCVmdFMjbiEpVjFVYVY4PGQvI1EjaGA7MDFaPmwqNWZLIjw4M0hIUzxdblAzY0ZvMUZjSmcv
+KGg0OHVgbD89IVE8PmxGT1ROJ0knI2BJYmJcRlFAQlE3UzM2cCFUTjwnOUdrQUQvNUMzOVYnSzhn
+O1VTMjM5Z0tyYVx1cT0jQVJqIS4/dCYmLUxfVSpiMXJkciYjWjRyZWplJVBJRU8qPFhjQzpaTzky
+XW9la20sPy1lIyQySEA3Vz4tK0EkY2xWXSZGKzQ6YiUqVylddCQ8JE9QOE9SYzh1RCddWC5BPktl
+biFFdHJmPzVlbSExRjlJbVBlcD0pTUlxVzc+TVlGNy9XcyVoLUM7NS1KZSJVW0lFSzg+YnVeUlhX
+aURkcz09WkpuOW49KD9vJjBOQGxCXmwsPGdQYVxINk5GcCZJQG4tMV5xaipOTCdAcyRcdDJrX04v
+Jj9sWFFpRF8mdFFrb25sL2MrRiwsbWFEST5pbCorYTdMdENSUC1zUXRjV2ZqLnIvLCIhTVdmZW9a
+OzhVLCZNUy47aVxlRShVcUFWOktrQTw7VXFiI3Bybjs6YS48KDBoT2cpNDZ1KUdvI2JYQ2xXLFxw
+XjdfTjw/VyVeMmkuLl9dKUlySmlcbUxmcCUoOG9AKzAxVUhrcl1WNk0uIkZ0XHNvbjdHLVptMkJG
+MSVhOEU+P1s/USxLNTwnVzk0MiRRRjFsQFJfPUhfWj8xNEc4SjZucUIuM09odU1ySVRxJTNRa0Nw
+I1lrMCE4ISVfI3Q9cTQibiM+TihLR1ZNa2hLPzRnS0I4WF8hRyhVYW9YTmVOUz0nOjJqPDE9VHBH
+blduNjQ0QlEpZHI1TkBIJUFXYjVSdUJFTz5zaypBPTJhYl9rKEMyZjJZVmspUXIqUTg0VkE2Kygm
+ZylvNyJpaHArbyhvTWMmUGVVZls9a3RjYzclVlRRWkFaNkglTHJSakVvZVtFLT00VmRuUiJsNEtl
+YllOW1FEY0oyLTpPdHJKMXRqN0crLz0oKGkxSzxjUS0kXCtmKGZHKUlabE1JRVlaPmVwREUwTidb
+cy42dUBtW24mdT42QW1rWCVVNiloO0krI2UuRCJlOF9BSmdvMGhDNHFZPCg4al8iWnE4IkhiMnJl
+Q3VELTBOXFVuVGEsLUNeZV84bzMhaF5zRCUsWldZJDkjXSZbWUlASDg/MmsiOz1FQktzRCtzYF0z
+VUNXITM5bDtKZDxAM0FSTztjKVNhWFo3NVg9cC84Pl82a01wRGBmIV1dSUlnRmVYXnBFKyIlOXFN
+NXNiLkIpSnVzS2MtSSJlYXFlPEpOWUM6Wi8wQGx1WC0+Jj1mUik/aDklLiZsTlo1K3A7cU4vLTlZ
+VWRbamlrVmEhJD5WOTQmXk1iOHVnRjovOkt0ZGhZJEBrYidWbyQ0bSE7YWtXZHI4Q29JZS4yPmpP
+a0UjbTZabDVpazBxVTtaJiJZbE4pKT1MS0QsNFlETEgqY0tBL2wwK3FHUjdBWj9oMG9ya3VQWywi
+R1ttUmRSZiNPbSUoRnMuKiEkUk0rVyFDRDFYVjZmMEFcQUReTjtUaixRKCNLPGNlJyRLUTFfKUFs
+TTNoN3RUTjZORip0LEoiWFFPMlxvSWs2RSFGOjJoZTIqaGszPUM2LTwmbC8iSmsxcVE9ZV9vLGM8
+VUlDbWFHLS5CSkdfZGZyTyUxKDpJTStfP2N0WidrYFJDa3NjR0AnOFBgWzpkKEpjMkVwXlFYOF9o
+NV5TJFVyQV8jWy5ZWkRUa0NlNi9YUEFDUmt1VVJhI1ZqRUduTU8kJUVBdWR1P0dDcTslZGhrMSFd
+SF0nOlNGRipqQD1SMFUsUkhoUlVFIyEwdD1XJzs9XC1dYCI4WnFHMDFIOEJpMEwtSi9mU2FkQHNU
+WW1ZPSdAN1ExM2FAW0wqMWQoZmwlKDxFJkdcP0Q0SDpHZS9mbWRWZ0w3PVchXT8/bGFgcWFiI3Mm
+JC8xODImUyFRK08xKVp+PmVuZHN0cmVhbQplbmRvYmoKMjMgMCBvYmoKPDwKL0ZpbHRlciBbIC9B
+U0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMTc4Ngo+PgpzdHJlYW0KR2F0PSs5
+aUtlOyZBQFpjcU8jTlpVMk84VktvZGp0S01ePTNtOkBpLmxqOGhFNCM4WWVoc11sblFdTltiIltT
+RXMrNjJWO2g2NV5PN2hqckluckk/VEZNPVVfVC1CLyU+MVhJYjV0XkhZXG0xajE3QyVgVU4uTjcz
+TVxIRTtDZW0qPi5GMT8nTU4iOFItNm9MPUloTFtSUFYiOlNpW2NaMD1HQkJaYSpccXA4Jm9qZzlU
+KkBHbFBBST1oc28hRCIzMDo6bkQxV1BaRylOczNyREo1biRJUTQxJlQyNThLUWpRaWxCO3RjUWlw
+YnJvMVBuaGVrVlU2TVVHbiYhbzVJWUFQc0duI2dPbDVFP0wyX0pIY1krP0YqVDBCNDxOP0g9OWFJ
+UksmbFQ+VTQ6bEJCVUk9WnItTVAqOnJlUzBnT2UmW2NzLC5hR200T2NqQz9Wb1VHYSZHKV9oaUEl
+NmBYN11EPGhRPDtlV2hfbDI/YG0yaEBeUkUtPFYyWDFNY0ZJam4jNGRlY3EkZkFrWF1wWUcqMyVb
+YnMsWCg9SzpGZ1BxbyFpaERLTzErL0dTSiE6cUJDbm9QTFMtWTZrZzZPQ241JiJQZG48M2RcKmk6
+czNMI3ElWEo5JSZHXmhgJVEnO0YmRDFVXj8wS01DMyxCcUtpKyo8anVjPlJcJSNTOypsP1gwPlBG
+YUlxdURCSG5BVGpwXmdtMW0rTiIwTjxCSFgwaUJZdTgwMj9nLTcmK19BakpVZSkpOixULENPdWY6
+SWhTNFcpSF9CY2hcRlEzKFhcWTMqMlhhcENdIytkNFhhUUFgXkBjU1sxTkQ/PE9bTVFvYjZXZF5q
+czBddTFdcWVaKlc7Vyw+ODFZa09JRUEoXzlVWE4iRDFLNiEoWmQ6KmFQX2JQSW86OGoySmxGT0ZQ
+Zm1rW3NTSXFeSWBfcF9zWTpYRDkuJC4lJFwzNlpsJDkmZk48cEl1aVlYM0IlT1NtclRVZmU5VGtw
+MC9bbDRIUig8MjVzRSg6RFkvaGFsKDwkbllPVXI1QUQ8VE0kJUo1byowTi0+KDgmbHN0Qjs7TnM2
+bSlra3RHbCVSTWBTLzlWY0JTPGRucmRUQy1WUSxmWHJfP0t1WSxHdWJgRmldQ0hhK1M6NF9SZGlB
+dGA0OExDTypxPnE/a3JTXlc3NlIwTkotJmdjODhsMyE8b0gnZWtjVHQ7NUNpdWpRMVlwaUI5JTlq
+RV0jQFNiMldoR3UkLk4xPyk7KWBqRG4vRHEyQy0+M0lkc01gWVpVcEIwP0VIb2UrVGMnczVgR2xS
+O0hQOUlhJmIoLVxeN3BiailMX0kiKXNTaFtgWFdwPnJiZTZeXl9cSiNBPWtWQCprcj4vKHFjKUNv
+TkRBLnNGcT0xYixCNWxRLGtALj03XVlQPjxYUjA1I0FfLEdoMixTbW9FcSZmW1BLNDY0ZFJNLk0/
+b1hBVVNbIV5iSi89VS5KYj0pJEE7JF1SMDpOZytETU1XSkguMkI8JTg7JVV1NFYsJjRdOGNGVTte
+YXBjbUh1JkB1JDJ1aWdaVjk7V1UuVm1rMVwvc1ZkYnBWVjsoUC5bJ1BRZSkuIUpvcDQoXlZNUVBk
+ZWhSbTcmTmJHSDxBI24zLm1aUSw7bmlSbWo4YjYsYVZebl00RVBFM0M4TmtQZD8/ZzNANkY+T0xK
+bUBiJFhial4/SFkjUCtzTihdaDBNYjFlQSlSVUNDQEolMDAxaW1JakpQSnU7ZVQjPFhCYlVbJjxm
+LlcxMUg9Zm1BYG9mOGRDYEc+OSxcSkQiSjlXOSdJNEInYldWVWAjLGZlS15gb0ZgTS5JKyM+WVxl
+Wl1mUT1VXC83U2crWkcyNWFVMSxpQChiKUBhKiVqOVshSTRkLG1NOGllZk90KTxvI28mLzYvbk9o
+U0FMPGYkUVYpTjpVVGw6PjtpPVp0OWBQaDhrSVQlYmxpc21eMiFsbl4/Qj8mcyZRIkJlVXIhSEdU
+RFc9cnBaVjQ2VjY+RyJiOyo2MmJGXktrZVdWPF1TU0llQGNldU0xdWdVcG5ibFNKdTMlRUJlNCpI
+YlFTYTskK0BkXW5mMGxeSm40WmFkRmdfIUU4IlxPOCJQZyopMlVpMGRVXydLNTpPJWpVJCRhQW9M
+NT03NVh0TXQrQGRXWCtDWF1KQTYpUCJJUiF1bis7OUxuMV5sYTsjUjhIKmVZQmAuVkVldFpYQnUv
+KzM2N3NLR0k6cG8qWFdSVjsoXio0M1gkOSEpdWlWJT1fJ1BrWGowNE1ORGpgOEhsZVtiLldIRisq
+Zjk4TTVNMTY6KUY2aC9kdU4wbGZGM04jN15FOGFLLyI0ZSItNkVWMGo1Ty9nOW86JVZSWU9VXEJg
+RS5kKWdiO0tnYWx+PmVuZHN0cmVhbQplbmRvYmoKMjQgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJ
+STg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggMTc1MAo+PgpzdHJlYW0KR2F0PSo+dVRL
+PSY6Tl9DbHNqckFXXXVeQk9WVSIsXEk8Um5ITWFlckVoWGFOWSUvblNKLE1ObiU+PlxEJ0VdJD5V
+JE5pZlNpcUYwTVhWUj9hMEhsYllicS9lQFl0aCZmK19qS1VcLEAtWSJyL14vc0FDRjxvY2k3aTto
+UXVNOGtrdEdzbHE/O2Q6U1kia0BOZShuU2JDUCQiMTY9Wz9qPVYrJFJCbyo/Q3VxNkdbPmBLSmRd
+ZE8iQU9jSSsoNlUqOEtiJXAiU2E8cSxETCYkOj8ucUpGJTsyaEJGSE42JnUxYUAzVTFgKVwmTm1F
+Ti0rJFZDXmluLDouUms/IjkvY0lcXCxYcmYkS1E7UEEiJlc9XCYtYFxOO2RxPmhGVjEwKyg9aCk9
+YGJrLT4oNCQhWjRLXjImITMtcGBYImJOWkJFZm88PT1jLCZeImNwWi1VcVQjZylZLDYjQSlfb0wp
+Tk5HbktxanFxTERSWSxLVmBIXyQyMjc7J1o0OnJCWT4nWU0scCNoY0xBN2dZKzMnJmM0ImZRLCU/
+SUgmZzE4NVAoS2p0P0kwTCg5TU9WRFBdci5gVk4zZlMpRE9NQiVZZ0pSSEYiRGduV3FHOVAiYD1d
+bGNtcmhJSm4zYHEwR2FHNGY6OTlNcCUvaD5JJktqW1FKamI/J0wkVzs+KURTS0xjMkJfLTtsRDFS
+IyYhbzEsIitMNitFIiUib0AiLyJEZW07c0EpOVtwaGdcbmZpTTNXXTROWz1WPExiMlQuUmJYUD9G
+bWVQZU1HNnU9WDA+Xz1uViNBLyo8SVBDSlVkQyVKVVpvQ24oU1QiWm4hXjlvWzNGMGpxJFBrQkNA
+Ml1NWzk+KktiIyUyW2dtI2Niako7VmRiO1xEZ1oqUWBGQCNqNzhZXTVZNEQ+OXVxVCQkIWc8cnR1
+JFpTPD5XUlkpNTQxWWlaKl5aVXE2IUtPUG9zIjBKLWxOQykyb1c2MGZcRE4jW2MkTS5BZ1ZCK0Zn
+S19eKmBSUU8uWjwrKFNCKHFRXyNJO3JxMWMsJCkyPHBWLUQyLCQ8QS9DVjE0Y0ZKOTk1OXReP21O
+NE5raEhha2wnYjMsQjRjKS1JXihFdF9Ya0hxITNocGFqVTY4aXI3KVBqcSIqXkdTR1FTVDs4XytB
+ciktdTZsUygiM01RKko7QyZ1ZmU8OmFJRG5MTkZrOilTK19tK143NDZhZ0JrQWkpaWs6VUUtKjts
+MWRgIT1sZkE3RjM5JmhfcE8kYy9iaE88bD0uazlxKSVuMSMlXi1bKmNaTVQ9J08mVUMqLSQoXGRO
+Z0ZQYUktbFlYUTdiUUUlLE5BbWEqYy4zSVZwJWFtSU8mQV1ma0EoUlk3I09NUWhPZ0pmbi43ZDsn
+XERETjtJUkVwYzZTImdDPnBzKUwqcWJyS1w7SyRcNU8nWF0lYTgqUD1kbS9aXVxJZ0VeczFKaz8h
+PT0zXHAtTkRfLk4pPiYsVTVLb0ZzPzJUNCgnaF1rZih0IXJWUWclbiM0Pjp0ZjdJNG0hKWZgTXI5
+U3AsaExUbWpFck4uci89ZWk+OUlvKWU4PHUnS0xqU2swbzZicDFeVlszV110QzEwN1gmRkQqTEEw
+ZjZRdSloMltXbiQjVSM8cVs7Nls6OVhgSUZHbXEra0xjaEFkT3I1LmJKU2Q/V1tYRyRLWUktbipd
+MC0pUlhIOklkUEYka1BPISYsRjBOMmRaJFNqJWZHTXIzXFRmLyhwUShMUEZTYlBAOSsvVXBVKlto
+aTZcMzdSXS4uTEw6PzIoZCxMQj5NJVdxUEV1YGhBb29TSldyM3VWSWwxWkhHXiVDQTtYYiM9PUc0
+NjNJS1pvbGxVJFVbVWskTnJhVDMiO29lNil0U1FAZlg3IXRVaWM5V3ROWkpKJGdgJ1ZBZjU6LUR1
+Kl1GX0BlSTcyIU9xUWFAWWBObUhQM2xsMi89OkBOOT8lT2JsPDZOSEg6UTpkPjNlOyVCZGdOMmg4
+cFVsJFIzKCFgX28tbVpkJ2BMLnAuYm0yXSZkNnNlYV4mI00nNmEzJFZwPSNAOztSJTNWXC9tY1Bo
+My9PUlNcKF9TVURsNDE5YVowPkkkZkc8X1EiRF5yNi1fMjkyJS42MU9mWmQmJGFyc3AraSpIUWpC
+OEVcZURVJzNpT0srZztUUzZnS2BAJm1HZiMmajRUMk41QVwwbWQ5JlNgImo1JVclNDxXQjE0Kys/
+PWsqUDg5SjNYbHV1SjdUVlZVLCVQUkteJGY/SDhvSE1KSStZZWpIVj5DRGIwLGZBWFwrLFtrYylO
+L3B0IkJnXzxQbittPlVGdEdldGFmcSZjVUk5QlF+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDI1
+CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTE4IDAwMDAw
+IG4gCjAwMDAwMDAyMjUgMDAwMDAgbiAKMDAwMDAwMDM5OCAwMDAwMCBuIAowMDAwMDAwNTkwIDAw
+MDAwIG4gCjAwMDAwMDA4MDQgMDAwMDAgbiAKMDAwMDAwMTAyOSAwMDAwMCBuIAowMDAwMDAxMjI0
+IDAwMDAwIG4gCjAwMDAwMDE0MTkgMDAwMDAgbiAKMDAwMDAwMTYxNCAwMDAwMCBuIAowMDAwMDAy
+MzczIDAwMDAwIG4gCjAwMDAwMjA3MjQgMDAwMDAgbiAKMDAwMDAyMDk5NCAwMDAwMCBuIAowMDAw
+MDIyMzQ4IDAwMDAwIG4gCjAwMDAwMjMxMDcgMDAwMDAgbiAKMDAwMDA0MTk1OSAwMDAwMCBuIAow
+MDAwMDQyMjE4IDAwMDAwIG4gCjAwMDAwNDM1NTcgMDAwMDAgbiAKMDAwMDA0MzYyNyAwMDAwMCBu
+IAowMDAwMDQzOTE4IDAwMDAwIG4gCjAwMDAwNDM5OTYgMDAwMDAgbiAKMDAwMDA0NTUwNSAwMDAw
+MCBuIAowMDAwMDQ3Mjg2IDAwMDAwIG4gCjAwMDAwNDkxNjQgMDAwMDAgbiAKdHJhaWxlcgo8PAov
+SUQgCls8ZDliZmViNjUyNjU4OTlkNTM5OTdmMDM2MmYyMTU3MGM+PGQ5YmZlYjY1MjY1ODk5ZDUz
+OTk3ZjAzNjJmMjE1NzBjPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBk
+aWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyAxOSAwIFIKL1Jvb3QgMTggMCBSCi9TaXplIDI1Cj4+
+CnN0YXJ0eHJlZgo1MTAwNgolJUVPRgo=
 
 FILE: docs/PRIVACY.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 6870, "sha256": "2058621e1521c0c330d72d3c6f41090abb7a0feacef4c5a3124d7ba88b92c6d4"}
 # Privacy, Security, Accessibility & Responsible-Design Explanation
 
 Team Solo Sprint · Pandrala Dharma Kovidh
@@ -2097,12 +3038,17 @@ Informal client requests frequently contain unreleased product ideas, pricing ca
 - **Status Never Shown by Colour Alone:** Every badge pairs colour with explicit symbols and text (`✓ Confirmed`, `? Unclear`, `✗ Missing`, `⚠ Contradiction`, `✎ Edited by you`, `💬 Client reply`).
 - **Accessibility checks:** Existing UI uses a skip link, semantic landmarks, `Ctrl/Cmd + Enter`, tablist arrow-key handling, button citations, polite live regions, and reduced-motion CSS. Static markup/contrast/ID checks run in `tests/a11y.test.js`; the new file-intake and Playbook controls have not yet had browser-based keyboard or screen-reader QA. See [docs/A11Y.md](A11Y.md) for the contrast table.
 
+## Client handoff and storage lifecycle
+
+The preview masks common email addresses and phone-like numeric strings. Check for false matches, names and sensitive details. Regular links and exports are unaffected. Link data is readable and editable by recipients. The decoder limits compressed tokens to 32,000 characters and decompressed data to 256 KiB.
+
+Disabling auto-save removes the stored draft. Clear workspace discards the stored draft but retains undo history in this tab. Clear saved data also disables auto-save. Close the tab to release session history. Downloaded copies, shared URLs and clipboard contents must be managed separately.
 
 FILE: docs/ROUND2_ARCHITECTURE.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 9091, "sha256": "0ba034ca94195d84fdc4093d61187b01c45011dd8360bfbf25447a1f8bfa1b14"}
 # BriefReady — Product Architecture & Technical Decisions
 
-Updated 2026-12-12. The original 7-stage analysis pipeline remains in place; Round 3 adds local intake decoding, role-aware segmentation, Studio Playbooks, and a milestone/change-request artifact layer.
+Updated 2026-12-13. The original 7-stage analysis pipeline remains in place; Round 3 adds local intake decoding, role-aware segmentation, Studio Playbooks, and a milestone/change-request artifact layer.
 
 ## 1. Architecture overview
 
@@ -2174,27 +3120,26 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
 | AI models | None | AI assistance is disclosed in the project submission report |
 | npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
-| Test state (2026-12-12) | — | `npm test`: 142/142 pass; Live Proof engine: 29/29 pass under automated Node tests; browser QA is partial (reviewer-reported samples, `.eml` picker, Live Proof, desktop/mobile layout); drag-and-drop and accessibility interaction checks remain unverified |
+| Test state (2026-12-13) | — | `npm test`: 151/151 pass; Live Proof engine: 29/29 pass under automated Node tests; browser QA is partial (reviewer-reported samples, `.eml` picker, Live Proof, desktop/mobile layout); drag-and-drop and accessibility interaction checks remain unverified |
 
 ## Rule 7 and development disclosure
 
 The project disclosure identifies Pandrala Dharma Kovidh as sole builder and reports use of AI assistance during planning/development, including Arena.ai Agent Mode. Product runtime code does not call an AI model or external API. See `docs/SUBMISSION_REPORT.md` for the project's full disclosure.
 
-
 FILE: docs/ROUND3_ROADMAP.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4716, "sha256": "ff229bbcd1d4cb34a5107d0b00c5fd163f24259a233ce1c7a506c58331346e3c"}
 # Round 3 Feature Roadmap
 
 Team Solo Sprint · Pandrala Dharma Kovidh
 
 > This document records current implementation and verification honestly. It is not a claim of browser-verified completion or an external deployment.
 
-## Current snapshot (2026-12-12)
+## Current snapshot (2026-12-13)
 
-- `npm test`: **142/142 passing** in the current working tree.
+- `npm test`: **151/151 passing** in the current working tree.
 - The engine Live Proof function runs **29/29 checks** as part of automated Node tests.
 - Syntax checks pass for edited JavaScript engines, UI, and tests.
-- **Browser QA: partial.** The reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus, and screen-reader interactions remain unverified; Node tests do not cover these behaviors.
+
 - The generated single-file project bundle is `BriefReady_All_Project_Files.txt`.
 
 ## Delivered feature slices
@@ -2232,22 +3177,28 @@ Team Solo Sprint · Pandrala Dharma Kovidh
 ## Handoff notes
 
 - Run `npm test` for the automated test suite.
-- Browser verification is partial: reviewer-reported checks cover samples, `.eml` picker, Live Proof, and desktop/mobile layout. Validate drag-and-drop, keyboard/focus flow, and screen-reader announcements before claiming end-to-end verification.
+- The live Chrome review covered analysis, draft recovery via refresh, reply deduplication, handoff, sharing, scope changes and Live Proof. See TESTING.md for remaining checks.
 - Review original client messages and labels before using generated scope, acceptance, or change-request wording.
 
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.
 
 FILE: docs/SUBMISSION_REPORT.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 8742, "sha256": "362289ad1a655e77c1f70de2d84c0db4236c143c74e45a5d74ae14c4fedf8ff9"}
 # BriefReady — Submission Report & Judge Guide
 
-Updated 2026-12-12 to reflect the current repository. The previously hosted URL, if available, may not include these un-deployed working-tree changes.
+Production review · 13 December 2026 · Round 3
 
 - **Project:** BriefReady — Project Brief Review
 - **Team:** Solo Sprint (team size 1)
 - **Team leader / sole builder:** Pandrala Dharma Kovidh
-- **Previously hosted app:** https://briefready-kappa.vercel.app/ (deployment of this Round 3 working tree has not been verified)
+- **Live app** https://briefready-kappa.vercel.app/
 - **Repository:** https://github.com/pandraladharmakovid-cyber/BriefReady
-- **Current automated verification:** `npm test` — **142/142 passing**; engine Live Proof function — **29/29 passing** in the automated Node test run. Browser review is partial: reviewer-reported Chromium checks cover samples, `.eml` file-picker, Live Proof, and desktop/mobile layout; drag-and-drop, keyboard/focus, and screen-reader behavior remain unverified.
+**13 December 2026** · 151/151 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ## 1. Problem and users
 
@@ -2274,9 +3225,9 @@ The same regression file covers reviewed gaps for business-card/brochure lists a
 
 ## 3. Verification and boundaries
 
-- **Node suite:** 142 tests pass in the current working tree (`npm test`).
-- **Engine Live Proof:** 29 checks pass when called by the test suite. This is not a claim of a new manual browser session.
-- **Browser QA:** Partial checks are reviewer-reported: samples, `.eml` file-picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, keyboard/focus behavior, screen-reader announcements, and the new Removed UI section still need verification. This agent update did not independently run Chromium.
+- **Node suite:** 151 tests pass in the current working tree (`npm test`).
+- **Live Proof** passed 29/29 in Node and Chrome.
+
 - **Privacy:** Runtime analysis is local. The app does not send request text to a backend. Opt-in auto-save uses browser storage; the share URL fragment contains brief data and should be treated as shareable.
 - **Parser limits:** The parser is heuristic, not a full conversation or natural-language understanding system. Limited role inference covers a role-free participant opposite explicitly identified builders and a sole role-free email sender; other ambiguous turns stay unassigned. Citation verification proves a substring match, not that the text was interpreted correctly.
 - **Email limits:** `.eml` support covers common plain-text and nested multipart/MIME cases, UTF-8 encoded header words, and attachment skipping; it is not a full RFC-compliant mail client. Citation offsets refer to the decoded text shown in the editor, not raw MIME bytes.
@@ -2297,23 +3248,45 @@ See [TESTING.md](TESTING.md) for the full current coverage map and browser QA ch
 
 The repository's existing project disclosure identifies Pandrala Dharma Kovidh as the sole contributor. Runtime code has no external API or AI-model dependency. AI coding/documentation assistance, including Arena.ai Agent Mode, was used during development; product decisions, rules, and test review remain the contributor's responsibility. Static hosting, GitHub, GitHub Actions, Node.js, and browser-local APIs are development/deployment tools rather than analysis services.
 
+## Additional Round 3 release work
+
+- Client agenda ranks mandatory and high-priority questions, skips answered and duplicate prompts, and shows conflict counts. Full preview includes all open questions and labelled author edits.
+- Contact masking is on by default for this preview. Copy or download the exact preview independently of normal exports.
+- Opt-in draft recovery includes edits and checklist progress. Undo restores the matching source and project lens. Repeated replies are rejected. Repeated analysis with unchanged settings retains edits.
+- Share links have bounded decompression and oversized exports prompt a text download. Production Chrome checks and remaining gaps are recorded in the testing guide.
 
 FILE: docs/TESTING.md
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 7539, "sha256": "a89c1f51b00d85db6f6d53418e03af16f6175f3d8d29863acfb8083a16a1a13c"}
 # Testing and Verification
 
-Updated 2026-12-12. Counts below are from the current repository working tree.
+Updated 2026-12-13. Counts below are from the current repository working tree.
 
 ## Current automated results
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **142 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **151 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
-| Browser QA | **Partial:** reviewer reports checking samples, the `.eml` file picker, Live Proof, and desktop/mobile layout in Chromium. Drag-and-drop, focus/keyboard, and screen-reader behavior remain unverified. |
 
-The 29-check Live Proof result is from the automated test suite. The separate manual checks above are reviewer-reported; this update did not independently run a browser session. Full browser QA remains outstanding.
+
+
+
+## Production browser review · 13 December 2026
+
+On the Vercel app at merge 27c3f97, Chrome accepted Ctrl+Enter for a labelled client and freelancer thread. The business card, logo and brochure appeared in scope. The freelancer quote of 60k stayed out. An edited email appeared as [email] in the handoff, while the original edit and checklist progress survived refresh with auto-save enabled. Disabling it and refreshing opened an empty workspace. Both keyboard and pointer checklist updates were observed.
+
+A repeated 50k INR reply left two messages including the original. Sample scope changes generated a proposed addendum. The Hinglish sample excluded one builder turn. The handoff download started, the compressed read-only preview opened and closed, and Live Proof passed 29/29.
+
+The optional Python browser suite runs separately in CI. Its full result was unavailable during release review. To reproduce locally, keep the README server running and in a second terminal run the following in a virtual environment.
+
+```bash
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/browser_smoke.py
+```
+
+Screen readers, mobile devices, file drag/drop, Playbook file round trips and cross-browser compatibility still need independent verification.
 
 ## Coverage map
 
@@ -2329,6 +3302,7 @@ The 29-check Live Proof result is from the automated test suite. The separate ma
 | `tests/sTierModules.test.js` | Scope-Creep Detector, client reply integration, live proof verifier, share-hash round trips, and 29-check engine suite. |
 | `tests/reclassify.test.js` | User promotions/edits remain distinct from client facts; rebuilding and undo behavior. |
 | `tests/a11y.test.js` | WCAG 2.1 AA contrast pairs, semantic landmarks, reduced-motion marker, static element-ID wiring, and sample citation proof. This is static/engine coverage, not browser-based accessibility testing. |
+| `tests/handoff.test.js` | Priorities, masking, duplicates, restoration, storage and compressed data limits. |
 | `tests/privacy.test.js` | Static privacy checks over shipped JavaScript and HTML. |
 
 ## Important regression cases covered
@@ -2348,7 +3322,9 @@ The 29-check Live Proof result is from the automated test suite. The separate ma
 
 ## Browser QA follow-up
 
-Reviewer-reported manual checks cover samples, `.eml` file-picker behavior, Live Proof, and desktop/mobile layout. Before calling the UI fully verified, manually or with browser automation test:
+Use these checks for wider device and regression coverage.
+
+
 
 1. Choose and drag/drop `.txt`, `.md`, and `.eml` files, including invalid and oversized files.
 2. Inspect decoded `.eml` input and verify a clicked quote scrolls to the displayed exact text.
@@ -2360,9 +3336,8 @@ Reviewer-reported manual checks cover samples, `.eml` file-picker behavior, Live
 
 The implementation tests and Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.
 
-
 FILE: index.html
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 11945, "sha256": "0c5a7795c1fa8cffde6fdad641c210897a93094075c2448065c3c77092e62046"}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2425,18 +3400,18 @@ FILE: index.html
         </div>
         <div class="input-actions">
           <button id="btn-analyse" class="btn btn-primary" type="button" disabled>Analyse request</button>
-          <button id="btn-clear" class="btn btn-ghost" type="button">Clear workspace</button>
           <span class="kbd-hint">Ctrl + Enter</span>
         </div>
-        <div class="settings-row">
+      </div>
+      <div class="settings-row">
+          <button id="btn-clear" class="btn btn-ghost" type="button">Clear workspace</button>
           <label class="autosave-label" for="autosave-toggle">
             <input type="checkbox" id="autosave-toggle">
             Auto-save this draft on this device
           </label>
           <button id="btn-clear-data" class="btn btn-ghost btn-small" type="button">Clear saved data</button>
         </div>
-        <p class="settings-hint">Off by default — nothing is stored unless you turn it on. Saved data stays in this browser only.</p>
-      </div>
+        <p class="settings-hint">Off by default — nothing is stored unless you turn it on. Saved data stays in this browser only. Switching off removes the saved copy.</p>
 
       <div id="original-view" hidden></div>
       <button id="btn-edit-original" class="btn btn-ghost btn-small" type="button" hidden>✎ Edit original text</button>
@@ -2495,6 +3470,18 @@ FILE: index.html
         </div>
       </div>
 
+      <details id="handoff" hidden>
+        <summary>Client agenda &amp; handoff <span id="agenda-count"></span></summary>
+        <p id="agenda-note"></p>
+        <label><input id="include-fields" type="checkbox"> Include draft fields and all open questions</label>
+        <label><input id="mask" type="checkbox" checked> Mask common emails and phone numbers</label>
+        <p class="settings-hint">Review for names, sensitive details and incorrectly masked numbers. Masking applies only to this preview and its two buttons. Share links and full exports remain unchanged.</p>
+        <textarea id="preview" rows="7" readonly aria-label="Client handoff preview"></textarea>
+        <div class="copy-row">
+          <button type="button" class="btn btn-primary" id="copy-preview">Copy preview</button>
+          <button type="button" class="btn" id="download-preview">Download preview (.txt)</button>
+        </div>
+      </details>
       <div id="brief-editor"></div>
 
       <div class="output-grid">
@@ -2577,9 +3564,8 @@ FILE: index.html
 </body>
 </html>
 
-
 FILE: js/data/benchmarkFixtures.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3134, "sha256": "969680a41f77edcbd0484266abd6c670ae36005dce023c5b7f4dea55ab7571ae"}
 /**
  * Static ES-module mirror of tests/fixtures/requests.json so the in-browser
  * Live Proof Verifier (Tier S #2) can execute the full 15-sample benchmark
@@ -2663,9 +3649,8 @@ export const BENCHMARK_FIXTURES = [
   },
 ];
 
-
 FILE: js/data/coreDecisions.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4891, "sha256": "a7efa4860b872bac9ae3b46380774dd231eeb0af39fcc37aab6b78a08f09b9c8"}
 /**
  * F17 — Missing-decision checklist.
  * A fixed rubric of decisions every brief must settle. Each decision carries
@@ -2745,9 +3730,8 @@ export const CORE_DECISIONS = [
   },
 ];
 
-
 FILE: js/data/lexicons.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 14543, "sha256": "c8aecbd31c37208ada20cdc01e355621d919f8f863b9b1223ed2abd0f554a131"}
 /**
  * Keyword lexicons for the extraction stage (F7–F11, F27).
  * Static, team-authored data — the only data source besides the pasted text.
@@ -2958,9 +3942,8 @@ export const ROLE_RE = phraseRegex(ROLE_WORDS);
 export const RESPONSIBILITY_VERB_RE = phraseRegex(RESPONSIBILITY_VERBS);
 export const RESPONSIBILITY_OBJECT_RE = phraseRegex(RESPONSIBILITY_OBJECTS);
 
-
 FILE: js/data/playbooks.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4932, "sha256": "013f78253de96e6aa0a24fe5df3fcf507f741beccc31c1fa8dffe154f8071117"}
 /**
  * Local Studio Playbook schema (v1).
  * Playbooks are imported/exported as ordinary JSON files; the app never uploads
@@ -3078,9 +4061,8 @@ export function createStudioPlaybookJson(playbook) {
   return `${JSON.stringify(result.playbook, null, 2)}\n`;
 }
 
-
 FILE: js/data/samples.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2765, "sha256": "bfa656920c2f285ad1562b81bcc2f4dbebb0695b973243086494a76c5722c85c"}
 /**
  * F3 — Sample request presets (one click loads a realistic client message).
  * Includes the exact Problem Statement prompt plus varied realistic messages,
@@ -3131,9 +4113,8 @@ export const SAMPLE_FOLLOW_UP =
 export const SAMPLE_CLIENT_REPLY =
   'Thanks for the clear questions! Here are our answers: We need 4 pages (Home, Services, About, Contact). It must include a contact form and a booking system. We will provide the text, logo and photos. Budget is $1,200 USD. Deadline: 28 February 2027. Hosting on Webflow. For design direction, our brand colours are navy and cream with a typography style guide. The project is done when all 4 pages are tested and sign-off is given.';
 
-
 FILE: js/data/templates.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5904, "sha256": "3cd36c6aae90e2e45b071130187552b24924db7743727dce33e4e2de0136887b"}
 /**
  * Round 3 Module #2 — Project-Type Brief Templates.
  * Templates NEVER invent facts: every template-specific decision starts as
@@ -3278,9 +4259,8 @@ export function getTemplateById(id) {
   return PROJECT_TEMPLATES.find((t) => t.id === id) || PROJECT_TEMPLATES[0];
 }
 
-
 FILE: js/data/tones.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1490, "sha256": "1d00a370ac52babeb95bf99cb488403241deb214f02c57dcb18ec41e3f681349"}
 /**
  * F33 — Client reply tone selector: two templates.
  *  - chat:  short, numbered, keeps priority tags — for WhatsApp / iMessage
@@ -3330,9 +4310,8 @@ export function renderQuestionsText(questions, toneId) {
   return tone.format(questions);
 }
 
-
 FILE: js/data/vagueTerms.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 15447, "sha256": "040cd615cd490e2bc098254d6fbea81417af2d207a3d58e2be6733ad866882e5"}
 /**
  * F15 + F16 — Vague-term dictionary (Improvement B).
  * Every entry carries: the term, a one-line reason why it is risky,
@@ -3520,9 +4499,8 @@ export function findVague(text, customTerms = []) {
   return flags;
 }
 
-
 FILE: js/engine/brief.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2062, "sha256": "657b387c53fcc17f89effec9c245ab35821a01df0c022df3b7a3c0f6f9fcdcf5"}
 /**
  * F21 — Auto-generated draft brief (from confirmed items ONLY).
  * F22 — unresolved sections are marked "To be confirmed".
@@ -3575,9 +4553,8 @@ export function buildBrief(points, decisions) {
   return { fields, disclaimer: 'Draft — built only from what the client actually stated. Review against the original before sending.' };
 }
 
-
 FILE: js/engine/classify.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 14541, "sha256": "b59854ae47ab7b718dc55b9acf9ce0e6a61158b9fcb28e1449f7853b289fc624"}
 /**
  * Pipeline stage 4 — Classify (conservative rules).
  * Confirmed / Unclear / Missing on every point. If a point is vague,
@@ -3913,9 +4890,8 @@ export function checkDecisions(text, points, extraDecisions = [], vagueFlags = [
   });
 }
 
-
 FILE: js/engine/contradictions.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 14765, "sha256": "1fc332f56a4e9e12ca9c43f4b3f2d6c30dcb4a02d2d14922406a724dbce004a4"}
 /**
  * Pipeline stage 5.5 — Contradiction & Conflict Radar (Round 3 Module #1).
  * Compares extracted points and vague flags to detect self-contradictions:
@@ -4238,9 +5214,8 @@ export function detectContradictions(points, vagueFlags, text) {
   return conflicts;
 }
 
-
 FILE: js/engine/extractors/constraints.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5707, "sha256": "7eef2d3f753fcd783ee7354d4d6a3b23e8d7b041a3a86bdaec34466d99a640b4"}
 /**
  * F9 & F27 — Constraints, budget, and Definition-of-Done detector.
  *   - Runs money & open-budget matching at the SENTENCE level so comma-split
@@ -4390,9 +5365,8 @@ export function extractConstraints({ clauses, sentences = [], text = '' }) {
   return out;
 }
 
-
 FILE: js/engine/extractors/dates.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4421, "sha256": "db8cc1953420d2cce06e9dc06a2fb686d18e6d65f42ff3fac2167985fe5b7eea"}
 /**
  * F10 — Dates & deadline extractor.
  * Explicit calendar dates vs unanchored weekdays, relative windows, and urgency words:
@@ -4513,9 +5487,8 @@ export function extractDates({ clauses }) {
   return out;
 }
 
-
 FILE: js/engine/extractors/deliverables.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 10225, "sha256": "637138b5571971d9a02abce9dab55517c31236408c417d4950b2e8a2652881ee"}
 /**
  * F7 — Deliverables extractor.
  *   - Extracts explicitly stated deliverables (singular & plural nouns: "3 logos", "2 banners",
@@ -4736,9 +5709,8 @@ export function extractDeliverables({ clauses, sentences = [] }) {
   return out;
 }
 
-
 FILE: js/engine/extractors/features.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1919, "sha256": "7fda4abd9775f6f10146749afbe3373419942c0478046ffaef4272b1b5d784f2"}
 /**
  * F8 — Feature & functionality parser.
  * Finds STATED functional requirements only ("must include a contact form",
@@ -4788,9 +5760,8 @@ export function extractFeatures({ clauses }) {
   return out;
 }
 
-
 FILE: js/engine/extractors/responsibilities.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4505, "sha256": "c4a00ded710597a18f4319e026c13bab16826ea2a995b59236cc70400d3e5114"}
 /**
  * F11 — Responsibilities extractor.
  * Extracts who supplies content, images, hosting, domain, or approvals.
@@ -4894,9 +5865,8 @@ export function extractResponsibilities({ clauses, sentences = [] }) {
   return out;
 }
 
-
 FILE: js/engine/guardrail.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2352, "sha256": "d52398a16e52bae1e93ff9af99af3e5545df09db6e492f212482aa372a2fa4fe"}
 /**
  * Pipeline stage 6 — No-assumption guardrail (F18).
  * The brief is built only from verified Confirmed items; every unresolved
@@ -4965,9 +5935,52 @@ export function isTbc(field) {
   return field.status === 'tbc' || !field.value;
 }
 
+FILE: js/engine/handoff.js
+{"encoding": "utf-8", "length": 1916, "sha256": "8a6bac193be9112b2cacbe15ea0c8e1c1f3140037b13c214b85f4dcc25193432"}
+// Derived, client-facing text only. Never rewrite the evidence or saved draft.
+export function agenda(questions) {
+  const rank = { high: 0, medium: 1, low: 2 };
+  const seen = new Set();
+  return questions.filter(q => !q.answered && q.text.trim())
+    .sort((a, b) => Number(!!b.mandatory) - Number(!!a.mandatory)
+      || (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1))
+    .filter(q => {
+      const key = q.text.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+export function maskContacts(text) {
+  return text.replace(/[\w.+%-]{1,100}@[\w.-]+\.[a-z]{2,}/gi, '[email]')
+    .replace(/(?<!\d)\+?(?:\d[ ().-]{0,3}){9,14}\d(?!\d)/g, '[phone]');
+}
+
+export function handoff(a, { includeFields = false, mask = true } = {}) {
+  const open = agenda(a.questions);
+  const mandatory = open.filter(q => q.mandatory).length;
+  const selected = includeFields ? open : open.slice(0, Math.max(3, mandatory));
+  const conflicts = a.contradictions.length;
+  const out = ['DRAFT • For client review', ''];
+  if (conflicts) out.push('Please resolve conflicting requirements before sign-off:',
+    ...a.contradictions.map(c => '- ' + (c.title || c.label || 'Check the original request')), '');
+  if (includeFields) {
+    for (const f of a.brief.fields) {
+      const value = f.status === 'confirmed' && f.value ? f.value : 'To be confirmed';
+      const source = f.edited || f.source === 'user' ? ' (author edit)' : '';
+      out.push(f.label + source + ': ' + value);
+    }
+    out.push('');
+  }
+  out.push(selected.length ? 'Could you clarify the following?' : 'Please review the draft and flag any corrections.');
+  selected.forEach((q, i) => out.push((i + 1) + '. ' + q.text.trim()));
+  const text = out.join('\n');
+  return { text: mask ? maskContacts(text) : text, conflicts, mandatory, total: open.length, shown: selected.length };
+}
 
 FILE: js/engine/intake.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 25582, "sha256": "69f081780dd604f1608b2a906905b818db831411ce842fcdcc25a1d0e0c7e133"}
 /**
  * Multi-format intake for copied chat logs and email threads.
  *
@@ -5606,9 +6619,8 @@ export function decodeEmlForAnalysis(raw) {
   return `${safeHeaderLines.join('\n')}\n\n${messageBody.trim()}`;
 }
 
-
 FILE: js/engine/milestones.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 18001, "sha256": "d5d61fdac65e173fa337c79cec0acc196e10ece736518c2541bf5c92451b6851"}
 /**
  * Round 3 Improvement 2 — Milestone, acceptance-criteria, and change-order pack.
  * Generated facts come only from client/reply quotes that pass exact substring
@@ -6023,9 +7035,8 @@ export function buildChangeOrderAddendum(analysis, delta) {
   return { ok: true, text, additions, removedItems, shifts, baselineCount: pack.deliverables.length };
 }
 
-
 FILE: js/engine/normalize.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 477, "sha256": "8d08e41590fb9d14af4a8f05430222a0b586c8dae16d3bce830dc3a4fe6e21be"}
 /**
  * Pipeline stage 1 — Normalise.
  * Deliberately performs NO character substitution: every offset produced
@@ -6042,9 +7053,8 @@ export function normalize(raw) {
   };
 }
 
-
 FILE: js/engine/pipeline.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5890, "sha256": "43dcc9efebf50fc3f20e009cdce125170e4ba3ae0ba967fe8dddb1e548390ac1"}
 /**
  * The BriefReady pipeline — orchestrates stages 1–6 (plus stage 5.5 contradictions):
  *   1 normalise → 2 segment → 3 extract → 4 classify → 5 verify → 5.5 contradictions → 6 guardrail
@@ -6192,9 +7202,8 @@ export function computeClarity(decisions) {
   return Math.round((confirmed / decisions.length) * 100);
 }
 
-
 FILE: js/engine/proof.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 17332, "sha256": "7476ca2e2b025592acb12e8a0245ffff131b8772f7a0db43a4859eae95782698"}
 /**
  * Tier S #2 — Live Proof & In-Browser Self-Test Verifier.
  * Lets judges click ONE button inside the UI to:
@@ -6555,9 +7564,8 @@ export function runLiveSelfTestSuite() {
   };
 }
 
-
 FILE: js/engine/questions.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5361, "sha256": "d1862cd0ad98ea43fdd1ebcf329d514ad085a88ef5e0232427740cb4904085ec"}
 /**
  * F29 — Prioritised client questions (High / Medium / Low).
  * Sources:
@@ -6684,9 +7692,8 @@ export function generateQuestions({ vagueFlags = [], decisions = [], points = []
   return out.slice(0, 15).map((q, idx) => ({ ...q, id: `q${idx + 1}` }));
 }
 
-
 FILE: js/engine/replyIntegrator.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 9705, "sha256": "7963538fb283a37d66edfd61fefb9111ee16e0b5d7e54beab3e6725a665f43fd"}
 /**
  * Tier S #3 — Client Reply Integrator & Multi-Message Thread Tracker.
  * Closes the full freelancer workflow loop:
@@ -6720,6 +7727,9 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
     ? currentAnalysis.thread
     : [{ id: 'msg-1', index: 1, role: 'initial', label: 'Initial request', text: currentAnalysis.text }];
 
+  if (prevThread.some(m => m.role === 'reply' && m.text.trim() === replyRes.text.trim())) {
+    return { ok: false, error: 'duplicate-reply' };
+  }
   const replyNumber = prevThread.filter((m) => m.role === 'reply').length + 1;
   const msgIndex = prevThread.length + 1;
   const replyLabel = `Client reply #${replyNumber}`;
@@ -6968,9 +7978,8 @@ export function integrateClientReply(currentAnalysis, replyRaw) {
   };
 }
 
-
 FILE: js/engine/scopeCreep.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 6306, "sha256": "f02c1d79f209e4179668d989707b3bc44e832d43855a0d421dc9be6306d2c4d9"}
 /**
  * Tier S #1 — Scope-Creep & Follow-Up Delta Detector.
  * Compares a follow-up client message against the current agreed draft brief:
@@ -7140,9 +8149,8 @@ export function buildScopeCreepReply(delta, tone = 'chat') {
   ].join('\n');
 }
 
-
 FILE: js/engine/segment.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3425, "sha256": "f137efc55574314e3b72b1e8127a47d3d09271d6ad4034e6fca3ad169b8e25f0"}
 /**
  * Pipeline stage 2 — Segment.
  * Splits plain text, WhatsApp/Slack/DM chat logs, and email chains while keeping
@@ -7249,9 +8257,8 @@ function splitClauses(sent) {
   return out.length ? out : [sent];
 }
 
-
 FILE: js/engine/verify.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1722, "sha256": "87679868d2041a1191cebf8e134021c6e18262889bec1fcbf18de1fc3d9e12ab"}
 /**
  * Pipeline stage 5 — Verify (Improvement A, F13).
  * Every cited quote must be an exact substring of its source message at the
@@ -7301,9 +8308,8 @@ export function verifyDecisions(decisions, text) {
   });
 }
 
-
 FILE: js/main.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5901, "sha256": "7f72962768242349a3dc330cc302fdf954933a5a12927990d8ceb2cefef014a1"}
 /**
  * BriefReady — app bootstrap (Phase 1 + Phase 2 + S-Tier & Round-3 Suite).
  * Wires: paste → analyse → review (with Contradiction Radar) → edit →
@@ -7311,6 +8317,9 @@ FILE: js/main.js
  * Integrator, and Zero-Server Shareable URL Hash.
  * All processing stays in the browser (F38). No network calls anywhere.
  */
+import { mountHandoff, renderHandoff } from './ui/handoff.js';
+import { getTemplateById } from './data/templates.js';
+import { onDraftEdit } from './state.js';
 import { analyse } from './engine/pipeline.js';
 import { getState, subscribe, set, undo, pushHistory, historyLength } from './state.js';
 import { mountInputPane, setRaw, persistIfEnabled } from './ui/inputPane.js';
@@ -7330,6 +8339,9 @@ import { initA11y, focusSection, announce } from './ui/a11y.js';
 import { loadDraft } from './utils/storage.js';
 
 function renderAll(state) {
+  renderHandoff(state);
+  document.getElementById('template-select').value = state.templateId;
+  document.getElementById('template-desc').textContent = getTemplateById(state.templateId).description;
   renderOriginal(state);
   renderReview(state);
   renderConflicts(state);
@@ -7352,8 +8364,15 @@ function syncUndoButton() {
 
 function handleAnalyse(raw, opts = {}) {
   if (!raw || !raw.trim()) return;
+  if (raw.length > 30000) return showToast('Split the request into sections of 30,000 characters or fewer.');
   const templateId = opts.templateId || getState().templateId || 'general';
   const playbook = opts.playbook || getState().playbook;
+  const previous = getState().analysis;
+  if (previous?.text === raw && previous.templateId === templateId &&
+      JSON.stringify(previous.playbook) === JSON.stringify(playbook)) {
+    renderOriginal(getState());
+    return showToast('Already analysed. Your edits are unchanged.');
+  }
   const result = analyse(raw, { templateId, playbook });
   if (!result.ok) return;
   // F28 — snapshot the previous analysis so the whole run is undoable
@@ -7378,6 +8397,13 @@ function boot() {
       }
     },
   });
+  mountHandoff();
+  onDraftEdit(state => {
+    syncUndoButton();
+    renderHandoff(state);
+    persistIfEnabled();
+    if (['share', 'milestones', 'proof'].includes(state.powerTab)) renderPowerSuite(state);
+  });
   mountChecklistForm();
   mountFilterBar();
   mountToneSelect();
@@ -7399,6 +8425,7 @@ function boot() {
   // F28 — undo
   document.getElementById('btn-undo').addEventListener('click', () => {
     if (undo()) {
+      setRaw(getState().raw);
       persistIfEnabled();
       showToast('↩ Restored previous state.');
       announce('Previous state restored.');
@@ -7413,14 +8440,20 @@ function boot() {
   // F37 — restore an opt-in saved draft on load
   const draft = loadDraft();
   if (draft) {
-    setRaw(draft.raw);
-    set({
-      raw: draft.raw,
-      templateId: draft.analysis.templateId || 'general',
-      playbook: draft.analysis.playbook || getState().playbook,
-      analysis: draft.analysis,
-    });
-    showToast('Restored your auto-saved draft (auto-save is ON).');
+    try {
+      setRaw(draft.raw);
+      set({
+        raw: draft.raw,
+        templateId: draft.analysis.templateId || 'general',
+        playbook: draft.analysis.playbook || getState().playbook,
+        analysis: draft.analysis,
+      });
+      showToast('Restored your auto-saved draft (auto-save is ON).');
+    } catch {
+      setRaw('');
+      set({ analysis: null, raw: '', templateId: 'general', playbook: undefined });
+      showToast('Saved draft could not be opened. Clear saved data or start a new request.');
+    }
   }
 
   renderAll(getState());
@@ -7428,9 +8461,8 @@ function boot() {
 
 boot();
 
-
 FILE: js/state.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 9022, "sha256": "10ab7256e0ef9ec694d1d0404eb5c5a60727f78962712f0c548b0daaa89b16f4"}
 /**
  * Single source of truth + Phase 2 & S-Tier behaviours:
  *   F20 status filter · F26 reclassification ("Confirmed by user") ·
@@ -7458,6 +8490,15 @@ const initial = {
 
 let state = { ...initial };
 const subscribers = [];
+// Silent inline edits must update exports without replacing the focused input.
+const editListeners = new Set();
+export function onDraftEdit(fn) {
+  editListeners.add(fn);
+  return () => editListeners.delete(fn);
+}
+function edited() {
+  editListeners.forEach(fn => fn(state));
+}
 
 /* ---------------- store ---------------- */
 
@@ -7502,6 +8543,8 @@ export function undo() {
   state = {
     ...state,
     analysis: snap,
+    raw: snap.text,
+    templateId: snap.templateId || "general",
     playbook: snap.playbook || state.playbook,
     scopeDelta: null,
   };
@@ -7530,6 +8573,7 @@ export function updateBriefField(id, value) {
   } else {
     field.status = 'tbc';
   }
+  edited();
 }
 
 /* ---------------- checklist (F24/F25) ---------------- */
@@ -7540,6 +8584,7 @@ export function toggleChecklistItem(id) {
   if (!a) return;
   const item = a.checklist.find((c) => c.id === id);
   if (item) item.done = !item.done;
+  edited();
 }
 
 export function addChecklistItem(label) {
@@ -7553,6 +8598,7 @@ export function addChecklistItem(label) {
     done: false,
     source: 'user',
   });
+  edited();
 }
 
 export function removeChecklistItem(id) {
@@ -7561,6 +8607,7 @@ export function removeChecklistItem(id) {
   if (!a) return;
   const i = a.checklist.findIndex((c) => c.id === id);
   if (i >= 0) a.checklist.splice(i, 1);
+  edited();
 }
 
 /* ---------------- questions (F30) — edit pushes history on focus ---------------- */
@@ -7570,6 +8617,7 @@ export function editQuestion(id, text) {
   if (!a) return;
   const q = a.questions.find((x) => x.id === id);
   if (q) q.text = text;
+  edited();
 }
 
 export function moveQuestion(id, dir) {
@@ -7580,6 +8628,7 @@ export function moveQuestion(id, dir) {
   if (i < 0 || j < 0 || j >= a.questions.length) return;
   pushHistory();
   [a.questions[i], a.questions[j]] = [a.questions[j], a.questions[i]];
+  edited();
 }
 
 export function removeQuestion(id) {
@@ -7589,6 +8638,7 @@ export function removeQuestion(id) {
   if (i < 0) return;
   pushHistory();
   a.questions.splice(i, 1);
+  edited();
 }
 
 /* ---------------- Tier S #3 · Client Reply Integration (Undoable) ---------------- */
@@ -7598,7 +8648,7 @@ export function applyClientReply(replyRaw) {
   const res = integrateClientReply(state.analysis, replyRaw);
   if (!res.ok) return res;
   pushHistory();
-  set({ analysis: res.analysis });
+  set({ analysis: res.analysis, scopeDelta: null });
   return res;
 }
 
@@ -7618,6 +8668,7 @@ export function reclassifyPoint(id, newStatus) {
   if (p.status === 'unclear' && !p.reason) p.reason = 'Reclassified by user.';
   if (p.status === 'missing') p.reason = 'Reclassified by user: treated as not settled.';
   rebuildOutputs(a);
+  edited();
   return p;
 }
 
@@ -7631,6 +8682,7 @@ export function revertPoint(id) {
   p.status = p.origStatus;
   p.source = 'client';
   rebuildOutputs(a);
+  edited();
   return p;
 }
 
@@ -7704,9 +8756,8 @@ function rebuildOutputs(a) {
   ];
 }
 
-
 FILE: js/ui/a11y.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2185, "sha256": "4e5a9a5f4b8bfa7606ded77f9a572ca9a4bda3f155e8291e7bd8e83aa9ac37ba"}
 /**
  * F39 — Accessible keyboard navigation & announcements.
  * Focus management after actions, a persistent polite live region for
@@ -7766,9 +8817,8 @@ export function initA11y({ onAnalyseShortcut }) {
   });
 }
 
-
 FILE: js/ui/briefEditor.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3716, "sha256": "b086a632d782b6025c0c4d94e978cfe8300ee25a5b146bf5fdbe6a9cbc94c80d"}
 /**
  * F21 draft brief (confirmed only) · F22 To-be-confirmed placeholders ·
  * F23 inline editing (edits tagged "Edited by you", never overwritten by
@@ -7821,7 +8871,7 @@ export function renderBrief(state) {
 
     // F28 — one history snapshot per focus session (typing = one undo step)
     let snapshotted = false;
-    input.addEventListener('focus', () => {
+    input.addEventListener('input', () => {
       if (!snapshotted) {
         pushHistory();
         snapshotted = true;
@@ -7865,9 +8915,8 @@ export function rerenderBrief() {
   renderBrief(getState());
 }
 
-
 FILE: js/ui/clarityScore.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1155, "sha256": "e54e9ba42eb7f90fc54cfebb238a70bc10677f4e351fbf4beb5d876a6ac9b750"}
 /**
  * F19 — Brief Clarity Score UI controller.
  * Displays the heuristic readiness percentage alongside its exact transparent
@@ -7904,9 +8953,8 @@ export function renderClarityScore(state) {
   }
 }
 
-
 FILE: js/ui/conflictsPanel.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2364, "sha256": "31f091a55392a7c523e784b4627dda162d1fc8289f22f520ca7083495e1cec3c"}
 /**
  * Round 3 Module #1 — Contradiction & Conflict Radar UI.
  * Renders conflict cards with BOTH verified quotes clickable to locate in
@@ -7977,9 +9025,8 @@ export function renderConflicts(state) {
   }
 }
 
-
 FILE: js/ui/copyExport.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3670, "sha256": "9b4334fdc41b4cf6dea3acba2c9378a567b759a60f82a760b3646cf54c6f191b"}
 /**
  * F31 copy questions · F32 copy full brief · F33 tone-aware output ·
  * F34 visible confirmation · F35 download .md/.txt · F36 print.
@@ -8076,9 +9123,8 @@ export function buildBriefMarkdown(a, tone = 'chat') {
   return out.join('\n');
 }
 
-
 FILE: js/ui/deliverables.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2659, "sha256": "1b238539af88a123c64dcd18053539fca13cc043208479d21ff2cd41c0c276d7"}
 /**
  * F24 — Deliverables checklist generator (confirmed deliverables → checkable items).
  * F25 — Add / remove checklist items (user additions are tagged as yours).
@@ -8156,17 +9202,60 @@ export function mountChecklistForm() {
   });
 }
 
+FILE: js/ui/handoff.js
+{"encoding": "utf-8", "length": 1533, "sha256": "ff3a3a5afc30886a916ebffbdc00ddf3ff89a2ec22110c2a184ee0261db4d175"}
+import { handoff } from '../engine/handoff.js';
+import { el } from '../utils/dom.js';
+import { downloadFile } from '../utils/download.js';
+import { copyText } from '../utils/clipboard.js';
+import { showToast } from './toast.js';
+
+let current;
+export function renderHandoff({ analysis }) {
+  const panel = el('handoff');
+  panel.hidden = !analysis;
+  if (current !== analysis) {
+    el('mask').checked = true;
+    el('include-fields').checked = false;
+    panel.open = false;
+    current = analysis;
+  }
+  if (!analysis) {
+    el('preview').value = '';
+    return;
+  }
+  const result = handoff(analysis, {
+    mask: el('mask').checked, includeFields: el('include-fields').checked,
+  });
+  el('preview').value = result.text;
+  el('agenda-count').textContent = result.total + ' open · ' + result.mandatory + ' mandatory · ' + result.conflicts + ' conflicts';
+  el('agenda-note').textContent = 'Showing ' + result.shown + ' of ' + result.total +
+    ' open questions. Mandatory first, then highest priority.';
+}
+
+export function mountHandoff() {
+  const preview = el('preview');
+  el('handoff').addEventListener('change', () => renderHandoff({ analysis: current }));
+  el('copy-preview').onclick = async () => {
+    const ok = await copyText(preview.value);
+    if (!ok) preview.select();
+    showToast(ok ? 'Preview copied.' : 'Press Ctrl/Cmd+C to copy the selection.');
+  };
+  el('download-preview').onclick = () => {
+    if (!downloadFile('client-review.txt', preview.value)) showToast('Download failed. Try Copy preview.');
+  };
+}
 
 FILE: js/ui/inputPane.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5866, "sha256": "a0132866e64f94bf140263ffd72c951506603ed78df75ae4c1b8a6410519b0ba"}
 /**
  * F1 single-paste box · F3 sample presets · F4 word/character counter ·
  * F5 clear & reset (undoable) · F37 opt-in auto-save settings.
  */
 import { el } from '../utils/dom.js';
 import { SAMPLES } from '../data/samples.js';
-import { getState, resetAll, set, pushHistory } from '../state.js';
-import { isEnabled, setEnabled, saveDraft, clearAll } from '../utils/storage.js';
+import { getState, resetAll } from '../state.js';
+import { isEnabled, setEnabled, saveDraft, clearAll, discardDraft } from '../utils/storage.js';
 import { showToast } from './toast.js';
 import { decodeEmlForAnalysis } from '../engine/intake.js';
 
@@ -8224,12 +9313,13 @@ export function mountInputPane({ analyse }) {
         showToast('That file is empty or has no readable text body.');
         return;
       }
+      if (contents.length > 30000) return showToast('Split the request into sections of 30,000 characters or fewer.');
       ta.value = contents;
       update();
       if (fileNote) fileNote.textContent = extension === 'eml'
         ? `Loaded ${name} — email MIME was decoded locally; citations point into this readable text.`
         : `Loaded ${name} — review the text, then analyse.`;
-      if (onAnalyse) onAnalyse(contents);
+      if (onAnalyse) onAnalyse(ta.value);
     } catch {
       showToast('Could not read that file. Try UTF-8 plain text or paste the message.');
     } finally {
@@ -8262,11 +9352,12 @@ export function mountInputPane({ analyse }) {
   // F5 — clear & reset (snapshots first, so Undo can bring everything back)
   el('btn-clear').addEventListener('click', () => {
     const s = getState();
-    if (!s.raw && !s.analysis) return;
+    if (!ta.value && !s.analysis) return;
     const ok = window.confirm('Clear the workspace? Your original text, review and brief will be removed.\n\nTip: the Undo button can restore it.');
     if (!ok) return;
-    pushHistory();
     resetAll();
+    discardDraft();
+    fileNote.textContent = "";
     ta.value = '';
     update();
     showToast('Workspace cleared — press ↩ Undo to restore.');
@@ -8287,9 +9378,9 @@ export function mountInputPane({ analyse }) {
   toggle.checked = isEnabled();
   toggle.addEventListener('change', () => {
     const on = setEnabled(toggle.checked);
+    toggle.checked = on;
     if (on) {
-      const s = getState();
-      if (s.analysis) saveDraft({ raw: s.raw, analysis: s.analysis });
+      if (!persistIfEnabled()) return;
       showToast('Auto-save ON — draft stays in this browser only.');
     } else {
       showToast('Auto-save OFF.');
@@ -8320,12 +9411,15 @@ export function setRaw(value) {
 export function persistIfEnabled() {
   if (!isEnabled()) return;
   const s = getState();
-  if (s.analysis) saveDraft({ raw: s.raw, analysis: s.analysis });
+  if (s.analysis && !saveDraft({ raw: s.raw, analysis: s.analysis })) {
+    showToast('Could not save this draft. Download a copy before closing.');
+    return false;
+  }
+  return true;
 }
 
-
 FILE: js/ui/missingChecklist.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2484, "sha256": "efee2fbe00526aaaeefda30b053b2134d8ab8399d6646c51ed532f5816b1bd15"}
 /**
  * F17 missing-decision checklist · F14 — BOTH confirmed and unclear decision
  * citations are clickable and locate the exact phrase in the client's message.
@@ -8384,9 +9478,8 @@ export function renderDecisions(state) {
   }
 }
 
-
 FILE: js/ui/originalView.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 7356, "sha256": "55c5803f660469cff98bf68c9bc1a1cd71f177e1d350e25b055127acc4953505"}
 /**
  * F2 side-by-side original view · F6 inline phrase highlighting ·
  * F14 click-to-locate: every mark carries its exact offsets (and message index
@@ -8573,9 +9666,8 @@ export function locateInOriginal(start, end, replyIndex = 0) {
   return true;
 }
 
-
 FILE: js/ui/powerSuite.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 43073, "sha256": "ed336c0253058dbbba0d4d593d7b578d4b21395c4943fcad4f28a6eb36a4d2a5"}
 /**
  * Tier S Power Suite UI (`#pane-power`) + Shared Read-Only Brief Banner:
  *   Tab 1 (`proof`) — Live Citation Substring Verifier + 29-Check Engine Benchmark Suite
@@ -8652,6 +9744,7 @@ export function mountPowerSuite({ onPersist, onPlaybookChange }) {
       }
       switchPowerTab('share');
       const hash = await encodeBriefHash(s.analysis);
+      if (!hash) return showToast('Brief too large to share. Download the full text instead.');
       const url = buildFullShareUrl(hash);
       const ok = await copyText(url);
       const pane = el('pane-power');
@@ -8663,7 +9756,13 @@ export function mountPowerSuite({ onPersist, onPlaybookChange }) {
   // Check URL hash on boot and on hashchange for shared read-only brief links
   const checkIncomingHash = async () => {
     if (!window.location.hash || !window.location.hash.startsWith('#brief=')) return;
-    const shared = await decodeBriefHash(window.location.hash);
+    const hash = window.location.hash;
+    const shared = await decodeBriefHash(hash);
+    if (hash !== window.location.hash) return;
+    if (!shared) {
+      set({ sharedBrief: null });
+      showToast('Invalid or oversized share link. Ask for the text export.');
+    }
     if (shared) {
       set({ sharedBrief: shared });
       showToast('Opened shared read-only draft brief from URL fragment.');
@@ -8698,7 +9797,13 @@ function buildFullShareUrl(hash) {
   return `${base}${hash}`;
 }
 
+let activeAnalysis;
 export function renderPowerSuite(state) {
+  if (activeAnalysis !== state.analysis) {
+    activeAnalysis = state.analysis;
+    followUpDraft = replyDraft = changeOrderDraft = '';
+    lastReplySummary = null;
+  }
   renderSharedBanner(state);
   const host = el('power-panel');
   if (!host) return;
@@ -8823,6 +9928,7 @@ function renderScopeTab(host, state) {
       showToast('Paste a follow-up message (or load the sample) first.');
       return;
     }
+    if (ta.value.length > 30000) return showToast('Split this follow-up into shorter messages (30,000 character limit).');
     const delta = detectScopeCreep(state.analysis, ta.value);
     set({ scopeDelta: delta });
     showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${(delta.removedItems || []).length} removed · ${delta.scopeShifts.length} shifts found.`);
@@ -8967,12 +10073,14 @@ function renderReplyTab(host, state) {
   host.appendChild(ta);
 
   const integrateNow = (rawText) => {
+    if (rawText.length > 30000) return showToast('Split this reply into shorter messages (30,000 character limit).');
     const res = applyClientReply(rawText);
     if (!res.ok) {
-      showToast('Paste a non-empty client reply first.');
+      showToast(res.error === 'duplicate-reply' ? 'This reply is already in the thread.' : 'Paste a non-empty client reply first.');
       return;
     }
     lastReplySummary = res.summary;
+    renderPowerSuite(getState());
     replyDraft = '';
     if (mountPowerSuite.onPersist) mountPowerSuite.onPersist();
     showToast(
@@ -9044,7 +10152,7 @@ function renderShareTab(host, state) {
   urlInput.className = 'share-url-box';
   urlInput.setAttribute('aria-label', 'Shareable read-only brief URL');
   const syncFallbackHash = encodeBriefHashSync(state.analysis);
-  urlInput.value = buildFullShareUrl(syncFallbackHash);
+  urlInput.value = syncFallbackHash ? buildFullShareUrl(syncFallbackHash) : '';
   host.appendChild(urlInput);
 
   const sizeInfo = h('p', 'mono-tag', `Compressing payload…`);
@@ -9052,18 +10160,25 @@ function renderShareTab(host, state) {
 
   // Upgrade to deflate-compressed z1 hash asynchronously
   encodeBriefHash(state.analysis).then((compressedHash) => {
-    if (!compressedHash) return;
+    if (!compressedHash) {
+      sizeInfo.textContent = 'This draft exceeds link limits. Download the full brief instead.';
+      actions.hidden = true;
+      urlInput.hidden = true;
+      return;
+    }
     urlInput.value = buildFullShareUrl(compressedHash);
     sizeInfo.textContent = `Fragment size: ${compressedHash.length} chars (${compressedHash.startsWith('#brief=z1.') ? 'deflate-raw compressed' : 'base64url'}) · 0 bytes sent to server.`;
   });
 
   const actions = h('div', 'copy-row');
   actions.appendChild(btn('🔗 Copy shareable link', 'btn btn-primary btn-small', async () => {
+    if (!urlInput.value) return showToast('Wait for link generation.');
     const ok = await copyText(urlInput.value);
     showToast(ok ? '✓ Shareable brief link copied!' : 'Select the URL box above and copy.');
   }));
   actions.appendChild(btn('👁 Preview read-only client view', 'btn btn-small', async () => {
     const hash = await encodeBriefHash(state.analysis);
+    if (!hash) return showToast('Use the full text download for this draft.');
     window.history.replaceState(null, '', hash);
     const decoded = await decodeBriefHash(hash);
     if (decoded) {
@@ -9105,7 +10220,7 @@ function renderSharedBanner(state) {
   top.appendChild(right);
   banner.appendChild(top);
 
-  banner.appendChild(h('p', 'settings-hint', 'Decoded locally in your browser from the URL #hash fragment — no server stored or saw this brief.'));
+  banner.appendChild(h('p', 'settings-hint', 'This snapshot was supplied by the link creator. Anyone can change a link. Confirm important details with the sender.'));
 
   const grid = h('div', 'shared-grid');
   const fieldsCol = h('div', 'proof-box');
@@ -9510,9 +10625,8 @@ function applyStudioPlaybook(playbook) {
   else set({ playbook });
 }
 
-
 FILE: js/ui/questionsPanel.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4059, "sha256": "a5e2cc87538dec722d43636da2a22e0153253d03739c036b01b05bb2e28a6a7b"}
 /**
  * F29 prioritised questions · F30 edit / reorder / delete ·
  * F33 tone selector (applies to copy & download) ·
@@ -9562,7 +10676,7 @@ export function renderQuestions(state) {
     input.value = q.text;
     input.setAttribute('aria-label', `Edit question ${q.text.slice(0, 40)}`);
     let snapshotted = false;
-    input.addEventListener('focus', () => {
+    input.addEventListener('input', () => {
       if (!snapshotted) {
         pushHistory();
         snapshotted = true;
@@ -9570,7 +10684,6 @@ export function renderQuestions(state) {
     });
     input.addEventListener('blur', () => {
       snapshotted = false;
-      renderQuestions(getState());
     });
     input.addEventListener('input', () => editQuestion(q.id, input.value));
     li.appendChild(input);
@@ -9625,9 +10738,8 @@ export function mountToneSelect() {
   });
 }
 
-
 FILE: js/ui/reviewList.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 6806, "sha256": "d4fc975b1dd21384772885c6717509f4a548d31593d46e5951ea84e976692124"}
 /**
  * F12 three-status labelling with cited phrases · F14 clickable citations ·
  * F19 clarity score display (delegated to clarityScore.js) · F20 filter by status ·
@@ -9793,9 +10905,8 @@ export function mountFilterBar() {
   });
 }
 
-
 FILE: js/ui/templatePicker.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1159, "sha256": "265fefd9f1c92cc3aabf5879615380f34606adf11730ca4902331725e0dcb715"}
 /**
  * Round 3 Module #2 — Project-Type Brief Templates UI.
  * Lets the user choose a project lens (General / Website / App / Branding / Content).
@@ -9834,9 +10945,8 @@ export function mountTemplatePicker({ onTemplateChange }) {
   });
 }
 
-
 FILE: js/ui/toast.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 727, "sha256": "ae7902f6a6638ae4e87c3c991510b549b8f411efedf2d7a18112cfa889acfcfd"}
 /**
  * F34 — Visible copy confirmation.
  * A single polite live region (role="status", aria-live="polite") so screen
@@ -9862,9 +10972,8 @@ export function showToast(message) {
   }, 2400);
 }
 
-
 FILE: js/ui/vagueTerms.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2005, "sha256": "595ccf7580f9c25b390d9fdfeeb0892887a4247b6a65afd957915ebc9581871d"}
 /**
  * F15 vague-term flagging · F16 why-it-matters explanations ·
  * F14 — flagged terms locate their first occurrence in the original.
@@ -9923,9 +11032,8 @@ export function renderVague(state) {
   }
 }
 
-
 FILE: js/utils/clipboard.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 868, "sha256": "5343081c5b93cc7880704aa7034474e9ae95811ddac2c0e1d1fe6ffeb6ef2129"}
 /**
  * F31 / F32 — One-click copy helpers.
  * Uses the async Clipboard API when available (secure contexts: https / localhost),
@@ -9957,9 +11065,8 @@ export async function copyText(text) {
   }
 }
 
-
 FILE: js/utils/dom.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1506, "sha256": "33788a2688aabfae98e646267ef67002f6443265f5d03dd55242d497b43a839e"}
 /**
  * DOM helpers. Security (F38): pasted client text is ALWAYS treated as plain
  * text — anything inserted as HTML goes through escapeHtml() first.
@@ -10016,9 +11123,8 @@ export function statusBadge(status) {
   return span(conf.cls, conf.text);
 }
 
-
 FILE: js/utils/download.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1808, "sha256": "57978660a6570d49966e802d712eb981a375dabc950a35976399ee8450c450db"}
 /**
  * F35 — Client-side file download (.txt / .md).
  * Blob + object URL — no server, no network.
@@ -10076,9 +11182,8 @@ export function buildBriefPlainText(a) {
   return out.join('\n');
 }
 
-
 FILE: js/utils/shareHash.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 6870, "sha256": "47789a404d6d848452ceea01bc221ab0f4057874e09bd4b23aa9504d0ec8bcf3"}
 /**
  * Tier S #4 — Zero-Server Shareable Brief Link (URL #hash fragment).
  * Encodes a clean, read-only snapshot of the draft brief into `#brief=...`.
@@ -10142,6 +11247,19 @@ export function buildSharePayload(analysis) {
   };
 }
 
+// Decline oversized exports instead of silently truncating their contents.
+function fits(p) {
+  return p.fields.length <= 12 && p.checklist.length <= 40 && p.questions.length <= 20
+    && p.fields.every(f => !f.value || f.value.length <= 2000)
+    && p.checklist.every(c => c.label.length <= 200)
+    && p.questions.every(q => q.text.length <= 300 && (!q.answerQuote || q.answerQuote.length <= 300));
+}
+
+function fragment(version, bytes) {
+  const token = bytesToBase64Url(bytes);
+  return token.length <= 32000 ? '#brief=' + version + '.' + token : '';
+}
+
 function validatePayload(obj) {
   if (!obj || typeof obj !== 'object' || obj.v !== 1) return null;
   if (!Array.isArray(obj.fields) || !Array.isArray(obj.checklist) || !Array.isArray(obj.questions)) {
@@ -10177,9 +11295,9 @@ function validatePayload(obj) {
 /** Synchronous pure-JS UTF-8 Base64URL encoding (`#brief=u1.<token>`). */
 export function encodeBriefHashSync(analysis) {
   const payload = buildSharePayload(analysis);
-  if (!payload) return '';
+  if (!payload || !fits(payload)) return '';
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
-  return `#brief=u1.${bytesToBase64Url(bytes)}`;
+  return fragment('u1', bytes);
 }
 
 export function decodeBriefHashSync(hashStr) {
@@ -10199,9 +11317,10 @@ export function decodeBriefHashSync(hashStr) {
 /** Compressed URL hash (`#brief=z1.<deflate-base64url>`) with sync fallback. */
 export async function encodeBriefHash(analysis) {
   const payload = buildSharePayload(analysis);
-  if (!payload) return '';
+  if (!payload || !fits(payload)) return '';
   const rawBytes = new TextEncoder().encode(JSON.stringify(payload));
 
+  if (rawBytes.length > 262144) return '';
   if (typeof CompressionStream === 'function') {
     try {
       const cs = new CompressionStream('deflate-raw');
@@ -10209,12 +11328,12 @@ export async function encodeBriefHash(analysis) {
       writer.write(rawBytes);
       writer.close();
       const buf = await new Response(cs.readable).arrayBuffer();
-      return `#brief=z1.${bytesToBase64Url(new Uint8Array(buf))}`;
+      return fragment('z1', new Uint8Array(buf));
     } catch {
-      return `#brief=u1.${bytesToBase64Url(rawBytes)}`;
+      return fragment('u1', rawBytes);
     }
   }
-  return `#brief=u1.${bytesToBase64Url(rawBytes)}`;
+  return fragment('u1', rawBytes);
 }
 
 export async function decodeBriefHash(hashStr) {
@@ -10229,20 +11348,29 @@ export async function decodeBriefHash(hashStr) {
     if (!token || token.length > 32000) return null;
     const compressed = base64UrlToBytes(token);
     const ds = new DecompressionStream('deflate-raw');
-    const writer = ds.writable.getWriter();
-    writer.write(compressed);
-    writer.close();
-    const buf = await new Response(ds.readable).arrayBuffer();
-    const json = new TextDecoder().decode(new Uint8Array(buf));
+    const reader = new Blob([compressed]).stream().pipeThrough(ds).getReader();
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    let size = 0;
+    let json = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 262144) {
+        await reader.cancel();
+        return null;
+      }
+      json += decoder.decode(value, { stream: true });
+    }
+    json += decoder.decode();
     return validatePayload(JSON.parse(json));
   } catch {
     return null;
   }
 }
 
-
 FILE: js/utils/storage.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2113, "sha256": "471ed38b228b40dc9dcb3ede4b507a7945ef75628aa306ac988c28e30563ae72"}
 /**
  * F37 — Local auto-save, strictly OPT-IN (off by default for privacy).
  * This is the ONLY module in the app allowed to touch browser storage —
@@ -10280,8 +11408,9 @@ export function isEnabled() {
   return safeGet(KEY_ENABLED) === '1';
 }
 
-/** Turning it on stores the current draft immediately; turning it off keeps data until Clear. */
+/** Turning it on stores the current draft immediately; turning it off removes the saved copy. */
 export function setEnabled(on) {
+  if (!on) discardDraft();
   safeSet(KEY_ENABLED, on ? '1' : '0');
   return isEnabled();
 }
@@ -10296,12 +11425,20 @@ export function saveDraft(draft) {
   }
 }
 
+export function discardDraft() { safeRemove(KEY_DRAFT); }
+
 export function loadDraft() {
+  if (!isEnabled()) return null;
   const raw = safeGet(KEY_DRAFT);
   if (!raw) return null;
   try {
     const draft = JSON.parse(raw);
-    return draft && typeof draft.raw === 'string' && draft.analysis ? draft : null;
+    const a = draft?.analysis;
+    if (!a?.ok || typeof draft.raw !== 'string' || draft.raw !== a.text) return null;
+    const lists = [a.points, a.decisions, a.vagueFlags, a.contradictions, a.questions,
+      a.thread, a.checklist, a.brief?.fields];
+    if (!lists.every(list => Array.isArray(list) && list.every(x => x && typeof x === 'object'))) return null;
+    return draft;
   } catch {
     return null;
   }
@@ -10313,9 +11450,8 @@ export function clearAll() {
   safeRemove(KEY_ENABLED);
 }
 
-
 FILE: package.json
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 373, "sha256": "2aa6e6c4997617ebbb2858eb18e2902abb5755214697d512b573c70a7ba3018c"}
 {
   "name": "briefready",
   "version": "1.0.0",
@@ -10329,9 +11465,8 @@ FILE: package.json
   "license": "MIT"
 }
 
-
 FILE: tests/a11y.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5075, "sha256": "84a6467b73402d0cbd8af35105bd461bd3edc404cbd945fcd13753476c5d8968"}
 /**
  * F39 — Automated WCAG 2.1 Level AA Colour Contrast, DOM Wiring & Citation Coverage Audit.
  *   - Parses css/base.css tokens directly and asserts >= 4.5:1 normal-text contrast
@@ -10458,9 +11593,94 @@ for (const sample of SAMPLES) {
   });
 }
 
+FILE: tests/browser_smoke.py
+{"encoding": "utf-8", "length": 3988, "sha256": "bcdf47ec1c336fb9858f68bfb36cddacb74355b49366c4855b82f1013281a754"}
+"""Optional Chromium test. Serve the project on localhost:8080 first."""
+import json, os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or None)
+    page = browser.new_page(viewport={'width': 1366, 'height': 900})
+    page.set_default_timeout(10000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('dialog', lambda dialog: dialog.accept())
+    page.goto(os.getenv('APP_URL', 'http://localhost:8080/'))
+    loc = page.locator
+    click = page.click
+    def button(text):
+        page.get_by_role('button', name=text).first.click()
+    assert loc('#btn-analyse').is_disabled()
+    loc('#request-input').fill('Client: Need a logo, a business card and a brochure.\nPriya (freelancer): I will build 5 pages for 60k')
+    loc('#request-input').press('Control+Enter')
+    assert 'business card' in loc('#deliverables-list').inner_text()
+    assert '60k' not in loc('#review-list').inner_text()
+    assert page.evaluate('localStorage.length') == 0
+    click('#autosave-toggle')
+    loc('.brief-input').first.fill('Contact a@example.org')
+    click('#handoff summary')
+    click('#include-fields')
+    assert '[email]' in loc('#preview').input_value()
+    with page.expect_download() as dl:
+        click('#download-preview')
+    assert dl.value.path().read_text() == loc('#preview').input_value()
+    loc('#deliverables-list input').first.press("Space")
+    page.reload()
+    assert loc('#deliverables-list input').first.is_checked()
+    assert loc('.brief-input').first.input_value() == 'Contact a@example.org'
+    click('#btn-clear')
+    assert loc('#handoff').is_hidden()
+    click('#btn-undo')
+    assert 'Priya' in loc('#request-input').input_value()
+    click('#autosave-toggle')
+    page.reload()
+    assert loc('#btn-analyse').is_disabled()
+    loc('#intake-dropzone').evaluate("""el => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File(['From: Client <client@example.org>\\nSubject: Design\\n\\nNeed a logo.\\n> Need 900 pages.'], 'mail.eml'));
+        el.dispatchEvent(new DragEvent('drop', {bubbles:true,dataTransfer}));
+    }""")
+    loc('#handoff').wait_for()
+    assert '900' not in loc('#review-list').inner_text()
+    assert 'logo' in loc('#deliverables-list').inner_text().lower()
+    click('#tab-btn-reply')
+    for i in range(2):
+        loc('#client-reply-input').fill('Budget is 50k INR.')
+        button('Integrate client reply')
+        assert 'Message thread (2)' in loc('#power-panel').inner_text()
+    click('#tab-btn-scope')
+    button('Load sample follow-up')
+    button('Create change-request')
+    assert 'Handover' in loc('#power-panel').inner_text()
+    with page.expect_download() as dl:
+        button('Download sign-off')
+    assert 'Handover' in dl.value.path().read_text()
+    click('#tab-btn-playbook')
+    file = loc('#power-panel input[type=file]')
+    data = dict(schemaVersion=1, name='Studio', redFlagWords=[], mandatoryQuestions=['Who owns final approval?'])
+    file.set_input_files(dict(name='studio.json', mimeType='application/json', buffer=json.dumps(data).encode()))
+    page.wait_for_function("document.querySelector('#preview').value.includes('Who owns final approval?')")
+    with page.expect_download() as dl:
+        button('Export .json')
+    assert json.loads(dl.value.path().read_text())['name'] == 'Studio'
+    click('#tab-btn-share')
+    button('Preview read-only')
+    loc('#shared-brief-banner').wait_for()
+    button('Close shared view')
+    click('#tab-btn-proof')
+    button('Run Full')
+    assert '29' in loc('#power-panel').inner_text()
+    page.set_viewport_size({'width':390, 'height':844})
+    click('#handoff summary')
+    loc('#handoff').scroll_into_view_if_needed()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+    print('Chromium journeys passed')
+    browser.close()
 
 FILE: tests/citations.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2017, "sha256": "2665d06c3e0d1c7aad21e5b0d5ee27413181a97f242a829c8a13433d3694f8fb"}
 /**
  * Improvement A — Verified citations.
  * 100% of cited quotes on all test samples must be exact substrings of the
@@ -10515,9 +11735,8 @@ for (const { id, text } of fixtures) {
   });
 }
 
-
 FILE: tests/contradictionsAndTemplates.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 20910, "sha256": "2e285ca748bc8dfc8013e3930c27d95bfbefcbfa6e769023c5c16a8309435cbd"}
 /**
  * Round 3 Modules #1 & #2 + Official Prompt Regression Tests:
  *   - Contradiction & Conflict Radar (dual verified quotes + guardrail holdback + zero milestone false positives)
@@ -10926,8 +12145,9 @@ test('Round 3: speaker-split WhatsApp/DM chat logs isolate client turns, ignore 
 });
 
 
+
 FILE: tests/extractors.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 5501, "sha256": "5d801ebd17f9eeebda1e7b541e5b2aab2c9d2282c6bb159a737467ee4eb01e6c"}
 /**
  * Extractor behaviour on the sample set (F7–F11, F15, F17).
  * Spot-checks per sample + deterministic repeat-run guarantee.
@@ -11044,9 +12264,8 @@ test('questions: prioritised, deduplicated, capped at 15', () => {
   }
 });
 
-
 FILE: tests/fixtures/requests.json
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3262, "sha256": "cddc6eb8b0565b295b03e73221f54320c903eb8ea489c3a67ef4ae67c3a72afb"}
 {
   "description": "At least 15 varied sample requests per the Round 1 testing plan: very vague, detailed, contradictory, very short, very long, mixed concerns.",
   "requests": [
@@ -11128,9 +12347,8 @@ FILE: tests/fixtures/requests.json
   ]
 }
 
-
 FILE: tests/guardrail.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 3103, "sha256": "db2d7417749b66e7d60c7172914289019e038f0db5311defad2e9b0e337a67c7"}
 /**
  * Improvement C + F18 — No-assumption guardrail.
  * The brief must be built ONLY from verified Confirmed items:
@@ -11201,9 +12419,83 @@ test('every dictionary entry has a reason and a question (Improvement B)', () =>
   }
 });
 
+FILE: tests/handoff.test.js
+{"encoding": "utf-8", "length": 3634, "sha256": "4e03de71636fdbb2bb3423f572f0017ed28d97d4562ec59f9eae8ed3ba11700b"}
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { deflateRawSync } from 'node:zlib';
+import { agenda, handoff, maskContacts } from '../js/engine/handoff.js';
+import { analyse } from '../js/engine/pipeline.js';
+import { integrateClientReply } from '../js/engine/replyIntegrator.js';
+import { decodeBriefHash, encodeBriefHash } from '../js/utils/shareHash.js';
+import { set, getState, resetAll, undo, historyLength } from '../js/state.js';
+import { loadDraft, setEnabled, saveDraft } from '../js/utils/storage.js';
+
+test('agenda ranks required questions first and preserves ties without duplicates', () => {
+  const q = [{ text: 'A', priority: 'low' }, { text: ' B ', priority: 'high' },
+    { text: 'C', mandatory: true }, { text: 'D', answered: true }, { text: 'b' }, { text: ' ' }];
+  assert.deepEqual(agenda(q), [q[2], q[1], q[0]]);
+});
+test('agenda keeps every mandatory prompt even above three', () => {
+  const a = analyse('Need a website.');
+  a.questions = Array.from({ length: 5 }, (_, i) => ({ text: 'Q' + i, mandatory: true }));
+  assert.equal(handoff(a).shown, 5);
+});
+test('handoff masks contact values only in preview and distinguishes author edits', () => {
+  const a = analyse('Need a website.');
+  Object.assign(a.brief.fields[0], { edited: true, status: 'confirmed', value: 'a@example.org +91 98765 43210' });
+  const before = structuredClone(a);
+  const { text } = handoff(a, { includeFields: true });
+  assert.match(text, /author edit.*\[email\] \[phone\]/);
+  assert.doesNotMatch(text, /example.org|98765/);
+  assert.deepEqual(a, before);
+  assert.match(handoff(a, { includeFields: true, mask: false }).text, /a@example.org/);
+  assert.equal(maskContacts('50k INR, 1.5 lakh'), '50k INR, 1.5 lakh');
+});
+test('no open questions does not claim approval', () => {
+  assert.match(handoff({ questions: [], contradictions: [] }).text, /review the draft/);
+});
+test('duplicate reply is rejected without adding another message', () => {
+  const a = integrateClientReply(analyse('Need a website.'), 'Budget 50k INR.').analysis;
+  assert.equal(integrateClientReply(a, ' Budget 50k INR. ').error, 'duplicate-reply');
+  assert.equal(a.thread.length, 2);
+});
+test('reset is one undo and restores input and template', () => {
+  const a = analyse('Need a website.', { templateId: 'website' });
+  set({ analysis: a, raw: a.text });
+  resetAll();
+  assert.equal(historyLength(), 1);
+  assert.ok(undo());
+  assert.equal(getState().raw, a.text);
+  assert.equal(getState().templateId, a.templateId);
+});
+test('auto-save off removes the copy and malformed data is ignored', () => {
+  const map = new Map();
+  globalThis.window = { localStorage: { getItem: k => map.get(k), setItem: (k,v) => map.set(k,v), removeItem: k => map.delete(k) } };
+  try {
+    setEnabled(true);
+    saveDraft({ raw: 'hi', analysis: { ok: true, text: 'hi' } });
+    assert.equal(loadDraft(), null);
+    saveDraft({ raw: 'hi', analysis: analyse('hi') });
+    assert.equal(loadDraft().raw, 'hi');
+    setEnabled(false);
+    setEnabled(true);
+    assert.equal(loadDraft(), null);
+  } finally { delete globalThis.window; }
+});
+test('oversize share fields are not silently truncated', async () => {
+  const a = analyse('Need a logo.');
+  a.brief.fields[0].value = 'a'.repeat(2001);
+  assert.equal(await encodeBriefHash(a), '');
+});
+test('compressed share expansion is bounded', async () => {
+  const data = { v: 1, fields: [], questions: [], checklist: [], padding: 'x'.repeat(300000) };
+  const token = deflateRawSync(JSON.stringify(data)).toString('base64url');
+  assert.equal(await decodeBriefHash('#brief=z1.' + token), null);
+});
 
 FILE: tests/privacy.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2335, "sha256": "e45cd29be08011d7de00b7a277a20e1236138ccfd14a99ec2c8a021c20347b11"}
 /**
  * F38 — Privacy-first local mode, enforced by test.
  * Scans all shipped JS + index.html for network calls, external URLs,
@@ -11267,9 +12559,8 @@ test('privacy: browser storage only inside the opt-in storage module', () => {
   assert.deepEqual(offenders, [], `storage used outside opt-in module:\n${offenders.join('\n')}`);
 });
 
-
 FILE: tests/reclassify.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 4144, "sha256": "7081e0885f6930cdcbbc9104ac87677acbe26a26cfde568d2cfe6acafb95f6b3"}
 /**
  * F26 + F28 — Reclassification and undo behaviour (Improvement C).
  * User changes stay distinct from client-confirmed content, rebuilds keep the
@@ -11375,9 +12666,8 @@ test('undo returns false when history is empty', () => {
   assert.equal(undo(), false);
 });
 
-
 FILE: tests/reviewFixes.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 10304, "sha256": "313e5080c7a55322284f88012ed8eaf17c9572db852ee715286a9553d7105422"}
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyse } from '../js/engine/pipeline.js';
@@ -11560,9 +12850,8 @@ test('the WhatsApp / Hinglish preset still produces confirmed scope', async () =
   assert.ok(confirmed(sample.text).includes('3 logos'));
 });
 
-
 FILE: tests/round3.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 19477, "sha256": "9c32f88d5dd9d6de504277ec57f431f53e2e0c252de3e253f463465cc5f1ab0d"}
 /** Round 3 regression suite: intake, milestone/change-order pack, Hinglish, and Studio Playbooks. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11954,9 +13243,8 @@ test('Change-order addendum: one-click content contains verified delta quotes an
   assert.match(buildChangeOrderAddendum(userPromoted, deltaAgainstUserEdit).text, /No verified client-confirmed deliverable/);
 });
 
-
 FILE: tests/sTierModules.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 7102, "sha256": "d1fbf23050ed5969fead83ffdabe99abeea0301b63112ea036715c20968940d0"}
 /**
  * S-Tier Differentiator Modules Test Suite:
  *   1. Scope-Creep Detector (js/engine/scopeCreep.js)
@@ -12103,9 +13391,8 @@ test('Zero-Server Shareable URL Hash: both compressed (z1) and sync (u1) codecs 
   assert.equal(decodeBriefHashSync('#other=123'), null);
 });
 
-
 FILE: tests/tones.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 1614, "sha256": "11e311f8943384325b32f415afad875dfea1a4d5d9e52b6343621171771163e0"}
 /**
  * F33 — Client reply tone selector templates.
  */
@@ -12147,9 +13434,8 @@ test('unknown or empty tone falls back safely', () => {
   assert.ok(renderQuestionsText([], 'email').includes('[Client name]'));
 });
 
-
 FILE: tests/vagueTerms.test.js
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 2050, "sha256": "1452bee4229274c9240308a60ed672fed396d5a2ee0e7ca546961c77996b828e"}
 /**
  * Improvement B — Vague-term dictionary tests.
  */
@@ -12197,9 +13483,8 @@ test('overlap handling: longer phrase wins over inner words', () => {
   assert.equal(inner.length, 0, 'no nested flags inside the phrase');
 });
 
-
 FILE: vercel.json
-----------------------------------------------------------------------------------------
+{"encoding": "utf-8", "length": 372, "sha256": "efb4aaaf21e21cfa5f046b4447a3f7f39c26badc084952d7a83b0971326807ae"}
 {
   "cleanUrls": true,
   "headers": [
@@ -12218,3 +13503,4 @@ FILE: vercel.json
     }
   ]
 }
+
