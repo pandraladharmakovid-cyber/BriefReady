@@ -72,7 +72,7 @@ Runtime analysis: local · optional browser auto-save: off by default
 | Network services | None used for analysis | Static hosting and GitHub Actions are deployment/development services |
 | AI models | None | AI assistance is disclosed in the project submission report |
 | npm dependencies | None declared | Node built-in `node:test` / `node:assert` |
-| Test state (2026-12-13) | — | `npm test`: 151/151 pass; Live Proof engine: 29/29 pass under automated Node tests; browser QA is partial (reviewer-reported samples, `.eml` picker, Live Proof, desktop/mobile layout); drag-and-drop and accessibility interaction checks remain unverified |
+| Test state (2026-12-13) | — | `npm test`: 155/155 pass; Live Proof engine: 29/29 pass under automated Node tests; browser QA is partial (reviewer-reported samples, `.eml` picker, Live Proof, desktop/mobile layout); drag-and-drop and accessibility interaction checks remain unverified |
 
 ## Rule 7 and development disclosure
 

@@ -70,3 +70,23 @@ test('compressed share expansion is bounded', async () => {
   const token = deflateRawSync(JSON.stringify(data)).toString('base64url');
   assert.equal(await decodeBriefHash('#brief=z1.' + token), null);
 });
+
+test('budget ranges survive handoff masking including non-round amounts', () => {
+  for (const text of ['Rs 50000-60000', '₹51234 – 62890', '50000-60000 INR', 'Rs. 50000 - 60000']) {
+    assert.equal(maskContacts(text), text);
+  }
+});
+test('dates survive masking without concealing adjacent phone matches', () => {
+  for (const dates of ['12.12.2026 - 15.01.2027', '2026-12-12 – 2027-01-15', '1/2/2027 - 5/2/2027']) {
+    assert.equal(maskContacts(dates + ' +91 98765 43210'), dates + ' [phone]');
+  }
+});
+test('phone numbers with round endings still get masked', () => {
+  assert.equal(maskContacts('Call 98700-65400 or 9876543210'), 'Call [phone] or [phone]');
+});
+test('Must have belongs to the current speaker, including a builder', () => {
+  const a = analyse('Rahul: Need a website.\nMust have: a logo.\nMe: My offer\nMust-have: 5 pages.');
+  assert.deepEqual(a.chat.speakers, ['Rahul', 'Me']);
+  assert.match(a.clientText, /a logo/);
+  assert.doesNotMatch(a.clientText, /5 pages/);
+});

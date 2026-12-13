@@ -2,7 +2,7 @@
 
 Source: `BriefReady_Round1_Plan (1).pdf` (Section 5 & Section 12) + Official Problem Statement.
 
-**13 December 2026** · 151/151 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
+**13 December 2026** · 155/155 Node tests passed. Live Proof passed 29/29 on [production](https://briefready-kappa.vercel.app/). See the testing guide for browser coverage and remaining gaps.
 
 ---
 

@@ -20,6 +20,7 @@ const NON_SPEAKER_LABELS = new Set([
   'subject', 're', 'fw', 'fwd', 'to', 'from', 'cc', 'bcc', 'http', 'https', 'mailto', 'tel',
   'hello team', 'hello all', 'hello everyone', 'hello folks', 'hi team', 'hi all', 'hey team',
   'another thing', 'one more thing', 'quick note', 'quick question', 'quick update', 'also note',
+  'must have', 'must-have', 'must haves', 'must-haves',
   'in addition', 'for context', 'to clarify',
 ]);
 

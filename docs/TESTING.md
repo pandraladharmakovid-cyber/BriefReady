@@ -6,7 +6,7 @@ Updated 2026-12-13. Counts below are from the current repository working tree.
 
 | Check | Result |
 |---|---|
-| `npm test` (`node --test tests/*.test.js`) | **151 passed · 0 failed** |
+| `npm test` (`node --test tests/*.test.js`) | **155 passed · 0 failed** |
 | In-app engine proof (`runLiveSelfTestSuite()`) | **29 passed · 0 failed** when run by the automated Node tests |
 | Runtime privacy scan | Passes: no shipped network APIs or external URLs; browser storage remains in the opt-in storage module |
 
@@ -76,3 +76,7 @@ Use these checks for wider device and regression coverage.
 7. Check keyboard navigation, live announcements, focus states, and screen-reader labels for forms/tabs.
 
 The implementation tests and Node results are evidence of parser/engine behavior only; they are not a substitute for these UI checks.
+
+## Handoff regression checks
+
+The four new Node cases preserve labelled price ranges and dates, mask phone numbers ending in zeros and keep "Must have" headings with the current speaker. The browser script also checks the preview and reimports its exported Playbook after reset.

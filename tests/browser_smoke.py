@@ -21,17 +21,18 @@ with sync_playwright() as pw:
     assert '60k' not in loc('#review-list').inner_text()
     assert page.evaluate('localStorage.length') == 0
     click('#autosave-toggle')
-    loc('.brief-input').first.fill('Contact a@example.org')
+    loc('.brief-input').first.fill('Contact a@example.org, Rs 50000-60000, 12.12.2026 - 15.01.2027')
     click('#handoff summary')
     click('#include-fields')
     assert '[email]' in loc('#preview').input_value()
+    assert 'Rs 50000-60000, 12.12.2026 - 15.01.2027' in loc('#preview').input_value()
     with page.expect_download() as dl:
         click('#download-preview')
     assert dl.value.path().read_text() == loc('#preview').input_value()
     loc('#deliverables-list input').first.press("Space")
     page.reload()
     assert loc('#deliverables-list input').first.is_checked()
-    assert loc('.brief-input').first.input_value() == 'Contact a@example.org'
+    assert loc('.brief-input').first.input_value() == 'Contact a@example.org, Rs 50000-60000, 12.12.2026 - 15.01.2027'
     click('#btn-clear')
     assert loc('#handoff').is_hidden()
     click('#btn-undo')
@@ -67,6 +68,10 @@ with sync_playwright() as pw:
     with page.expect_download() as dl:
         button('Export .json')
     assert json.loads(dl.value.path().read_text())['name'] == 'Studio'
+    button('Reset Playbook')
+    page.wait_for_function("!document.querySelector('#preview').value.includes('Who owns final approval?')")
+    file.set_input_files(dl.value.path())
+    page.wait_for_function("document.querySelector('#preview').value.includes('Who owns final approval?')")
     click('#tab-btn-share')
     button('Preview read-only')
     loc('#shared-brief-banner').wait_for()

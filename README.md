@@ -4,7 +4,7 @@
 
 BriefReady is a static, browser-local application. It uses deterministic parsing rules—not a runtime AI service or server—to extract candidate facts. A quote can be shown as client wording only when its offsets verify against the analysed text; role parsing and language extraction remain heuristic, so review the original before sending or signing anything.
 
-**Current working-tree verification (2026-12-13):** `npm test` — **151/151 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
+**Current working-tree verification (2026-12-13):** `npm test` — **155/155 passing**. The engine's Live Proof runner — **29/29 checks passing** in the automated Node tests.
 
 ## Run locally
 
