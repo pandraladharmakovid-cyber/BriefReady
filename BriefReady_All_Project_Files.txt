@@ -6174,7 +6174,7 @@ export function extractDeliverables({ clauses, sentences = [] }) {
 }
 
 FILE: js/engine/extractors/features.js
-{"encoding": "utf-8", "length": 1919, "sha256": "7fda4abd9775f6f10146749afbe3373419942c0478046ffaef4272b1b5d784f2"}
+{"encoding": "utf-8", "length": 2052, "sha256": "a69e904317a01452b765b923d4c9b14f483fd997e309a3710b1f3a8673f77534"}
 /**
  * F8 — Feature & functionality parser.
  * Finds STATED functional requirements only ("must include a contact form",
@@ -6188,6 +6188,8 @@ export function extractFeatures({ clauses }) {
   const out = [];
   for (const cl of clauses) {
     const t = cl.text;
+    // A requirement heading alone supplies no evidence of a feature.
+    if (/^\s*must(?:\s+|-)haves?\s*:?\s*$/i.test(t)) continue;
     const hasVerb = FEATURE_VERBS.test(t);
     const withPhrase = /\bwith\s+(?:a|an|the)\s+/i.test(t);
     if (!hasVerb && !withPhrase) continue;
@@ -12899,7 +12901,7 @@ test('every dictionary entry has a reason and a question (Improvement B)', () =>
 });
 
 FILE: tests/handoff.test.js
-{"encoding": "utf-8", "length": 4634, "sha256": "1edc770a7d5c742f0f5143a85ae9c100331417d9ccf274ec6ad051e1adfda5a5"}
+{"encoding": "utf-8", "length": 4765, "sha256": "a6316dc14fc84bb0e7b13e8cfcbdc9c74eec8e2c86ba624ba489b08f0dacd5ad"}
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
@@ -12990,6 +12992,8 @@ test('Must have belongs to the current speaker, including a builder', () => {
   const a = analyse('Rahul: Need a website.\nMust have: a logo.\nMe: My offer\nMust-have: 5 pages.');
   assert.deepEqual(a.chat.speakers, ['Rahul', 'Me']);
   assert.match(a.clientText, /a logo/);
+  assert.ok(a.checklist.some(item => /logo/.test(item.label)));
+  assert.ok(!a.points.some(p => /^must[ -]have$/i.test(p.label)));
   assert.doesNotMatch(a.clientText, /5 pages/);
 });
 

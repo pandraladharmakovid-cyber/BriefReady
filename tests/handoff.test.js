@@ -88,5 +88,7 @@ test('Must have belongs to the current speaker, including a builder', () => {
   const a = analyse('Rahul: Need a website.\nMust have: a logo.\nMe: My offer\nMust-have: 5 pages.');
   assert.deepEqual(a.chat.speakers, ['Rahul', 'Me']);
   assert.match(a.clientText, /a logo/);
+  assert.ok(a.checklist.some(item => /logo/.test(item.label)));
+  assert.ok(!a.points.some(p => /^must[ -]have$/i.test(p.label)));
   assert.doesNotMatch(a.clientText, /5 pages/);
 });
