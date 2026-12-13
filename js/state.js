@@ -25,6 +25,15 @@ const initial = {
 
 let state = { ...initial };
 const subscribers = [];
+// Silent inline edits must update exports without replacing the focused input.
+const editListeners = new Set();
+export function onDraftEdit(fn) {
+  editListeners.add(fn);
+  return () => editListeners.delete(fn);
+}
+function edited() {
+  editListeners.forEach(fn => fn(state));
+}
 
 /* ---------------- store ---------------- */
 
@@ -69,6 +78,8 @@ export function undo() {
   state = {
     ...state,
     analysis: snap,
+    raw: snap.text,
+    templateId: snap.templateId || "general",
     playbook: snap.playbook || state.playbook,
     scopeDelta: null,
   };
@@ -97,6 +108,7 @@ export function updateBriefField(id, value) {
   } else {
     field.status = 'tbc';
   }
+  edited();
 }
 
 /* ---------------- checklist (F24/F25) ---------------- */
@@ -107,6 +119,7 @@ export function toggleChecklistItem(id) {
   if (!a) return;
   const item = a.checklist.find((c) => c.id === id);
   if (item) item.done = !item.done;
+  edited();
 }
 
 export function addChecklistItem(label) {
@@ -120,6 +133,7 @@ export function addChecklistItem(label) {
     done: false,
     source: 'user',
   });
+  edited();
 }
 
 export function removeChecklistItem(id) {
@@ -128,6 +142,7 @@ export function removeChecklistItem(id) {
   if (!a) return;
   const i = a.checklist.findIndex((c) => c.id === id);
   if (i >= 0) a.checklist.splice(i, 1);
+  edited();
 }
 
 /* ---------------- questions (F30) — edit pushes history on focus ---------------- */
@@ -137,6 +152,7 @@ export function editQuestion(id, text) {
   if (!a) return;
   const q = a.questions.find((x) => x.id === id);
   if (q) q.text = text;
+  edited();
 }
 
 export function moveQuestion(id, dir) {
@@ -147,6 +163,7 @@ export function moveQuestion(id, dir) {
   if (i < 0 || j < 0 || j >= a.questions.length) return;
   pushHistory();
   [a.questions[i], a.questions[j]] = [a.questions[j], a.questions[i]];
+  edited();
 }
 
 export function removeQuestion(id) {
@@ -156,6 +173,7 @@ export function removeQuestion(id) {
   if (i < 0) return;
   pushHistory();
   a.questions.splice(i, 1);
+  edited();
 }
 
 /* ---------------- Tier S #3 · Client Reply Integration (Undoable) ---------------- */
@@ -165,7 +183,7 @@ export function applyClientReply(replyRaw) {
   const res = integrateClientReply(state.analysis, replyRaw);
   if (!res.ok) return res;
   pushHistory();
-  set({ analysis: res.analysis });
+  set({ analysis: res.analysis, scopeDelta: null });
   return res;
 }
 
@@ -185,6 +203,7 @@ export function reclassifyPoint(id, newStatus) {
   if (p.status === 'unclear' && !p.reason) p.reason = 'Reclassified by user.';
   if (p.status === 'missing') p.reason = 'Reclassified by user: treated as not settled.';
   rebuildOutputs(a);
+  edited();
   return p;
 }
 
@@ -198,6 +217,7 @@ export function revertPoint(id) {
   p.status = p.origStatus;
   p.source = 'client';
   rebuildOutputs(a);
+  edited();
   return p;
 }
 

@@ -17,3 +17,19 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Run automated test suite (zero dependencies)
         run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install playwright==1.51.0
+      - name: Exercise browser journeys with runner Chrome
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 >/tmp/briefready-server.log 2>&1 &
+          CHROMIUM="$(which google-chrome)" APP_URL=http://127.0.0.1:8080 python tests/browser_smoke.py

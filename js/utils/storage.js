@@ -35,8 +35,9 @@ export function isEnabled() {
   return safeGet(KEY_ENABLED) === '1';
 }
 
-/** Turning it on stores the current draft immediately; turning it off keeps data until Clear. */
+/** Turning it on stores the current draft immediately; turning it off removes the saved copy. */
 export function setEnabled(on) {
+  if (!on) discardDraft();
   safeSet(KEY_ENABLED, on ? '1' : '0');
   return isEnabled();
 }
@@ -51,12 +52,20 @@ export function saveDraft(draft) {
   }
 }
 
+export function discardDraft() { safeRemove(KEY_DRAFT); }
+
 export function loadDraft() {
+  if (!isEnabled()) return null;
   const raw = safeGet(KEY_DRAFT);
   if (!raw) return null;
   try {
     const draft = JSON.parse(raw);
-    return draft && typeof draft.raw === 'string' && draft.analysis ? draft : null;
+    const a = draft?.analysis;
+    if (!a?.ok || typeof draft.raw !== 'string' || draft.raw !== a.text) return null;
+    const lists = [a.points, a.decisions, a.vagueFlags, a.contradictions, a.questions,
+      a.thread, a.checklist, a.brief?.fields];
+    if (!lists.every(list => Array.isArray(list) && list.every(x => x && typeof x === 'object'))) return null;
+    return draft;
   } catch {
     return null;
   }

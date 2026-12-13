@@ -1127,3 +1127,10 @@ select:focus {
   }
 }
 
+
+#handoff { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-block: 1rem; }
+#handoff summary { font-weight: 700; cursor: pointer; color: var(--accent); }
+#agenda-count { display: inline-block; font-size: .85rem; color: var(--ink); margin-inline: .4rem; }
+#handoff label { display: block; padding-block: .4rem; }
+#preview { background: var(--panel); margin-bottom: .5rem; }
+@media print { #handoff { display: none; } }

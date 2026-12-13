@@ -5,6 +5,9 @@
  * Integrator, and Zero-Server Shareable URL Hash.
  * All processing stays in the browser (F38). No network calls anywhere.
  */
+import { mountHandoff, renderHandoff } from './ui/handoff.js';
+import { getTemplateById } from './data/templates.js';
+import { onDraftEdit } from './state.js';
 import { analyse } from './engine/pipeline.js';
 import { getState, subscribe, set, undo, pushHistory, historyLength } from './state.js';
 import { mountInputPane, setRaw, persistIfEnabled } from './ui/inputPane.js';
@@ -24,6 +27,9 @@ import { initA11y, focusSection, announce } from './ui/a11y.js';
 import { loadDraft } from './utils/storage.js';
 
 function renderAll(state) {
+  renderHandoff(state);
+  document.getElementById('template-select').value = state.templateId;
+  document.getElementById('template-desc').textContent = getTemplateById(state.templateId).description;
   renderOriginal(state);
   renderReview(state);
   renderConflicts(state);
@@ -46,8 +52,15 @@ function syncUndoButton() {
 
 function handleAnalyse(raw, opts = {}) {
   if (!raw || !raw.trim()) return;
+  if (raw.length > 30000) return showToast('Split the request into sections of 30,000 characters or fewer.');
   const templateId = opts.templateId || getState().templateId || 'general';
   const playbook = opts.playbook || getState().playbook;
+  const previous = getState().analysis;
+  if (previous?.text === raw && previous.templateId === templateId &&
+      JSON.stringify(previous.playbook) === JSON.stringify(playbook)) {
+    renderOriginal(getState());
+    return showToast('Already analysed. Your edits are unchanged.');
+  }
   const result = analyse(raw, { templateId, playbook });
   if (!result.ok) return;
   // F28 — snapshot the previous analysis so the whole run is undoable
@@ -72,6 +85,13 @@ function boot() {
       }
     },
   });
+  mountHandoff();
+  onDraftEdit(state => {
+    syncUndoButton();
+    renderHandoff(state);
+    persistIfEnabled();
+    if (['share', 'milestones', 'proof'].includes(state.powerTab)) renderPowerSuite(state);
+  });
   mountChecklistForm();
   mountFilterBar();
   mountToneSelect();
@@ -93,6 +113,7 @@ function boot() {
   // F28 — undo
   document.getElementById('btn-undo').addEventListener('click', () => {
     if (undo()) {
+      setRaw(getState().raw);
       persistIfEnabled();
       showToast('↩ Restored previous state.');
       announce('Previous state restored.');
@@ -107,14 +128,20 @@ function boot() {
   // F37 — restore an opt-in saved draft on load
   const draft = loadDraft();
   if (draft) {
-    setRaw(draft.raw);
-    set({
-      raw: draft.raw,
-      templateId: draft.analysis.templateId || 'general',
-      playbook: draft.analysis.playbook || getState().playbook,
-      analysis: draft.analysis,
-    });
-    showToast('Restored your auto-saved draft (auto-save is ON).');
+    try {
+      setRaw(draft.raw);
+      set({
+        raw: draft.raw,
+        templateId: draft.analysis.templateId || 'general',
+        playbook: draft.analysis.playbook || getState().playbook,
+        analysis: draft.analysis,
+      });
+      showToast('Restored your auto-saved draft (auto-save is ON).');
+    } catch {
+      setRaw('');
+      set({ analysis: null, raw: '', templateId: 'general', playbook: undefined });
+      showToast('Saved draft could not be opened. Clear saved data or start a new request.');
+    }
   }
 
   renderAll(getState());

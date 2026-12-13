@@ -4,8 +4,8 @@
  */
 import { el } from '../utils/dom.js';
 import { SAMPLES } from '../data/samples.js';
-import { getState, resetAll, set, pushHistory } from '../state.js';
-import { isEnabled, setEnabled, saveDraft, clearAll } from '../utils/storage.js';
+import { getState, resetAll } from '../state.js';
+import { isEnabled, setEnabled, saveDraft, clearAll, discardDraft } from '../utils/storage.js';
 import { showToast } from './toast.js';
 import { decodeEmlForAnalysis } from '../engine/intake.js';
 
@@ -63,12 +63,13 @@ export function mountInputPane({ analyse }) {
         showToast('That file is empty or has no readable text body.');
         return;
       }
+      if (contents.length > 30000) return showToast('Split the request into sections of 30,000 characters or fewer.');
       ta.value = contents;
       update();
       if (fileNote) fileNote.textContent = extension === 'eml'
         ? `Loaded ${name} — email MIME was decoded locally; citations point into this readable text.`
         : `Loaded ${name} — review the text, then analyse.`;
-      if (onAnalyse) onAnalyse(contents);
+      if (onAnalyse) onAnalyse(ta.value);
     } catch {
       showToast('Could not read that file. Try UTF-8 plain text or paste the message.');
     } finally {
@@ -101,11 +102,12 @@ export function mountInputPane({ analyse }) {
   // F5 — clear & reset (snapshots first, so Undo can bring everything back)
   el('btn-clear').addEventListener('click', () => {
     const s = getState();
-    if (!s.raw && !s.analysis) return;
+    if (!ta.value && !s.analysis) return;
     const ok = window.confirm('Clear the workspace? Your original text, review and brief will be removed.\n\nTip: the Undo button can restore it.');
     if (!ok) return;
-    pushHistory();
     resetAll();
+    discardDraft();
+    fileNote.textContent = "";
     ta.value = '';
     update();
     showToast('Workspace cleared — press ↩ Undo to restore.');
@@ -126,9 +128,9 @@ export function mountInputPane({ analyse }) {
   toggle.checked = isEnabled();
   toggle.addEventListener('change', () => {
     const on = setEnabled(toggle.checked);
+    toggle.checked = on;
     if (on) {
-      const s = getState();
-      if (s.analysis) saveDraft({ raw: s.raw, analysis: s.analysis });
+      if (!persistIfEnabled()) return;
       showToast('Auto-save ON — draft stays in this browser only.');
     } else {
       showToast('Auto-save OFF.');
@@ -159,5 +161,9 @@ export function setRaw(value) {
 export function persistIfEnabled() {
   if (!isEnabled()) return;
   const s = getState();
-  if (s.analysis) saveDraft({ raw: s.raw, analysis: s.analysis });
+  if (s.analysis && !saveDraft({ raw: s.raw, analysis: s.analysis })) {
+    showToast('Could not save this draft. Download a copy before closing.');
+    return false;
+  }
+  return true;
 }

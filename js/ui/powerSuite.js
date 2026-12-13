@@ -74,6 +74,7 @@ export function mountPowerSuite({ onPersist, onPlaybookChange }) {
       }
       switchPowerTab('share');
       const hash = await encodeBriefHash(s.analysis);
+      if (!hash) return showToast('Brief too large to share. Download the full text instead.');
       const url = buildFullShareUrl(hash);
       const ok = await copyText(url);
       const pane = el('pane-power');
@@ -85,7 +86,13 @@ export function mountPowerSuite({ onPersist, onPlaybookChange }) {
   // Check URL hash on boot and on hashchange for shared read-only brief links
   const checkIncomingHash = async () => {
     if (!window.location.hash || !window.location.hash.startsWith('#brief=')) return;
-    const shared = await decodeBriefHash(window.location.hash);
+    const hash = window.location.hash;
+    const shared = await decodeBriefHash(hash);
+    if (hash !== window.location.hash) return;
+    if (!shared) {
+      set({ sharedBrief: null });
+      showToast('Invalid or oversized share link. Ask for the text export.');
+    }
     if (shared) {
       set({ sharedBrief: shared });
       showToast('Opened shared read-only draft brief from URL fragment.');
@@ -120,7 +127,13 @@ function buildFullShareUrl(hash) {
   return `${base}${hash}`;
 }
 
+let activeAnalysis;
 export function renderPowerSuite(state) {
+  if (activeAnalysis !== state.analysis) {
+    activeAnalysis = state.analysis;
+    followUpDraft = replyDraft = changeOrderDraft = '';
+    lastReplySummary = null;
+  }
   renderSharedBanner(state);
   const host = el('power-panel');
   if (!host) return;
@@ -245,6 +258,7 @@ function renderScopeTab(host, state) {
       showToast('Paste a follow-up message (or load the sample) first.');
       return;
     }
+    if (ta.value.length > 30000) return showToast('Split this follow-up into shorter messages (30,000 character limit).');
     const delta = detectScopeCreep(state.analysis, ta.value);
     set({ scopeDelta: delta });
     showToast(`Scope check complete: ${delta.newAsks.length} new asks · ${(delta.removedItems || []).length} removed · ${delta.scopeShifts.length} shifts found.`);
@@ -389,12 +403,14 @@ function renderReplyTab(host, state) {
   host.appendChild(ta);
 
   const integrateNow = (rawText) => {
+    if (rawText.length > 30000) return showToast('Split this reply into shorter messages (30,000 character limit).');
     const res = applyClientReply(rawText);
     if (!res.ok) {
-      showToast('Paste a non-empty client reply first.');
+      showToast(res.error === 'duplicate-reply' ? 'This reply is already in the thread.' : 'Paste a non-empty client reply first.');
       return;
     }
     lastReplySummary = res.summary;
+    renderPowerSuite(getState());
     replyDraft = '';
     if (mountPowerSuite.onPersist) mountPowerSuite.onPersist();
     showToast(
@@ -466,7 +482,7 @@ function renderShareTab(host, state) {
   urlInput.className = 'share-url-box';
   urlInput.setAttribute('aria-label', 'Shareable read-only brief URL');
   const syncFallbackHash = encodeBriefHashSync(state.analysis);
-  urlInput.value = buildFullShareUrl(syncFallbackHash);
+  urlInput.value = syncFallbackHash ? buildFullShareUrl(syncFallbackHash) : '';
   host.appendChild(urlInput);
 
   const sizeInfo = h('p', 'mono-tag', `Compressing payload…`);
@@ -474,18 +490,25 @@ function renderShareTab(host, state) {
 
   // Upgrade to deflate-compressed z1 hash asynchronously
   encodeBriefHash(state.analysis).then((compressedHash) => {
-    if (!compressedHash) return;
+    if (!compressedHash) {
+      sizeInfo.textContent = 'This draft exceeds link limits. Download the full brief instead.';
+      actions.hidden = true;
+      urlInput.hidden = true;
+      return;
+    }
     urlInput.value = buildFullShareUrl(compressedHash);
     sizeInfo.textContent = `Fragment size: ${compressedHash.length} chars (${compressedHash.startsWith('#brief=z1.') ? 'deflate-raw compressed' : 'base64url'}) · 0 bytes sent to server.`;
   });
 
   const actions = h('div', 'copy-row');
   actions.appendChild(btn('🔗 Copy shareable link', 'btn btn-primary btn-small', async () => {
+    if (!urlInput.value) return showToast('Wait for link generation.');
     const ok = await copyText(urlInput.value);
     showToast(ok ? '✓ Shareable brief link copied!' : 'Select the URL box above and copy.');
   }));
   actions.appendChild(btn('👁 Preview read-only client view', 'btn btn-small', async () => {
     const hash = await encodeBriefHash(state.analysis);
+    if (!hash) return showToast('Use the full text download for this draft.');
     window.history.replaceState(null, '', hash);
     const decoded = await decodeBriefHash(hash);
     if (decoded) {
@@ -527,7 +550,7 @@ function renderSharedBanner(state) {
   top.appendChild(right);
   banner.appendChild(top);
 
-  banner.appendChild(h('p', 'settings-hint', 'Decoded locally in your browser from the URL #hash fragment — no server stored or saw this brief.'));
+  banner.appendChild(h('p', 'settings-hint', 'This snapshot was supplied by the link creator. Anyone can change a link. Confirm important details with the sender.'));
 
   const grid = h('div', 'shared-grid');
   const fieldsCol = h('div', 'proof-box');
